@@ -113,6 +113,14 @@ ul.top-reasons li{padding:6px 0;border-top:1px dashed var(--line)}
 ul.top-reasons .sign{font-weight:900;margin-right:8px}
 .numline{color:var(--sub);font-size:.92rem;margin:10px 0 0;line-height:1.65}
 .numline b{color:var(--ink)}
+/* 判定の内訳は折りたたむ。要約・安全の注意は外に残す */
+.breakdown-details{margin-top:10px;border-top:1px solid var(--line)}
+.breakdown-details summary{cursor:pointer;font-weight:800;color:var(--sea);min-height:44px;display:flex;align-items:center;padding:0 2px;list-style:none}
+.breakdown-details summary::-webkit-details-marker{display:none}
+.breakdown-details summary::after{content:"▾";margin-left:auto;color:var(--sub)}
+.breakdown-details[open] summary::after{content:"▴"}
+.breakdown-details .numline{margin-top:2px}
+.breakdown-details table.metric{margin-top:8px}
 /* score graph */
 .scorebar{display:block;position:relative;height:12px;background:var(--track);border-radius:999px;margin:12px 0 2px;overflow:hidden}
 .scorebar .range{position:absolute;top:0;bottom:0;background:var(--sea2);opacity:.28;border-radius:999px}
@@ -2206,7 +2214,7 @@ function loadLastSpotId(){
 function saveLastSpotId(){
  try{window.localStorage.setItem(LAST_SPOT_KEY,state.spotId)}catch(e){}
 }
-var state={spotId:loadLastSpotId(),date:null,fontSize:"standard"};
+var state={spotId:loadLastSpotId(),date:null,fontSize:"standard",breakdownOpen:false};
 function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function todayStr(){return new Date().toLocaleString("sv-SE",{timeZone:"Asia/Tokyo"}).slice(0,10)}
 function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
@@ -3676,6 +3684,7 @@ function renderDetail(){
   "</div></div>"+scoreBarHtml(j,true);
  if(j.isClosed)html+="<p class='numline'>"+(j.label==="釣り禁止"?"釣り禁止のため判定していません。":"休園日のため判定していません。")+"</p>";
  else html+=metricsHtml(s,ds);
+ var breakdownHtml="";
  if(!j.isClosed){
   function signed(v){return (v>0?"+":"")+v+"点"}
   function sgn(v){return (v>0?"+":"")+v}
@@ -3687,11 +3696,11 @@ function renderDetail(){
   }
   else if(j.cert.level==="tide"){
    var knownAdj=j.weatherPts+j.waterPts+j.pressurePts+j.moonPts+j.waterDeltaPts;
-   html+="<p class='numline'>内訳："+baseText+"＋取得できている雨・波・水温など <b>"+signed(knownAdj)+"</b>"+(j.catchBonus?"＋最近の釣果 <b>+"+j.catchBonus+"点</b>":"")+"＝"+j.rawTotal+"点"+clampText+capText+"。風・気温は含みません。</p>";
+   breakdownHtml+="<p class='numline'>内訳："+baseText+"＋取得できている雨・波・水温など <b>"+signed(knownAdj)+"</b>"+(j.catchBonus?"＋最近の釣果 <b>+"+j.catchBonus+"点</b>":"")+"＝"+j.rawTotal+"点"+clampText+capText+"。風・気温は含みません。</p>";
   }
   else{
    var adj=j.weatherPts+j.waterPts+j.pressurePts+j.moonPts+j.waterDeltaPts;
-   html+="<p class='numline'>内訳："+baseText+"＋天気・水温など <b>"+signed(adj)+"</b>"+
+   breakdownHtml+="<p class='numline'>内訳："+baseText+"＋天気・水温など <b>"+signed(adj)+"</b>"+
     (j.catchBonus?"＋最近の釣果 <b>+"+j.catchBonus+"点</b>":"")+"＝"+j.rawTotal+"点"+clampText+capText+
     "</p>";
   }
@@ -3703,13 +3712,14 @@ function renderDetail(){
     return "<tr><th>"+label+"</th><td>"+esc(f.value)+(f.source?" <span class='src'>"+esc(f.source)+"</span>":"")+
      "<br>"+ptsText+" <span class='src'>更新："+esc(f.updated)+"</span></td></tr>";
    }
-   html+="<table class='metric' style='margin-top:12px'><tbody>"+
+   breakdownHtml+="<table class='metric'><tbody>"+
     factorRow("気圧の変化",j.factors.pressure)+
     factorRow("月明かり",j.factors.moon)+
     factorRow("マヅメと潮",j.factors.mazumeTide)+
     factorRow("水温の差",j.factors.waterDelta)+
     "</tbody></table>";
   }
+ if(breakdownHtml)html+="<details class='breakdown-details' id='breakdownDetails'"+(state.breakdownOpen?" open":"")+"><summary>判定の内訳を見る</summary>"+breakdownHtml+"</details>";
   /* 理由は数値表と4要素の点数に一本化し、言い換えのリストは出さない */
  if(j.note)html+="<p class='note' style='margin:8px 0 0'>"+esc(j.note)+"</p>";
  html+="</div>";
@@ -4344,6 +4354,8 @@ function renderAll(){
  updateStickyHeight();
  renderMeta();renderControls();renderSummary();renderRecommend();
  renderDayChips();renderDetail();renderTide();renderBest();
+ var breakdownDetails=document.getElementById("breakdownDetails");
+ if(breakdownDetails)breakdownDetails.addEventListener("toggle",function(){state.breakdownOpen=breakdownDetails.open});
  renderCatch();renderFacility();renderAreasCompare();
  document.querySelectorAll("[data-pick]").forEach(function(b){
   b.onclick=function(){
