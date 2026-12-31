@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://www.jma.go.jp">
+<link rel="preconnect" href="https://wmts.marine.copernicus.eu">
+<title>関西釣り日和ガイド（無料版）</title>
+<style>
+:root{--sticky-h:150px;--bg:#eef4f6;--card:#fff;--ink:#12303d;--sub:#47606e;--line:#d5e2e8;--sea:#0b4f6c;--sea2:#09626b;--gold:#966806;--dot-tide:#6f8b99;--good:#0f6b41;--warn:#8f5c05;--bad:#b3261e;--chip:#e3eef2;--cta-bg:#fdf0d3;--cta-line:#d99a16;--shadow:0 2px 10px rgba(11,79,108,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1c24;--card:#122b37;--ink:#e8f2f5;--sub:#b8ced8;--line:#264653;--sea:#7fd1dd;--sea2:#6fc7d4;--gold:#e8c15a;--dot-tide:#9db4bd;--good:#52c98d;--warn:#eec25e;--bad:#ff9d94;--chip:#1a3a49;--cta-bg:#2e2a16;--cta-line:#c79a2e;--shadow:none}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;font-size:1rem;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+html.large{font-size:18.5px}
+button{font:inherit;color:inherit}
+a{color:var(--sea2)}
+.hero{background:linear-gradient(160deg,#083a52,#0e7c86);color:#fff;padding:14px 16px 12px}
+.hero-in{max-width:980px;margin:auto}
+.hero h1{margin:0;font-size:1.25rem;letter-spacing:.02em;display:inline}
+.free-badge{display:inline-block;margin-left:8px;border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:0 10px;font-size:.8rem;font-weight:800;vertical-align:2px}
+.hero p{display:inline;margin:0 0 0 10px;font-size:.88rem;white-space:nowrap}
+.hero .meta{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem}
+.member-cta{background:var(--cta-bg);border-bottom:2px solid var(--cta-line)}
+.member-cta-in{max-width:980px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.member-cta p{margin:0;flex:1 1 320px;min-width:0}
+.member-cta p strong{display:block;font-size:1.02rem;line-height:1.5}
+.member-cta p span{display:block;color:var(--sub);font-size:.86rem}
+.member-btn{flex:none;display:inline-flex;align-items:center;min-height:46px;background:#0b4f6c;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:8px 20px}
+.member-btn:hover,.member-btn:focus-visible{background:#083a52}
+.scope-link{font-weight:800}
+.sticky{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.sticky-in{max-width:980px;margin:auto;padding:7px 12px}
+nav.menu{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+nav.menu a{text-decoration:none;color:var(--sea);background:var(--chip);border-radius:999px;padding:3px 11px;font-size:.86rem;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:3px 13px;font-weight:700;cursor:pointer;min-height:44px;margin-left:auto}
+.sticky-legend{display:flex;flex-wrap:wrap;gap:1px 10px;font-size:.74rem;color:var(--sub);margin-top:6px;line-height:1.5}
+.sticky-legend b{font-size:.92rem}
+main{max-width:980px;margin:auto;padding:12px 12px 32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:0 0 10px;padding:14px;scroll-margin-top:calc(var(--sticky-h) + 10px)}
+.card h2{margin:0 0 4px;font-size:1.05rem}
+.sec-sub{color:var(--sub);font-size:.86rem;margin:0 0 10px}
+.note{color:var(--sub);font-size:.88rem}
+.j-ex{color:var(--good)}.j-ok{color:var(--sea2)}.j-mid{color:var(--warn)}.j-no{color:var(--bad)}.j-closed{color:var(--sub)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-left:5px}
+.dot-full{background:var(--good)}.dot-part{background:var(--gold)}.dot-tide{background:var(--dot-tide)}
+.daygrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.daybox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.daybox h3{margin:0 0 8px;font-size:.95rem;color:var(--sub)}
+.concl{display:flex;gap:14px;align-items:center}
+.concl-mark{font-size:3.6rem;font-weight:900;line-height:1;flex:none}
+.concl-spot{font-size:1.22rem;font-weight:900;line-height:1.3}
+.concl-spot span{font-size:.86rem;color:var(--sub);font-weight:700}
+.concl-label{font-size:1.05rem;font-weight:800}
+.concl-meta{color:var(--sub);font-size:.9rem}
+ul.top-reasons{list-style:none;margin:10px 0 0;padding:0}
+ul.top-reasons li{padding:5px 0;border-top:1px dashed var(--line)}
+ul.top-reasons .sign{font-weight:900;margin-right:8px}
+.rep-row{display:flex;align-items:center;gap:10px;width:100%;border-bottom:1px solid var(--line);padding:10px 4px;min-height:56px}
+.rep-row:last-child{border-bottom:0}
+.rep-area{flex:none;width:5.2em;color:var(--sub);font-weight:800;font-size:.86rem}
+.rep-name{flex:1;min-width:0;font-weight:800}
+.rep-name small{display:block;color:var(--sub);font-weight:600;font-size:.82rem}
+.rep-day{flex:none;text-align:center;width:6.4em;font-size:.84rem;color:var(--sub);overflow-wrap:anywhere;line-height:1.35}
+.rep-day b{display:block;font-size:1.3rem;line-height:1.25}
+.bad-badge{font-size:.75rem;color:var(--bad);font-weight:800;border:1px solid var(--bad);border-radius:999px;padding:0 7px;white-space:nowrap}
+.numline{color:var(--sub);font-size:.92rem;margin:8px 0 0}
+.numline b{color:var(--ink)}
+.star-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:0 0 10px;font-size:.86rem;line-height:1.5}
+.star-legend .sl-title{font-weight:900}
+.star-legend .sl-item{white-space:nowrap}
+.star-legend .sl-note{flex-basis:100%;color:var(--sub);font-size:.8rem}
+.st-good{color:var(--good);font-weight:900}.st-fair{color:var(--sea2);font-weight:900}.st-mid{color:var(--warn);font-weight:900}.st-bad{color:var(--bad);font-weight:900}
+.best-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.scope-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.92rem}
+.scope-table th,.scope-table td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.scope-table thead th{background:var(--sea);color:#fff}
+.scope-table th:first-child{width:26%}
+.scope-table tbody th{color:var(--sub);font-size:.86rem}
+@media(prefers-color-scheme:dark){.scope-table thead th{color:#06222e}}
+ul.terms{margin:0;padding-left:1.2em}
+ul.terms li{margin:4px 0}
+footer{color:var(--sub);font-size:.85rem;padding:0 4px}
+@media(max-width:640px){
+ .daygrid{grid-template-columns:1fr}
+ .card{padding:12px}
+ .hero p{display:block;margin:2px 0 0;white-space:nowrap}
+ .concl-mark{font-size:3rem}
+ .rep-row{flex-wrap:wrap}
+ .rep-area{width:auto}
+ .rep-name{flex:1 1 calc(100% - 6em)}
+ .rep-day{flex:1 1 40%;width:auto;font-size:.8rem;border-top:1px dashed var(--line);padding-top:6px}
+ .scope-table{font-size:.86rem}
+ .scope-table th,.scope-table td{padding:7px 6px}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-in">
+<h1>関西釣り日和ガイド</h1><span class="free-badge">無料版</span><p>今日・明日／7か所</p>
+<div class="meta"><span id="updateMeta">天気予報を読み込み中…</span></div>
+</div></header>
+
+<div class="member-cta"><div class="member-cta-in">
+<p><strong>30日分・26か所全部は、有料版で見られます。月額500円です。</strong><span>良い日の順位・潮見表・施設・最近の釣果・エリア比較付きです。</span></p>
+<a class="member-btn" href="https://note.com/kaine_line_lab/membership" target="_blank" rel="noopener">有料版を見る</a>
+</div></div>
+
+<div class="sticky"><div class="sticky-in">
+<nav class="menu" aria-label="固定メニュー">
+<a href="#sec-summary">今日・明日</a><a href="#sec-areas">7つのエリア</a><a href="#sec-weekend">今週末</a><a href="#sec-scope">無料・有料</a><a href="#sec-terms">出典</a>
+<button class="btn" id="fontBtn" type="button" aria-pressed="false">文字：標準</button>
+</nav>
+<div class="sticky-legend" aria-label="マークの意味"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行ってみても良い</span><span><b class="j-mid">△</b>気を付ければ</span><span><b class="j-no">×</b>やめた方が良さそう</span><span><b class="j-closed">×</b>休み・今日は終わり</span><span><b class="j-ok">◇</b>天気予報なし・良さそう</span><span><b class="j-mid">◇</b>天気予報なし・まあまあ</span><span><b class="j-no">▽</b>天気予報なし・弱め</span><span><span class="dot dot-full"></span>天気・水温あり</span><span><span class="dot dot-part"></span>一部だけ分かっています</span><span><span class="dot dot-tide"></span>天気予報なし（読み込み中・取れなかった・まだ出ていない・古いので使っていない）</span></div>
+</div></div>
+
+<main>
+<section class="card" id="sec-summary">
+<h2>今日・明日はどこが良い？</h2>
+<p class="sec-sub">7か所の中で、一番良さそうな場所です。詳しい理由と風・波・水温の数字は、この1位の場所だけです。</p>
+<div class="star-legend" aria-label="魚の元気さの星">
+<span class="sl-title">魚の元気さ★（★無し〜★5）</span>
+<span class="sl-item"><span class="st-good">★4〜5</span> 元気が良さそう</span>
+<span class="sl-item"><span class="st-fair">★3</span> まあまあ元気</span>
+<span class="sl-item"><span class="st-mid">★2</span> 普通</span>
+<span class="sl-item"><span class="st-bad">★1</span> 元気は弱め</span>
+<span class="sl-item"><span class="st-bad">★無し</span> 元気はなさそう</span>
+<span class="sl-note">点数と記号は、その日全体の目安です。天気予報が無い日・一部だけ分かる日は、分かっていない分を入れた場合の点数の幅を出しています。</span>
+</div>
+<div id="summaryBody"></div>
+</section>
+
+<section class="card" id="sec-areas">
+<h2>7つのエリア</h2>
+<p class="sec-sub">記号と短い理由だけです。詳しい理由と数字は、上の1位の場所だけです。</p>
+<div id="areasBody"></div>
+</section>
+
+<section class="card" id="sec-weekend">
+<h2>今週末で一番良さそうな日</h2>
+<p class="sec-sub" id="weekendSub"></p>
+<div id="weekendBody"></div>
+</section>
+
+<section class="card" id="sec-scope">
+<h2>無料版・有料版</h2>
+<table class="scope-table">
+<thead><tr><th></th><th>無料版（このページ）</th><th>有料版</th></tr></thead>
+<tbody>
+<tr><th>見られる日</th><td>今日・明日</td><td>30日分</td></tr>
+<tr><th>釣り場</th><td>代表7か所（記号と短い理由）</td><td>26か所全部</td></tr>
+<tr><th>良さそうな日</th><td>今週末の1日</td><td>30日全部の順位</td></tr>
+<tr><th>詳しい内容</th><td>1位の場所の理由・風・波・水温の数字</td><td>全か所の理由と数字・潮見表・施設・最近の釣果・エリア比較・検索</td></tr>
+</tbody>
+</table>
+<p class="note" style="margin:10px 0 0"><a class="scope-link" href="https://note.com/kaine_line_lab/membership" target="_blank" rel="noopener">有料版をnoteで見る</a></p>
+</section>
+
+<section class="card" id="sec-terms">
+<h2>出典とお願い</h2>
+<p class="note" id="forecastStatus" style="margin-top:0"></p>
+<ul class="terms">
+<li>潮：近くの観測所から計算した目安です。気象庁の数字そのものではありません。</li>
+<li>天気：気象庁の予報を使っています。点数はこのガイドで付けています。</li>
+<li>水温：Copernicus Marineのデータです（近くの海、約5kmごと）。前日までの分なので、今日測ったものではありません。取得できない場所は点数に入れません。</li>
+<li>開いている時間と休みの日：2026年12月31日に公式案内で確認しました。荒れた天気の日は、急に休みになることもあります。マリーナシティのように月ごとの休園日を出す場所もあります。出かける前に公式案内を見てください。</li>
+<li>最近の釣果（有料版）：公式の情報と釣具店の情報だけを使い、出典と日付を付けます。個人のSNSは使いません。分からない場所は「まだ分かりません」と出します。この無料版では釣果は出していません。</li>
+<li>釣れること・安全・営業は約束できません。立ち入り禁止の場所には入らず、係員の指示に従ってください。船の安全判断には使わないでください。</li>
+<li>文字の大きさは、この端末の中だけに保存します。外部には送りません。個人情報や位置情報は集めません。有料版のお申込みとお支払いは、noteで行います。</li>
+</ul>
+<p class="note">出典：<a href="https://www.jma.go.jp/bosai/forecast/" target="_blank" rel="noopener">気象庁ホームページ（天気予報）</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=KB" target="_blank" rel="noopener">気象庁 潮位表・神戸</a>／水温：Generated using E.U. Copernicus Marine Service Information; <a href="https://doi.org/10.48670/moi-00165" target="_blank" rel="noopener">DOI: 10.48670/moi-00165</a>（<a href="https://marine.copernicus.eu/user-corner/service-commitments-and-licence" target="_blank" rel="noopener">Copernicus Marine Serviceライセンス</a>）</p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+/* 無料版の範囲(おすすめ範囲): 今日・明日の結論 / 代表7か所は記号と短い理由まで /
+   詳しい理由と風・波・水温の数字は今日・明日の1位の場所だけ / 今週末はベスト1日だけ。
+   30日分・全26か所・潮見表・釣果・施設・検索は有料版の範囲なので、このページには含めない。
+   直近釣果は釣り場・施設・自治体などの公式情報と釣具店の情報だけを使い、出典と日付を明記する。
+   個人SNSの引用・ANGLERSの個人投稿・個人アカウント名は使わず、公式情報・釣具店情報が無い釣り場は未確認とする。 */
+var AREAS=["大阪湾奥","神戸","明石海峡","阪神間","泉南","和歌山","淡路島"];
+var GAUGES={
+ "大阪":{phase:810,amp:52,mean:78},"神戸":{phase:784,amp:48,mean:74},"明石":{phase:447,amp:34,mean:62},
+ "岸和田":{phase:760,amp:50,mean:76},"和歌山":{phase:690,amp:46,mean:72}};
+var SPOTS=[
+{id:"cosmo",sstLat:34.638,sstLon:135.414,area:"大阪湾奥",name:"シーサイドコスモ",gauge:"大阪",type:"open24",base:6,fish:"チヌ・タチウオ・アジ・サバ・シーバス・ガシラ"},
+{id:"suma",sstLat:34.643,sstLon:135.114,area:"神戸",name:"須磨海釣り公園",gauge:"神戸",type:"suma",base:7,fish:"チヌ・カワハギ・アジ・サバ・ハマチ・ハネ"},
+{id:"azure",sstLat:34.629,sstLon:135.036,area:"明石海峡",name:"アジュール舞子",gauge:"明石",type:"open24",base:8,fish:"マダイ・アコウ・メバル・グレ・チヌ"},
+{id:"amagasaki",sstLat:34.68,sstLon:135.36,area:"阪神間",name:"尼崎市立魚つり公園",gauge:"大阪",type:"amagasaki",base:8,fish:"ブリ・チヌ・ハネ・コノシロ・タチウオ"},
+{id:"totto",sstLat:34.313,sstLon:135.132,area:"泉南",name:"とっとパーク小島",gauge:"岸和田",type:"totto",base:8,fish:"青物・マダイ・アジ・グレ"},
+{id:"marinacity",sstLat:34.159,sstLon:135.173,area:"和歌山",name:"マリーナシティ（海釣り公園）",gauge:"和歌山",type:"marina",base:6,fish:"アジ・チヌ・スズキ・カワハギ・アオリイカ"},
+{id:"tsubasa",sstLat:34.573,sstLon:134.967,area:"淡路島",name:"翼港（淡路交流の翼港）",gauge:"明石",type:"tsubasa",base:8,fish:"青物・タチウオ・アジ・チヌ・アオリイカ・メバル"}
+];
+/* ---------- weather: 気象庁 府県天気予報・週間天気予報 ----------
+   商用利用可能な出典として気象庁ホームページの公開データを使う
+   (公共データ利用規約・出典明記)。商用不可の無料天気APIは使わない。
+   水温はCopernicus Marine(商用利用可・出典明記)のOSTIA解析を使う(下記)。
+   更新に失敗したときは、まだ新しい前回の予報があれば消さずにそのまま使い、
+   更新できなかったことを表示する。前回も無い・古くなった県は潮のみの目安にする。 */
+var GAUGE_ORDER=["大阪","神戸","明石","岸和田","和歌山"];
+/* 検潮所ごとの予報区域: 大阪府 / 兵庫県南部(神戸・明石・淡路) / 和歌山県北部 */
+var GAUGE_JMA={
+ "大阪":{code:"270000",areaName:"大阪府",tempName:"大阪"},
+ "神戸":{code:"280000",areaName:"南部",tempName:"神戸"},
+ "明石":{code:"280000",areaName:"南部",tempName:"神戸"},
+ "岸和田":{code:"270000",areaName:"大阪府",tempName:"大阪"},
+ "和歌山":{code:"300000",areaName:"北部",tempName:"和歌山"}};
+var WEATHER_BY_GAUGE={};
+var forecastState={status:"loading",fetchedAt:"",reportAt:"",okGauges:{},failedGauges:{},staleGauges:{},keptGauges:{},reportAtByGauge:{},reportMsByGauge:{}};
+function jmaCodeShort(code){
+ var c=String(code||"");
+ if(c.charAt(0)==="1")return"晴れ";if(c.charAt(0)==="2")return"曇り";
+ if(c.charAt(0)==="3")return"雨";if(c.charAt(0)==="4")return"雪";
+ return"―";
+}
+/* 風の強さは気象庁予報文の表現で判定する(m/sの数値は無いので作らない)。
+   0=強さの表現なし 1=やや強く 2=強く 3=非常に強く 4=猛烈に */
+function windCategory(text){
+ if(!text)return null;
+ if(text.indexOf("猛烈")>=0)return 4;
+ if(text.indexOf("非常に強")>=0)return 3;
+ var rest=text.replace(/やや強く/g,"").replace(/やや強い/g,"");
+ if(rest.indexOf("強く")>=0||rest.indexOf("強い")>=0)return 2;
+ if(text.indexOf("やや強")>=0)return 1;
+ return 0;
+}
+function windCatLabel(cat){
+ return["強くなさそう","やや強く","強く","非常に強く","猛烈に"][cat]||"";
+}
+/* 波高の文章(例「１メートル　後　２メートル」)から最大値を読む */
+function waveMaxFromText(text){
+ if(!text)return null;
+ var half=text.replace(/[０-９．]/g,function(ch){
+  return ch==="．"?".":String.fromCharCode(ch.charCodeAt(0)-0xFEE0)});
+ var nums=half.match(/(\d+(?:\.\d+)?)\s*メートル/g);
+ if(!nums)return null;
+ var mx=null;
+ nums.forEach(function(n){var v=parseFloat(n);if(mx===null||v>mx)mx=v});
+ return mx;
+}
+function blankWeather(){
+ return{short:"―",tmax:null,tmin:null,rain:null,windCat:null,windText:"",wave:null,sst:null};
+}
+function weatherFor(sp,dateStr){
+ var byDate=WEATHER_BY_GAUGE[sp.gauge];
+ return byDate?byDate[dateStr]||null:null;
+}
+/* 日付の枠だけあって中身が空の天気は「天気あり」にしない */
+function usableWeather(w){
+ if(!w)return null;
+ if(w.short!=="―"||(w.windCat!==null&&w.windCat!==undefined)||
+    (w.wave!==null&&w.wave!==undefined)||(w.rain!==null&&w.rain!==undefined))return w;
+ return null;
+}
+var GAUGE_PREF={"大阪":"大阪府","岸和田":"大阪府","神戸":"兵庫県","明石":"兵庫県","和歌山":"和歌山県"};
+function prefTextFor(gauges){
+ var names=[];
+ Object.keys(gauges||{}).forEach(function(g){
+  var n=GAUGE_PREF[g];if(n&&names.indexOf(n)<0)names.push(n)});
+ return names.join("・");
+}
+function stalePrefText(){return prefTextFor(forecastState.staleGauges)}
+function forecastStatusText(){
+ var sstPart=sstState.status==="live"
+   ?(sstState.refreshFailed?"水温は更新できなかったので、Copernicus Marineの"+sstState.dateLabel+"のデータをそのまま使っています"
+     :"水温はCopernicus Marineの"+sstState.dateLabel+"のデータです")
+    +(sstState.okCount<sstState.total?"（取れた"+sstState.okCount+"か所だけ点数に入れています）":"")+"。"
+  :sstState.status==="stale"?"水温のデータが古い（"+sstState.dateLabel+"のデータ）ので、点数に入れていません。"
+  :sstState.status==="failed"?"水温は取れなかったので、点数に入れていません。"
+  :"水温を読み込み中です。";
+ var basis=sstState.status==="live"?(sstState.okCount<sstState.total?"潮と水温（取れた場所だけ）":"潮と水温"):"潮だけ";
+ var weatherPart;
+ var failedPrefs=prefTextFor(forecastState.failedGauges);
+ var stalePrefs=stalePrefText();
+ var keptPrefs=prefTextFor(forecastState.keptGauges);
+ var keptNote=keptPrefs?"更新できなかった県（"+keptPrefs+"）は、前の予報をそのまま使っています。":"";
+ if(forecastState.status==="live")
+  weatherPart="天気は気象庁の予報（"+forecastState.reportAt+"発表、"+forecastState.fetchedAt+"に読み込み）です。"+keptNote;
+ else if(forecastState.status==="partial"){
+  weatherPart="天気予報は一部だけ取れました（"+forecastState.reportAt+"発表）。";
+  if(failedPrefs)weatherPart+="取れなかった県（"+failedPrefs+"）は"+basis+"で見ています。";
+  if(stalePrefs)weatherPart+="古い予報（"+stalePrefs+"）は使わず、"+basis+"で見ています。";
+  weatherPart+=keptNote;
+ }
+ else if(forecastState.status==="failed"&&stalePrefs&&!failedPrefs)
+  weatherPart="天気予報が古いので使っていません。"+basis+"で見ています。";
+ else if(forecastState.status==="failed")
+  weatherPart="天気予報が取れませんでした。"+(stalePrefs?"古い予報（"+stalePrefs+"）も使わず、":"古い予報は使わず、")+basis+"で見ています。";
+ else weatherPart="天気予報を読み込み中です。今は"+basis+"で見ています。";
+ return weatherPart+sstPart+"天気予報がまだ出ていない日も、◎にはしません。";
+}
+function renderMeta(){
+ var u=document.getElementById("updateMeta"),f=document.getElementById("forecastStatus");
+ if(u){
+  var failedPrefs=prefTextFor(forecastState.failedGauges);
+  var stalePrefs=stalePrefText();
+  var keptPrefs=prefTextFor(forecastState.keptGauges);
+  if(forecastState.status==="live")
+   u.textContent="気象庁の予報 "+forecastState.reportAt+"発表"+(keptPrefs?"（"+keptPrefs+"は更新できず前の予報）":"");
+  else if(forecastState.status==="partial"){
+   var notes=[];
+   if(failedPrefs)notes.push(failedPrefs+"は取れませんでした");
+   if(stalePrefs)notes.push(stalePrefs+"は古い予報のため使っていません");
+   if(keptPrefs)notes.push(keptPrefs+"は更新できず前の予報");
+   u.textContent="気象庁の予報 "+forecastState.reportAt+"発表（"+notes.join("、")+"）";
+  }
+  else if(forecastState.status==="failed")
+   u.textContent=(stalePrefs&&!failedPrefs)?"天気予報が古いので使っていません":"天気予報が取れませんでした";
+  else u.textContent="天気予報を読み込み中…";
+  if(sstState.status==="live")u.textContent+=" ・ 水温は"+(sstState.refreshFailed?"更新できず":"")+sstState.dateLabel+"のデータ"+(sstState.refreshFailed?"のまま":"");
+  else if(sstState.status==="stale")u.textContent+=" ・ 水温のデータが古いので使っていません（"+sstState.dateLabel+"）";
+  else if(sstState.status==="failed")u.textContent+=" ・ 水温が取れませんでした";
+  else u.textContent+=" ・ 水温を読み込み中…";
+ }
+ if(f)f.textContent=forecastStatusText();
+}
+function fetchJson(url){
+ var ctrl=("AbortController" in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort()},15000):null;
+ var opts={cache:"no-store"};if(ctrl)opts.signal=ctrl.signal;
+ /* 本文の読み込みが止まっても固まらないよう、読み終わるまでタイマーを切らない */
+ return fetch(url,opts).then(function(res){
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  return res.json();
+ }).then(function(v){if(timer)clearTimeout(timer);return v},
+  function(err){if(timer)clearTimeout(timer);throw err});
+}
+function retryFetch(make,attempt){
+ return make().catch(function(err){
+  if(attempt>=3)throw err;
+  return new Promise(function(r){setTimeout(r,700*attempt)}).then(function(){
+   return retryFetch(make,attempt+1);
+  });
+ });
+}
+function fetchJsonRetry(url){return retryFetch(function(){return fetchJson(url)},1)}
+function reportLabel(rep){
+ return rep?Number(rep.slice(5,7))+"/"+Number(rep.slice(8,10))+" "+rep.slice(11,16):"";
+}
+function numOrNull(v){
+ if(v===null||v===undefined||v==="")return null;
+ var n=Number(v);return isNaN(n)?null:n;
+}
+/* 気象庁JSON(短期+週間)を日付ごとの天気に直す。
+   短期: timeSeries[0]=天気・風・波(3日分) [1]=降水確率6時間ごと [2]=気温
+   気温の並び: 4要素時は[今日最高, (今日最低は使えない値), 明日最低, 明日最高]、
+   17時発表の2要素時は[明日最低, 明日最高]。今日の最低は未確認として扱う。
+   週間: 天気コード・降水確率・最低/最高気温のみ(風・波は未確認)。 */
+function parseJma(data,cfg){
+ var byDate={};
+ function day(ds){if(!byDate[ds])byDate[ds]=blankWeather();return byDate[ds]}
+ function findArea(ts,name){
+  if(!ts||!ts.areas)return null;
+  for(var i=0;i<ts.areas.length;i++)if(ts.areas[i].area&&ts.areas[i].area.name===name)return ts.areas[i];
+  return null;
+ }
+ var short=data&&data[0],weekly=data&&data[1];
+ if(short&&short.timeSeries){
+  var ts0=short.timeSeries[0],a0=findArea(ts0,cfg.areaName);
+  if(ts0&&a0)ts0.timeDefines.forEach(function(t,i){
+   var w=day(t.slice(0,10));
+   if(a0.weathers&&a0.weathers[i])w.short=a0.weathers[i].replace(/　/g," ");
+   else if(a0.weatherCodes)w.short=jmaCodeShort(a0.weatherCodes[i]);
+   if(a0.winds&&a0.winds[i]){w.windText=a0.winds[i].replace(/　/g," ");w.windCat=windCategory(a0.winds[i])}
+   if(a0.waves)w.wave=waveMaxFromText(a0.waves[i]);
+  });
+  var ts1=short.timeSeries[1],a1=findArea(ts1,cfg.areaName);
+  if(ts1&&a1&&a1.pops)ts1.timeDefines.forEach(function(t,i){
+   var v=numOrNull(a1.pops[i]);if(v===null)return;
+   var w=day(t.slice(0,10));
+   if(w.rain===null||v>w.rain)w.rain=v;
+  });
+  var ts2=short.timeSeries[2],a2=findArea(ts2,cfg.tempName);
+  if(ts2&&a2&&a2.temps){
+   var four=ts2.timeDefines.length>=4;
+   ts2.timeDefines.forEach(function(t,i){
+    if(four&&i===1)return; /* 今日の最低気温としては使えない値 */
+    var v=numOrNull(a2.temps[i]);if(v===null)return;
+    var w=day(t.slice(0,10)),hour=t.slice(11,13);
+    if(hour==="09")w.tmax=v;else if(hour==="00")w.tmin=v;
+   });
+  }
+ }
+ if(weekly&&weekly.timeSeries){
+  var wts0=weekly.timeSeries[0],wa0=findArea(wts0,cfg.areaName==="南部"?"南部":cfg.areaName==="北部"?"和歌山県":cfg.areaName);
+  if(wts0&&wa0)wts0.timeDefines.forEach(function(t,i){
+   var w=day(t.slice(0,10));
+   if(w.short==="―"&&wa0.weatherCodes)w.short=jmaCodeShort(wa0.weatherCodes[i]);
+   if(w.rain===null&&wa0.pops)w.rain=numOrNull(wa0.pops[i]);
+  });
+  var wts1=weekly.timeSeries[1],wa1=findArea(wts1,cfg.tempName);
+  if(wts1&&wa1)wts1.timeDefines.forEach(function(t,i){
+   var w=day(t.slice(0,10));
+   if(w.tmin===null&&wa1.tempsMin)w.tmin=numOrNull(wa1.tempsMin[i]);
+   if(w.tmax===null&&wa1.tempsMax)w.tmax=numOrNull(wa1.tempsMax[i]);
+  });
+ }
+ var usable=Object.keys(byDate).some(function(ds){return usableWeather(byDate[ds])});
+ if(!usable)throw new Error("no usable weather");
+ return byDate;
+}
+var forecastRefreshing=false,forecastPending=false,forecastLastAttempt=0;
+function finishForecast(){
+ forecastRefreshing=false;
+ try{renderAll(true)}finally{
+  if(forecastPending){forecastPending=false;refreshForecast()}
+ }
+}
+function refreshForecast(force){
+ if(forecastRefreshing){if(force)forecastPending=true;return}
+ forecastRefreshing=true;forecastLastAttempt=Date.now();
+ /* 更新に失敗しても、まだ新しい前回の予報は消さない */
+ var prevWeather=WEATHER_BY_GAUGE;
+ var prevReportAt=forecastState.reportAtByGauge;
+ var prevReportMs=forecastState.reportMsByGauge;
+ var prevStale=forecastState.staleGauges;
+ var codes=["270000","280000","300000"];
+ Promise.all(codes.map(function(c){
+  return fetchJsonRetry("https://www.jma.go.jp/bosai/forecast/data/forecast/"+c+".json")
+   .then(function(v){return v},function(){return null});
+ })).then(function(results){
+  var byCode={};codes.forEach(function(c,i){byCode[c]=results[i]});
+  var next={},okGauges={},failedGauges={},staleGauges={},keptGauges={};
+  var reportAtByGauge={},reportMsByGauge={},newCount=0;
+  var nowMs=Date.now();
+  function prevIsFresh(g){
+   var ms=prevReportMs[g];
+   return !!(prevWeather[g]&&ms&&nowMs-ms<=18*3600*1000&&ms-nowMs<=3600*1000);
+  }
+  function keepPrev(g){
+   next[g]=prevWeather[g];okGauges[g]=1;keptGauges[g]=1;
+   reportAtByGauge[g]=prevReportAt[g];reportMsByGauge[g]=prevReportMs[g];
+  }
+  GAUGE_ORDER.forEach(function(g){
+   var cfg=GAUGE_JMA[g],data=byCode[cfg.code];
+   if(!data||!data[0]||!data[0].timeSeries){
+    if(prevIsFresh(g))keepPrev(g);
+    else if(prevWeather[g]&&prevReportMs[g])staleGauges[g]=prevReportAt[g];
+    /* 前回「古いので使っていない」と分かった県は、取得失敗で表示を変えない */
+    else if(prevStale[g]!==undefined)staleGauges[g]=prevStale[g];
+    else failedGauges[g]=1;
+    return;
+   }
+   var rep=data[0].reportDatetime||"",repMs=Date.parse(rep);
+   /* 発表から18時間を超えた予報（次の発表が出ているはずの古さ）は使わない。
+      ただし前回の方が新しい発表なら、そちらをそのまま使う */
+   if(isNaN(repMs)||nowMs-repMs>18*3600*1000||repMs-nowMs>3600*1000){
+    if(prevIsFresh(g)&&(isNaN(repMs)||prevReportMs[g]>=repMs))keepPrev(g);
+    else staleGauges[g]=reportLabel(rep);
+    return;
+   }
+   if(prevIsFresh(g)&&prevReportMs[g]>repMs){keepPrev(g);return}
+   try{
+    var parsed=parseJma(data,cfg);
+    /* 今日・明日のどちらも無い予報は、前の予報を消してまで使わない */
+    if(!usableWeather(parsed[todayStr()])&&!usableWeather(parsed[addDays(todayStr(),1)]))
+     throw new Error("no today/tomorrow weather");
+    next[g]=parsed;okGauges[g]=1;newCount++;
+    reportAtByGauge[g]=reportLabel(rep);reportMsByGauge[g]=repMs;
+   }catch(e){
+    if(prevIsFresh(g))keepPrev(g);else failedGauges[g]=1;
+   }
+  });
+  WEATHER_BY_GAUGE=next;
+  forecastState.okGauges=okGauges;forecastState.failedGauges=failedGauges;
+  forecastState.staleGauges=staleGauges;forecastState.keptGauges=keptGauges;
+  forecastState.reportAtByGauge=reportAtByGauge;forecastState.reportMsByGauge=reportMsByGauge;
+  var okCount=Object.keys(okGauges).length;
+  forecastState.status=okCount===GAUGE_ORDER.length?"live":okCount?"partial":"failed";
+  if(okCount){
+   if(newCount)forecastState.fetchedAt=new Date().toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+   var labels=[];
+   GAUGE_ORDER.forEach(function(g){
+    var l=reportAtByGauge[g];if(l&&labels.indexOf(l)<0)labels.push(l)});
+   forecastState.reportAt=labels.join("・");
+  }
+  finishForecast();
+ }).catch(function(){
+  /* 例外になっても「読み込み中」で止めず、表示中の予報も消さない */
+  var nowMs=Date.now(),keptGauges={},okGauges={},failedGauges={},staleGauges={};
+  var next={},reportAtByGauge={},reportMsByGauge={};
+  GAUGE_ORDER.forEach(function(g){
+   var ms=prevReportMs[g];
+   if(prevWeather[g]&&ms&&nowMs-ms<=18*3600*1000&&ms-nowMs<=3600*1000){
+    next[g]=prevWeather[g];okGauges[g]=1;keptGauges[g]=1;
+    reportAtByGauge[g]=prevReportAt[g];reportMsByGauge[g]=ms;
+   }else if(prevWeather[g]&&ms)staleGauges[g]=prevReportAt[g];
+   else if(prevStale[g]!==undefined)staleGauges[g]=prevStale[g];
+   else failedGauges[g]=1;
+  });
+  WEATHER_BY_GAUGE=next;
+  forecastState.okGauges=okGauges;forecastState.failedGauges=failedGauges;
+  forecastState.staleGauges=staleGauges;forecastState.keptGauges=keptGauges;
+  forecastState.reportAtByGauge=reportAtByGauge;forecastState.reportMsByGauge=reportMsByGauge;
+  var okCount=Object.keys(okGauges).length;
+  forecastState.status=okCount===GAUGE_ORDER.length?"live":okCount?"partial":"failed";
+  if(okCount){
+   var labels=[];
+   GAUGE_ORDER.forEach(function(g){
+    var l=reportAtByGauge[g];if(l&&labels.indexOf(l)<0)labels.push(l)});
+   forecastState.reportAt=labels.join("・");
+  }
+  finishForecast();
+ });
+}
+
+
+/* ---------- water temperature: Copernicus Marine OSTIA ----------
+   商用利用を含むあらゆる目的での利用可(出典明記が条件)。
+   Generated using E.U. Copernicus Marine Service Information;
+   DOI: 10.48670/moi-00165
+   全球0.05度(約5km)格子の日別解析で、関西7エリア全域をカバーする。
+   WMTS GetFeatureInfo(認証不要・CORS可)で各釣り場近海の格子値を読む。
+   解析は前日分まで。取得できない釣り場は未確認とし、推測で埋めない。 */
+var SST_LAYER="SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/METOFFICE-GLO-SST-L4-NRT-OBS-SST-V2/analysed_sst";
+var SST_BY_SPOT={};
+var sstState={status:"loading",dateLabel:"",dateIso:"",okCount:0,total:0,refreshFailed:false};
+function sstFor(sp){
+ var v=SST_BY_SPOT[sp.id];
+ return (v===null||v===undefined)?null:v;
+}
+function sstUrl(sp,timeIso){
+ var z=8,mw=Math.pow(2,z+1),mh=Math.pow(2,z);
+ var fx=(sp.sstLon+180)/360*mw,fy=(90-sp.sstLat)/180*mh;
+ var col=Math.floor(fx),row=Math.floor(fy);
+ var i=Math.min(255,Math.floor((fx-col)*256)),j=Math.min(255,Math.floor((fy-row)*256));
+ return "https://wmts.marine.copernicus.eu/teroWmts?SERVICE=WMTS&REQUEST=GetFeatureInfo&VERSION=1.0.0"+
+  "&LAYER="+encodeURIComponent(SST_LAYER)+"&STYLE=cmap%3Athermal&FORMAT=image%2Fpng"+
+  "&INFOFORMAT=application%2Fjson&TILEMATRIXSET=EPSG%3A4326&TILEMATRIX="+z+
+  "&TILEROW="+row+"&TILECOL="+col+"&I="+i+"&J="+j+
+  (timeIso?"&time="+encodeURIComponent(timeIso):"");
+}
+function fetchText(url){
+ var ctrl=("AbortController" in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort()},15000):null;
+ var opts={cache:"no-store"};if(ctrl)opts.signal=ctrl.signal;
+ return fetch(url,opts).then(function(res){
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  return res.text();
+ }).then(function(v){if(timer)clearTimeout(timer);return v},
+  function(err){if(timer)clearTimeout(timer);throw err});
+}
+function fetchSstPoint(sp,timeIso,attempt){
+ return fetchJson(sstUrl(sp,timeIso)).then(function(data){
+  var f=data&&data.features&&data.features[0];
+  var v=f&&f.properties?f.properties.value:null;
+  if(v===null||v===undefined||isNaN(Number(v))||Number(v)<250||Number(v)>320)
+   throw new Error("no value");
+  return Math.round((Number(v)-273.15)*10)/10;
+ }).catch(function(err){
+  if(attempt>=3)throw err;
+  return new Promise(function(r){setTimeout(r,700*attempt)}).then(function(){
+   return fetchSstPoint(sp,timeIso,attempt+1);
+  });
+ });
+}
+var sstRefreshing=false,sstPending=false,sstLastAttempt=0;
+function finishSst(){
+ sstRefreshing=false;
+ try{renderAll(true)}finally{
+  if(sstPending){sstPending=false;refreshSst()}
+ }
+}
+function sstAgeDaysOf(iso){
+ return Math.round((parse(todayStr())-parse(iso.slice(0,10)))/86400000);
+}
+function sstLabelOf(iso){return Number(iso.slice(5,7))+"/"+Number(iso.slice(8,10))}
+/* 更新に失敗しても、まだ新しい前回の水温は消さずにそのまま使う。
+   前回が無い・古くなった場合は false を返し、呼び出し側で失敗表示にする */
+function keepPreviousSst(){
+ var okCount=SPOTS.filter(function(sp){return sstFor(sp)!==null}).length;
+ if(!okCount){
+  /* 前回「古いので使っていない」と分かったら、取得失敗で表示を変えない */
+  if(sstState.status==="stale"&&sstState.dateIso){finishSst();return true}
+  return false;
+ }
+ if(!sstState.dateIso)return false;
+ var age=sstAgeDaysOf(sstState.dateIso);
+ if(age>3||age<-1){
+  SST_BY_SPOT={};sstState.status="stale";sstState.okCount=0;
+  sstState.total=SPOTS.length;sstState.refreshFailed=false;
+  sstState.dateLabel=sstLabelOf(sstState.dateIso);
+  finishSst();return true;
+ }
+ sstState.status="live";sstState.okCount=okCount;sstState.total=SPOTS.length;
+ sstState.refreshFailed=true;
+ finishSst();return true;
+}
+function failSst(){
+ SST_BY_SPOT={};sstState.status="failed";sstState.okCount=0;
+ sstState.total=SPOTS.length;sstState.refreshFailed=false;
+ sstState.dateIso="";sstState.dateLabel="";
+ finishSst();
+}
+function refreshSst(force){
+ if(sstRefreshing){if(force)sstPending=true;return}
+ sstRefreshing=true;sstLastAttempt=Date.now();
+ /* 最新解析日はCapabilitiesのtime既定値から取る(日付を推測しない) */
+ retryFetch(function(){return fetchText("https://wmts.marine.copernicus.eu/teroWmts/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001?SERVICE=WMTS&REQUEST=GetCapabilities")},1)
+ .then(function(xml){
+  /* 実際の形式は <Dimension><ows:Identifier>time</ows:Identifier>...<Default>日付</Default> */
+  var m=xml.match(/<Dimension[^>]*>(?:(?!<\/Dimension>)[\s\S])*?<ows:Identifier>time<\/ows:Identifier>(?:(?!<\/Dimension>)[\s\S])*?<Default>([^<]+)<\/Default>/)
+   ||xml.match(/<Dimension[^>]*name="time"[^>]*>(?:(?!<\/Dimension>)[\s\S])*?<Default>([^<]+)<\/Default>/);
+  return m?m[1]:null;
+ },function(){return null})
+ .then(function(timeIso){
+  if(!timeIso){ /* 日付が確認できない新しい水温は使わない */
+   if(!keepPreviousSst())failSst();
+   return;
+  }
+  var sstAgeDays=sstAgeDaysOf(timeIso);
+  if(sstAgeDays>3||sstAgeDays<-1){ /* 古い解析は点数に入れない */
+   if(sstState.dateIso&&sstState.dateIso.slice(0,10)>timeIso.slice(0,10)&&keepPreviousSst())return;
+   SST_BY_SPOT={};sstState.status="stale";sstState.okCount=0;sstState.total=SPOTS.length;
+   sstState.refreshFailed=false;sstState.dateIso=timeIso;
+   sstState.dateLabel=sstLabelOf(timeIso);
+   finishSst();return;
+  }
+  /* 配信側が古い日付に戻っても、表示中の新しい水温を巻き戻さない */
+  if(sstState.dateIso&&timeIso.slice(0,10)<sstState.dateIso.slice(0,10)&&
+     SPOTS.some(function(sp){return sstFor(sp)!==null})){
+   keepPreviousSst();return;
+  }
+  return Promise.all(SPOTS.map(function(sp){
+   return fetchSstPoint(sp,timeIso,1).then(
+    function(v){return{id:sp.id,v:v}},
+    function(){return{id:sp.id,v:null}});
+  })).then(function(results){
+   var next={},okCount=0;
+   results.forEach(function(r){next[r.id]=r.v;if(r.v!==null)okCount++});
+   /* 同じ日の水温なら、今回取れなかった場所は前回の値を消さない */
+   if(okCount>0&&sstState.dateIso&&sstState.dateIso.slice(0,10)===timeIso.slice(0,10)){
+    SPOTS.forEach(function(sp){
+     if(next[sp.id]===null&&SST_BY_SPOT[sp.id]!==null&&SST_BY_SPOT[sp.id]!==undefined){
+      next[sp.id]=SST_BY_SPOT[sp.id];okCount++;
+     }
+    });
+   }
+   if(okCount>0){
+    SST_BY_SPOT=next;
+    sstState.okCount=okCount;sstState.total=results.length;
+    sstState.status="live";sstState.refreshFailed=false;
+    sstState.dateIso=timeIso;sstState.dateLabel=sstLabelOf(timeIso);
+    finishSst();
+   }else if(!keepPreviousSst()){
+    failSst();
+   }
+  });
+ }).catch(function(){
+  if(!keepPreviousSst())failSst();
+ });
+}
+
+/* ---------- state: 文字の大きさだけを端末内に保存(外部へは送信しない) ---------- */
+var FONT_STORAGE_KEY="kansai-tsuri-biyori-free:large-font:v1";
+function loadSavedLarge(){
+ try{return window.localStorage.getItem(FONT_STORAGE_KEY)==="1"}catch(e){return false}
+}
+function saveLarge(){
+ try{window.localStorage.setItem(FONT_STORAGE_KEY,state.large?"1":"0")}catch(e){}
+}
+var state={large:loadSavedLarge()};
+function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var nowCache={at:0,value:null};
+function nowJst(){
+ var nowMs=Date.now();
+ if(nowCache.value&&nowMs-nowCache.at<1000)return nowCache.value;
+ var value;
+ try{
+  var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  var o={};parts.forEach(function(x){o[x.type]=x.value});
+  value={date:o.year+"-"+o.month+"-"+o.day,hour:Number(o.hour)%24,minute:Number(o.minute)};
+ }catch(e){
+  var d=new Date();
+  value={date:fmt(d),hour:d.getHours(),minute:d.getMinutes()};
+ }
+ nowCache={at:nowMs,value:value};
+ return value;
+}
+function todayStr(){return nowJst().date}
+function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return fmt(d)}
+function jpDate(s){var d=parse(s),w="日月火水木金土"[d.getDay()];return (d.getMonth()+1)+"/"+d.getDate()+"（"+w+"）"}
+/* 今週末: 土曜なら今日・明日、日曜なら今日、平日なら次の土・日 */
+function weekendDates(){
+ var t=todayStr(),dow=parse(t).getDay();
+ if(dow===6)return[t,addDays(t,1)];
+ if(dow===0)return[t];
+ var sat=addDays(t,6-dow);
+ return[sat,addDays(sat,1)];
+}
+
+/* ---------- opening hours / closed days (代表7か所のみ) ---------- */
+var HOLIDAY_CACHE={};
+function holidaySet(year){
+ if(HOLIDAY_CACHE[year])return HOLIDAY_CACHE[year];
+ var set={};
+ function add(y,m,d){set[y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")]=1}
+ function nthMonday(m,n){var d=new Date(year,m-1,1);var addDays=(8-d.getDay())%7;return 1+addDays+(n-1)*7}
+ add(year,1,1);add(year,1,nthMonday(1,2));add(year,2,11);add(year,2,23);
+ add(year,3,Math.floor(20.8431+0.242194*(year-1980)-Math.floor((year-1980)/4)));
+ add(year,4,29);add(year,5,3);add(year,5,4);add(year,5,5);
+ add(year,7,nthMonday(7,3));add(year,8,11);add(year,9,nthMonday(9,3));
+ add(year,9,Math.floor(23.2488+0.242194*(year-1980)-Math.floor((year-1980)/4)));
+ add(year,10,nthMonday(10,2));add(year,11,3);add(year,11,23);
+ /* 国民の休日: 祝日に挟まれた平日 */
+ var citizen=[];
+ Object.keys(set).forEach(function(ds){
+  var mid=addDays(ds,1),next=addDays(ds,2),dow=parse(mid).getDay();
+  if(set[next]&&!set[mid]&&dow>=1&&dow<=5)citizen.push(mid);
+ });
+ citizen.forEach(function(ds){set[ds]=1});
+ /* 振替休日: 日曜の祝日の翌日以降で最初の祝日でない日 */
+ Object.keys(set).slice().forEach(function(ds){
+  if(parse(ds).getDay()!==0)return;
+  var cand=addDays(ds,1);
+  while(set[cand])cand=addDays(cand,1);
+  set[cand]=1;
+ });
+ HOLIDAY_CACHE[year]=set;
+ return set;
+}
+function isHoliday(dateStr){return !!holidaySet(+dateStr.slice(0,4))[dateStr]}
+function hours(sp,dateStr){
+ var d=parse(dateStr),m=d.getMonth()+1;
+ switch(sp.type){
+  case "open24":return[0,24];
+  case "suma":if(m>=11||m<=3)return[7,17];if(m===4||m===10)return[6,m===10?19:18];return[6,19];
+  case "amagasaki":if(m===12||m<=4)return[7,17];if(m===5||m===6||m===11)return[6,19];return[5,20];
+  case "totto":return(m>=3&&m<=11)?[6,20]:[7,18];
+  case "marina":return[7,17]; /* 公式案内は通年7:00〜17:00 */
+  case "tsubasa":return(d.getDay()===0||d.getDay()===6||isHoliday(dateStr))?[6,20]:[8,20];
+  default:return[0,24];
+ }
+}
+function closedReason(sp,dateStr){
+ var d=parse(dateStr),md=(d.getMonth()+1)+"/"+d.getDate(),dow=d.getDay();
+ if(sp.type==="suma"){if(md==="12/29"||md==="12/30"||md==="12/31"||md==="1/1"||md==="1/2"||md==="1/3")return"年末年始は休みです（12/29〜1/3）";var summer=(d.getMonth()+1===7&&d.getDate()>=21)||d.getMonth()+1===8;if(dow===2&&!isHoliday(dateStr)&&!summer)return"火曜は休みです（祝日と7/21〜8/31は開いています）";}
+ if(sp.type==="amagasaki"){
+  if(md==="12/31"||md==="1/1")return"年末年始は休みです（12/31〜1/1）";
+  if(dow===2&&!isHoliday(dateStr))return"火曜は休みです（祝日は開いています。その場合は次の平日が休みです）";
+  /* 尼崎市公式「火曜（休日の場合は翌平日）」: 祝日の火曜のあと最初の平日が休み */
+  if(dow>=1&&dow<=5&&!isHoliday(dateStr)){
+   for(var back=1;back<=7;back++){
+    var prev=addDays(dateStr,-back),pdow=parse(prev).getDay();
+    if(pdow===2&&isHoliday(prev))return"火曜が祝日だったので、今日は休みです（振替の休み）";
+    if(pdow>=1&&pdow<=5&&!isHoliday(prev))break;
+   }
+  }
+ }
+ if(sp.type==="totto"){if(md==="12/31"||md==="1/1"||md==="1/2")return"年末年始は休みです（12/31〜1/2）";if(dow===5&&!isHoliday(dateStr))return"金曜は休みです（祝日は開いています）";}
+ if(sp.type==="marina"){
+  if(md==="1/1")return"元日は休みです";
+  if(dow===2&&!isHoliday(dateStr))return"火曜は休みです（祝日の火曜は開いています）";
+ }
+ return null;
+}
+function hoursLabel(sp,dateStr){var h=hours(sp,dateStr);if(h[0]===0&&h[1]===24)return"24時間";return h[0]+":00〜"+h[1]+":00"}
+function plainClosed(sp,dateStr){
+ var c=closedReason(sp,dateStr);if(!c)return null;
+ return c;
+}
+
+/* ---------- tide model (estimate anchored to JMA tide table) ---------- */
+function moonAge(dateStr){var d=parse(dateStr);var syn=29.53058867;var ref=new Date(2000,0,6,18,14);var age=((d-ref)/86400000)%syn;return age<0?age+syn:age}
+function tideType(dateStr){var a=moonAge(dateStr);var ph=a%14.765;if(ph<1.6||ph>13.2)return"大潮";if(ph<4.2||ph>11.2)return"中潮";if(ph<6.4||ph>9.6)return"小潮";if(ph<7.4)return"長潮";return"若潮"}
+function tideLevelRaw(sp,dateStr,hour){
+ var g=GAUGES[sp.gauge];var base=parse("2027-01-01");var days=(parse(dateStr)-base)/86400000;
+ var age=moonAge(dateStr);var spring=0.55+0.45*Math.cos(2*Math.PI*(age%14.765)/14.765);
+ var amp=g.amp*Math.max(0.35,spring);
+ var tMin=days*1440+hour*60;var phaseMin=g.phase+days*50;
+ return g.mean+amp*Math.cos(2*Math.PI*(tMin-phaseMin)/745);
+}
+function tideLevel(sp,dateStr,hour){return Math.round(tideLevelRaw(sp,dateStr,hour))}
+function tideRange(sp,dateStr){var mx=-999,mn=999;for(var h=0;h<24;h++){var v=tideLevel(sp,dateStr,h);mx=Math.max(mx,v);mn=Math.min(mn,v)}return mx-mn}
+function fmtTime(min){min=((Math.round(min)%1440)+1440)%1440;return Math.floor(min/60)+":"+String(min%60).padStart(2,"0")}
+function sunTimes(dateStr){
+ /* 大阪付近（北緯34.65度・東経135.50度）の日の出・日の入の近似。日付から毎回計算する */
+ var d=parse(dateStr),start=new Date(d.getFullYear(),0,0);
+ var doy=Math.round((d-start)/86400000);
+ var leap=(d.getFullYear()%4===0&&d.getFullYear()%100!==0)||d.getFullYear()%400===0;
+ var gamma=2*Math.PI/(leap?366:365)*(doy-1);
+ var eqtime=229.18*(0.000075+0.001868*Math.cos(gamma)-0.032077*Math.sin(gamma)
+   -0.014615*Math.cos(2*gamma)-0.040849*Math.sin(2*gamma));
+ var decl=0.006918-0.399912*Math.cos(gamma)+0.070257*Math.sin(gamma)
+   -0.006758*Math.cos(2*gamma)+0.000907*Math.sin(2*gamma)
+   -0.002697*Math.cos(3*gamma)+0.00148*Math.sin(3*gamma);
+ var lat=34.65*Math.PI/180;
+ var cosHa=(Math.cos(90.833*Math.PI/180)/(Math.cos(lat)*Math.cos(decl)))-Math.tan(lat)*Math.tan(decl);
+ var ha=Math.acos(Math.max(-1,Math.min(1,cosHa)))*180/Math.PI;
+ return{sunrise:720-4*(135.50+ha)-eqtime+540,sunset:720-4*(135.50-ha)-eqtime+540};
+}
+function mazumeOverlap(sp,dateStr){
+ var h=hours(sp,dateStr),open=[h[0]*60,h[1]*60],sun=sunTimes(dateStr);
+ function ov(w){return Math.max(0,Math.min(open[1],w[1])-Math.max(open[0],w[0]))}
+ var morning=ov([sun.sunrise-60,sun.sunrise+60]),evening=ov([sun.sunset-60,sun.sunset+60]);
+ return{morning:Math.round(morning),evening:Math.round(evening),total:Math.round(morning+evening),sunrise:sun.sunrise,sunset:sun.sunset};
+}
+function peakMove(sp,dateStr){
+ var h=hours(sp,dateStr),best=0,bestHour=h[0];
+ for(var hr=h[0];hr<h[1];hr++){var mv=Math.abs(tideLevelRaw(sp,dateStr,hr+1)-tideLevelRaw(sp,dateStr,hr));if(mv>best){best=mv;bestHour=hr}}
+ return{move:best,hour:bestHour};
+}
+/* 狙い目の時間帯だけを出す(時間ごとの活性・潮見表は有料版の範囲) */
+function activity(sp,dateStr,hour){
+ var h=hours(sp,dateStr);if(hour<h[0]||hour>=h[1])return 0;
+ var move=Math.abs(tideLevel(sp,dateStr,hour+1)-tideLevel(sp,dateStr,hour));
+ var s=sp.base*0.22;
+ var sun=sunTimes(dateStr),mid=hour*60+30;
+ if(Math.abs(mid-sun.sunrise)<=60)s+=1.6;
+ else if(Math.abs(mid-sun.sunset)<=60)s+=1.5;
+ else if(mid<sun.sunrise-60||mid>sun.sunset+60)s+=0.7;
+ s+=Math.min(1.6,move/14);
+ var w=weatherFor(sp,dateStr);
+ if(w){
+  if(w.windCat!==null&&w.windCat!==undefined){if(w.windCat>=2)s-=1.6;else if(w.windCat>=1)s-=0.9}
+  if(w.wave!==null&&w.wave!==undefined){if(w.wave>=1.5)s-=1.6;else if(w.wave>=1)s-=0.8}
+  if(w.rain!==null&&w.rain!==undefined){if(w.rain>=70)s-=1.0;else if(w.rain>=40)s-=0.5}
+ }
+ return s;
+}
+/* 今日は、過ぎた時間を狙い目にしない（今の時間帯から探す） */
+function remainingFromHour(sp,dateStr){
+ var h=hours(sp,dateStr);
+ if(dateStr!==todayStr())return h[0];
+ return Math.max(h[0],nowJst().hour);
+}
+function peakHour(sp,dateStr){
+ var h=hours(sp,dateStr),best=-1,bestHour=Math.min(remainingFromHour(sp,dateStr),h[1]-1);
+ for(var hr=remainingFromHour(sp,dateStr);hr<h[1];hr++){var a=activity(sp,dateStr,hr);if(a>best){best=a;bestHour=hr}}
+ return bestHour;
+}
+/* 活性★(★なし〜★5。★なしが悪い状態で、数が多いほど活発)。
+   無料版では狙い目の時間帯の★だけを出し、時間ごとの一覧は出さない。
+   目安: ★4〜5 元気が良さそう / ★3 まあまあ元気 / ★2 普通 /
+         ★1 元気は弱め / ★なし 元気はなさそう
+   activityの理論上の最大は約4.96(場所の基礎1.76+マヅメ1.6+潮の動き1.6)で、
+   天気は減点だけなので、そのまま丸めると★4〜5に届かない。
+   ★5は条件がほぼそろったときだけ、★4も上位約4分の1だけになるよう
+   厳しめに換算する(2027年・7か所・天気なしの狙い目で
+   ★5約2% / ★4約25% / ★3約51% / ★2約14% / ★1約5% / ★なし約4%)。 */
+function starOf(sp,dateStr,hour){
+ var h=hours(sp,dateStr);
+ if(closedReason(sp,dateStr)||hour<h[0]||hour>=h[1])return 0;
+ return Math.max(0,Math.min(5,Math.round((activity(sp,dateStr,hour)-1.8)*1.45)));
+}
+function peakStar(sp,dateStr){return starOf(sp,dateStr,peakHour(sp,dateStr))}
+function starWord(st){
+ if(st>=4)return["元気が良さそう","st-good"];
+ if(st===3)return["まあまあ元気","st-fair"];
+ if(st===2)return["普通","st-mid"];
+ if(st===1)return["元気は弱め","st-bad"];
+ return["元気はなさそう","st-bad"];
+}
+function peakLabel(sp,dateStr){
+ var st=peakStar(sp,dateStr),w=starWord(st);
+ var stars=Array(st+1).join("★");
+ return peakHour(sp,dateStr)+"時台 <span class='"+w[1]+"'>"+stars+"（"+w[0]+"）</span>";
+}
+function peakLine(sp,dateStr,j){
+ var st=peakStar(sp,dateStr);
+ var started=dateStr===todayStr()&&nowJst().hour>=hours(sp,dateStr)[0];
+ if(st===0)
+  return (started?"このあとは魚の元気はなさそうです":"魚の元気はなさそうです")+"（一番良い"+peakHour(sp,dateStr)+"時台でも★無し）";
+ var goodDay=!j||(j.mark!=="×"&&j.mark!=="▽"&&!j.isClosed&&!j.isEnded);
+ if(st>=4&&goodDay)return (started?"このあとの狙い目":"狙い目")+" <b>"+peakLabel(sp,dateStr)+"</b>";
+ return (started?"このあと一番ましな時間":"一番ましな時間")+" <b>"+peakLabel(sp,dateStr)+"</b>";
+}
+function sstMissingLabel(){
+ if(sstState.status==="loading")return "水温を読み込み中です";
+ if(sstState.status==="stale")return "水温のデータが古いので使っていません";
+ if(sstState.status==="failed")return "水温が取れませんでした";
+ return "この場所の水温は取れませんでした";
+}
+function certainty(sp,dateStr){
+ var w=usableWeather(weatherFor(sp,dateStr));
+ var sst=sstFor(sp);
+ if(!w){
+  var state,label;
+  if(forecastState.staleGauges[sp.gauge]){state="stale";label="天気予報が古いので使っていません"}
+  else if(forecastState.failedGauges[sp.gauge]){state="failed";label="天気予報が取れませんでした"}
+  else if(forecastState.okGauges[sp.gauge]){state="unpublished";label="天気予報はまだ出ていません"}
+  else{state="loading";label="天気予報を読み込み中です"}
+  return{level:"tide",state:state,label:label,
+   missing:["天気","気温","雨の確率","風","波"].concat(sst===null?["水温"]:[]),
+   detail:label+"。潮"+(sst!==null?"と水温":"")+"だけで見ています。"};
+ }
+ var missingWeather=[];
+ if(w.rain===null||w.rain===undefined)missingWeather.push("雨の確率");
+ if(w.windCat===null||w.windCat===undefined)missingWeather.push("風");
+ if(w.wave===null||w.wave===undefined)missingWeather.push("波");
+ var missing=missingWeather.concat(sst===null?["水温"]:[]);
+ if(!missing.length)return{level:"full",state:"live",label:"天気・水温あり",missing:[],missingWeather:[],detail:"天気・雨・風・波と水温も見ています。"};
+ var label=missingWeather.length?"一部だけ分かっています":"天気予報あり・"+sstMissingLabel();
+ return{level:"part",state:"partial",label:label,missing:missing,missingWeather:missingWeather,
+  detail:missing.join("・")+"がまだ分からないので、その分は点数に入れていません。"};
+}
+function certDot(sp,dateStr){var c=certainty(sp,dateStr);return '<span class="dot dot-'+c.level+'" role="img" aria-label="'+c.label+'" title="'+c.label+'"></span>'}
+
+/* ---------- judgment (直近釣果は有料版の詳細なので点数にも入れない) ---------- */
+function judge(sp,dateStr){
+ var closed=closedReason(sp,dateStr);var range=tideRange(sp,dateStr);var w=usableWeather(weatherFor(sp,dateStr));
+ var cert=certainty(sp,dateStr);var mz=mazumeOverlap(sp,dateStr);var pk=peakMove(sp,dateStr);
+ var certRank=cert.level==="full"?0:cert.level==="part"?1:2;
+ if(closed)return{mark:"×",label:"休み",score:0,cls:"j-closed",cert:cert,certRank:3,range:range,rangeLow:0,rangeHigh:0,isClosed:true,isEnded:false,
+  good:[],bad:[plainClosed(sp,dateStr)],note:cert.detail};
+ var hrs=hours(sp,dateStr),now=nowJst();
+ if(dateStr===now.date&&hrs[1]<24&&now.hour*60+now.minute>=hrs[1]*60)
+  return{mark:"×",label:"今日は終わりました",score:0,cls:"j-closed",cert:cert,certRank:3,range:range,rangeLow:0,rangeHigh:0,isClosed:false,isEnded:true,
+   good:[],bad:["今日の開いている時間（"+hoursLabel(sp,dateStr)+"）は終わりました"],note:cert.detail};
+ var good=[],bad=[];
+ function G(pri,text){good.push([pri,text])}
+ function B(pri,text){bad.push([pri,text])}
+ var tidePts=Math.round(Math.min(16,range/6));
+ var tt=tideType(dateStr);
+ if(tt==="大潮"||tt==="中潮")G(3,"潮の動きは良さそうです（"+tt+"・満ち引きの差 約"+range+"cm）");
+ else if(tt==="小潮"||tt==="長潮")B(3,"潮の動きは弱めで、魚の動きは鈍いかもしれません（"+tt+"・満ち引きの差 約"+range+"cm）");
+ var mazumePts=Math.round(-6+14*Math.min(1,mz.total/180));
+ if(sp.type==="open24"){}
+ else if(mz.morning>=60&&mz.evening>=60)G(2,"朝も夕方も、狙い目の時間に開いています（日の出 約"+fmtTime(mz.sunrise)+"・日の入 約"+fmtTime(mz.sunset)+"）");
+ else if(mz.total>=120)G(2,(mz.morning>=mz.evening?"朝":"夕方")+"の狙い目の時間にしっかり開いています（"+(mz.morning>=mz.evening?"日の出 約"+fmtTime(mz.sunrise):"日の入 約"+fmtTime(mz.sunset))+"）");
+ else if(mz.total>=60)G(5,(mz.morning>=mz.evening?"朝":"夕方")+"の狙い目の時間に少し開いています（約"+Math.max(mz.morning,mz.evening)+"分）");
+ else B(3,"朝・夕方の狙い目の時間は、ほとんど開いていません（開いているのは "+hoursLabel(sp,dateStr)+"）");
+ var peakPts=Math.round(Math.min(10,pk.move*0.45));
+ if(pk.move>=15)G(6,pk.hour+"時台は潮が良く動きます（約"+Math.round(pk.move)+"cm/時）");
+ var tideScore=36+tidePts+mazumePts+peakPts;
+ var waterPts=0,weatherPts=0;
+ var sst=sstFor(sp);
+ if(sst!==null){
+   var sstText="近くの海の水温 "+sst.toFixed(1)+"℃（"+sstState.dateLabel+"のデータ）";
+   if(sst>=28){waterPts=-4;B(4,"水温が高く、魚の元気はなさそうです（"+sstText+"）")}
+   else if(sst>=18){waterPts=8;G(4,"水温は高めで、魚の元気は良さそうです（"+sstText+"）")}
+   else if(sst>=15){waterPts=6;G(4,"水温はまずまずです（"+sstText+"）")}
+   else if(sst>=13){waterPts=2}
+   else if(sst>=11){waterPts=-4;B(4,"水温が低く、魚の元気はなさそうです（"+sstText+"）")}
+   else{waterPts=-8;B(3,"水温がかなり低く、魚の元気はなさそうです（"+sstText+"）")}
+ }
+ if(w&&w.windCat!==null&&w.windCat!==undefined){
+   if(w.windCat>=3){weatherPts-=30;B(1,"風がとても強く、危ないです（予報「"+w.windText+"」）")}
+   else if(w.windCat===2){weatherPts-=22;B(1,"風が強く、危ないです（予報「"+w.windText+"」）")}
+   else if(w.windCat===1){weatherPts-=12;B(1,"風が少し強く、仕掛けが流れやすいです（予報「"+w.windText+"」）")}
+   else{weatherPts+=6;G(1,"風は強くなさそうです（予報「"+w.windText+"」）")}
+ }
+ if(w){
+   if(w.wave!==null&&w.wave!==undefined){if(w.wave>=2){weatherPts-=16;B(1,"波が高く、波を被りそうです（最大 約"+w.wave+"m）")}else if(w.wave>=1){weatherPts-=6;B(2,"波が少し高めです。足元にご注意ください（最大 約"+w.wave+"m）")}else{weatherPts+=4;G(3,"波は穏やかです（最大 約"+w.wave+"m）")}}
+   if(w.rain!==null&&w.rain!==undefined&&w.rain>=70){weatherPts-=12;B(2,"雨の確率が高いです（最大"+w.rain+"%）")}
+   else if(w.rain!==null&&w.rain!==undefined&&w.rain>=40){weatherPts-=6;B(2,"雨が降りそうです（雨の確率 最大"+w.rain+"%）")}
+   else if(w.rain!==null&&w.rain!==undefined)G(4,"雨の心配は少ないです（雨の確率 最大"+w.rain+"%）");
+   if(w.tmax!==null&&w.tmax!==undefined){
+     var tempText="最高 "+Math.round(w.tmax)+"℃"+(w.tmin!==null&&w.tmin!==undefined?"・最低 "+Math.round(w.tmin)+"℃":"");
+     if(w.tmax<=6)B(4,"寒さが厳しいです（"+tempText+"）");
+     else if(w.tmax>=32)B(4,"暑さが厳しいです（"+tempText+"）");
+     else if(w.tmax>=15&&w.tmax<=28)G(6,"気温は過ごしやすいです（"+tempText+"）");
+   }
+ }
+ if(cert.level==="tide")B(1,cert.state==="loading"?"天気予報を読み込み中なので、風・波・雨はまだ入れていません"
+   :cert.state==="stale"?"天気予報が古いので使わず、風・波・雨は入れていません"
+   :cert.state==="failed"?"天気予報が取れなかったので、風・波・雨は入れていません"
+   :"天気予報がまだ出ていないので、風・波・雨は入れていません");
+ else if(cert.level==="part"){
+   var missParts=[];
+   if(cert.missingWeather.length)missParts.push(cert.missingWeather.join("・")+"がまだ分からない");
+   if(sst===null)missParts.push(sstState.status==="loading"?"水温を読み込み中":sstState.status==="stale"?"水温のデータが古い":sstState.status==="failed"?"水温が取れなかった":"この場所の水温が取れなかった");
+   B(2,missParts.join("、")+"ので、その分は入れていません");
+ }
+ var rawTotal=tideScore+waterPts+weatherPts;
+ var preCap=Math.max(0,Math.min(100,rawTotal));
+ var score=preCap,capNotes=[];
+ if(w&&w.rain!==null&&w.rain!==undefined&&w.rain>=70&&score>59){score=59;capNotes.push("雨の確率が高いので、△までに抑えています")}
+ if(w&&w.windCat!==null&&w.windCat!==undefined&&w.windCat>=2&&score>44){score=44;capNotes.push("風が強いので、点数はここまでに抑えています")}
+ if(w&&w.wave!==null&&w.wave!==undefined&&w.wave>=2&&score>44){score=44;capNotes.push("波が高いので、点数はここまでに抑えています")}
+ capNotes.forEach(function(t){B(1,t)});
+ /* 分かっていない分は、入れた場合に動きうる幅で出す。
+    幅は欠けている項目ごとに、点数の付け方と同じ増減で計算する
+    （風 -30〜+6／波 -16〜+4／雨 -12〜0／水温 -8〜+8。
+     風・波が強い場合と雨が多い場合の上限も下側に反映する）。 */
+ var lowDelta=0,highDelta=0,lowCap=100,highCap=100;
+ if(w&&w.rain!==null&&w.rain!==undefined&&w.rain>=70){lowCap=Math.min(lowCap,59);highCap=Math.min(highCap,59)}
+ if(w&&w.windCat!==null&&w.windCat!==undefined&&w.windCat>=2){lowCap=Math.min(lowCap,44);highCap=Math.min(highCap,44)}
+ if(w&&w.wave!==null&&w.wave!==undefined&&w.wave>=2){lowCap=Math.min(lowCap,44);highCap=Math.min(highCap,44)}
+ if(!w||w.windCat===null||w.windCat===undefined){lowDelta-=30;highDelta+=6;lowCap=Math.min(lowCap,44)}
+ if(!w||w.wave===null||w.wave===undefined){lowDelta-=16;highDelta+=4;lowCap=Math.min(lowCap,44)}
+ if(!w||w.rain===null||w.rain===undefined){lowDelta-=12;lowCap=Math.min(lowCap,59)}
+ if(sst===null){lowDelta-=8;highDelta+=8}
+ var rangeLow=Math.min(lowCap,Math.max(0,Math.min(100,rawTotal+lowDelta)));
+ var rangeHigh=Math.min(highCap,Math.max(0,Math.min(100,rawTotal+highDelta)));
+ if(rangeLow>score)rangeLow=score;
+ if(rangeHigh<score)rangeHigh=score;
+ var mark,label,cls;
+ if(cert.level==="tide"){
+   var basisLabel=sst!==null?"潮と水温では":"潮では";
+   if(score>=60){mark="◇";label=basisLabel+"良さそう";cls="j-ok"}
+   else if(score>=52){mark="◇";label=basisLabel+"まあまあ";cls="j-mid"}
+   else{mark="▽";label=basisLabel+"弱め";cls="j-no"}
+ }else{
+   if(score>=75){mark="◎";label="釣り日和";cls="j-ex"}else if(score>=60){mark="○";label="行ってみても良い";cls="j-ok"}else if(score>=45){mark="△";label="気を付ければ";cls="j-mid"}else{mark="×";label="やめた方が良さそう";cls="j-no"}
+   if(cert.level==="part"&&mark==="◎"){mark="○";label="行ってみても良い";cls="j-ok"}
+ }
+ function top3(list){return list.sort(function(a,b){return a[0]-b[0]}).slice(0,3).map(function(x){return x[1]})}
+ return{mark:mark,label:label,score:score,cls:cls,good:top3(good),bad:top3(bad),note:cert.detail,cert:cert,certRank:certRank,range:range,rangeLow:rangeLow,rangeHigh:rangeHigh,tideScore:tideScore,weatherPts:weatherPts,waterPts:waterPts,preCap:preCap,rawTotal:rawTotal,capNotes:capNotes,isClosed:false,isEnded:false};
+}
+function scoreLabel(j){
+ if(j.isClosed)return "行けません";
+ if(j.isEnded)return "今日は終わり";
+ if(j.cert.level==="tide")return "目安 "+j.rangeLow+"〜"+j.rangeHigh+"点";
+ if(j.cert.level==="part")return "目安 "+j.score+"点（"+j.rangeLow+"〜"+j.rangeHigh+"点）";
+ return j.score+"点";
+}
+
+/* ---------- render (無料版: 今日・明日の結論と1位の詳しい理由 / 代表7か所は記号と短い理由 / 今週末ベスト1日) ---------- */
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function shortenReason(t){return t}
+/* 一覧用の短い理由: 数字や予報文は出さず、一言だけにする */
+function shortReason(j){
+ if(j.isClosed)return "休み";
+ if(j.isEnded)return "今日は終わり";
+ function substantive(list){
+  return list.filter(function(r){
+   return r.indexOf("入れていません")<0&&r.indexOf("読み込み中")<0&&
+    r.indexOf("抑えています")<0&&r.indexOf("分からないので")<0});
+ }
+ var good=substantive(j.good),bad=substantive(j.bad);
+ var picked=(j.score>=60&&good.length)?good[0]:(bad.length?bad[0]:(good[0]||null));
+ if(!picked)return j.range>=70?"潮の動きが良い":j.range<=40?"潮の動きは弱め":"潮の動きは普通";
+ var rules=[
+  ["潮の動きは良さそう","潮の動きが良い"],["潮の動きは弱め","潮の動きは弱め"],
+  ["風は強くなさそう","風は強くなさそう"],["風がとても強く","風がとても強い"],
+  ["風が少し強く","風が少し強い"],["風が強く","風が強い"],
+  ["波は穏やか","波は穏やか"],["波が高く","波が高い"],["波が少し高め","波が少し高め"],
+  ["雨の心配は少ない","雨の心配は少ない"],["雨の確率が高い","雨の確率が高い"],
+  ["雨が降りそう","雨が降りそう"],
+  ["水温は高め","水温は高め"],["水温はまずまず","水温はまずまず"],
+  ["水温が高く","水温が高い"],["水温がかなり低く","水温がかなり低い"],["水温が低く","水温が低い"],
+  ["ほとんど開いていません","狙い目の時間は開いていない"],
+  ["狙い目の時間","狙い目の時間に開いている"],
+  ["潮が良く動きます","潮が良く動く"],
+  ["気温は過ごしやすい","気温は過ごしやすい"],["寒さが厳しい","寒さが厳しい"],
+  ["暑さが厳しい","暑さが厳しい"]];
+ for(var i=0;i<rules.length;i++)if(picked.indexOf(rules[i][0])>=0)return rules[i][1];
+ var t=picked.split("（")[0].split("。")[0];
+ if(t.length>18)t=t.split("、")[0];
+ if(t.length>18)t=t.slice(0,18)+"…";
+ return t;
+}
+/* 点数の内訳は、詳しい理由を出す1位の場所だけに付ける */
+function scoreBreakdownLine(sp,j){
+ if(j.isClosed||j.isEnded)return "";
+ var waterPart=sstFor(sp)!==null?"、水温 <b>"+(j.waterPts>=0?"+":"")+j.waterPts+"点</b>":"（水温は入れていません）";
+ var clampPart=j.rawTotal!==j.preCap?" → 0〜100点に収めて <b>"+j.preCap+"点</b>":"";
+ var capPart=j.capNotes.length&&j.score!==j.preCap?" → 上限で <b>"+j.score+"点</b>":"";
+ if(j.cert.level==="tide")
+  return "<p class='numline'>点数の内訳：潮 <b>"+j.tideScore+"点</b>"+waterPart+"＝"+j.rawTotal+"点"+clampPart+"。天気の分は入れていません。</p>";
+ return "<p class='numline'>点数の内訳：潮 <b>"+j.tideScore+"点</b>、天気 <b>"+(j.weatherPts>=0?"+":"")+j.weatherPts+"点</b>"+waterPart+"＝"+j.rawTotal+"点"+clampPart+capPart+"</p>";
+}
+function topReasons(j){
+ var good=j.good.map(function(r){return["＋","j-ex",shortenReason(r)]});
+ var bad=j.bad.map(function(r){return[(j.isClosed||j.isEnded)?"×":"−",(j.isClosed||j.isEnded)?"j-closed":"j-mid",shortenReason(r)]});
+ var picked;
+ if(!good.length)picked=bad.slice(0,3);
+ else if(j.score>=60)picked=good.slice(0,2).concat(bad.slice(0,1));
+ else picked=bad.slice(0,2).concat(good.slice(0,1));
+ return picked.slice(0,3);
+}
+function reasonsHtml(j){
+ var reasons=topReasons(j);
+ if(!reasons.length)return "";
+ return "<ul class='top-reasons'>"+reasons.map(function(r){
+  return "<li><span class='sign "+r[1]+"'>"+r[0]+"</span>"+esc(r[2])+"</li>"}).join("")+"</ul>";
+}
+function numbersLine(sp,dateStr){
+ var w=usableWeather(weatherFor(sp,dateStr));
+ var sst=sstFor(sp);
+ var sstPart=sst!==null?"水温は<b>"+sst.toFixed(1)+"℃</b>（"+sstState.dateLabel+"のデータ）"
+   :"水温は<b>"+(sstState.status==="loading"?"読み込み中です":sstState.status==="stale"?"データが古いので使っていません（"+sstState.dateLabel+"のデータ）":sstState.status==="failed"?"取れませんでした":"この場所では取れませんでした")+"</b>";
+ if(!w){
+  var cState=certainty(sp,dateStr).state;
+  var unknown=(cState==="loading"||cState==="unpublished")?"まだ分かりません":"分かりません";
+  return "<p class='numline'>"+certainty(sp,dateStr).label+"。風・波・雨・気温は<b>"+unknown+"</b>。"+sstPart+"。</p>";
+ }
+ var parts=[w.short!=="―"?"<b>"+esc(w.short)+"</b>":"天気 <b>まだ分かりません</b>"];
+ if(w.windCat!==null&&w.windCat!==undefined)parts.push("風 <b>"+esc(w.windText)+"</b>");
+ else parts.push("風 <b>まだ分かりません</b>");
+ if(w.wave!==null&&w.wave!==undefined)parts.push("波 <b>最大約"+w.wave+"m</b>");
+ else parts.push("波 <b>まだ分かりません</b>");
+ if(w.rain!==null&&w.rain!==undefined)parts.push("雨の確率 <b>最大"+w.rain+"%</b>");
+ else parts.push("雨の確率 <b>まだ分かりません</b>");
+ if(w.tmax!==null&&w.tmax!==undefined)
+  parts.push("気温 <b>最高"+Math.round(w.tmax)+"℃"+(w.tmin!==null&&w.tmin!==undefined?"・最低"+Math.round(w.tmin)+"℃":"")+"</b>");
+ else parts.push("気温 <b>まだ分かりません</b>");
+ parts.push(sstPart);
+ return "<p class='numline'>"+parts.join(" ・ ")+"</p>";
+}
+/* 同点なら、天気・水温がそろっている方を前にする */
+function compareCandidates(a,b){
+ if(b.j.score!==a.j.score)return b.j.score-a.j.score;
+ return a.j.certRank-b.j.certRank;
+}
+function tieInfo(sorted){
+ var top=sorted[0];
+ var tieList=sorted.filter(function(x){return x.j.score===top.j.score&&x.j.certRank===top.j.certRank});
+ var sameScoreLowerCert=sorted.some(function(x){return x.j.score===top.j.score&&x.j.certRank>top.j.certRank});
+ var second=sorted.filter(function(x){return !(x.j.score===top.j.score&&x.j.certRank===top.j.certRank)})[0];
+ return{tieList:tieList,ties:tieList.length,certTieBreak:sameScoreLowerCert,
+  close:!!second&&top.j.score-second.j.score<=3,
+  uncertain:!!second&&(second.j.rangeHigh>top.j.score||top.j.rangeLow<second.j.score)};
+}
+/* 行ける代表だけを対象に、その日の候補(同点は全て名前を出す) */
+function bestOfDay(dateStr){
+ var all=SPOTS.map(function(s){return{s:s,j:judge(s,dateStr),ds:dateStr}});
+ var eligible=all.filter(function(x){return !x.j.isClosed&&!x.j.isEnded&&x.j.mark!=="×"&&x.j.mark!=="▽"})
+  .sort(compareCandidates);
+ if(eligible.length){
+  var ti=tieInfo(eligible);
+  return{best:eligible[0],eligibleCount:eligible.length,ties:ti.ties,tieList:ti.tieList,
+   certTieBreak:ti.certTieBreak,close:ti.close,uncertain:ti.uncertain,allBad:false};
+ }
+ var rel=all.filter(function(x){return !x.j.isClosed&&!x.j.isEnded}).sort(compareCandidates);
+ return{best:rel[0]||null,eligibleCount:0,ties:0,tieList:[],certTieBreak:false,close:false,uncertain:false,allBad:true};
+}
+function certLabelHtml(j){
+ return j.cert.level==="full"?"":" <span style='color:var(--sub);font-size:.86rem'>（"+esc(j.cert.label)+"）</span>";
+}
+function conclBox(title,dateStr){
+ var r=bestOfDay(dateStr);
+ var html="<div class='daybox'><h3>"+title+" "+jpDate(dateStr)+"</h3>";
+ if(!r.best){
+  html+="<p><strong>"+(dateStr===todayStr()?"行ける場所がありません。休みか、今日の時間が終わった場所だけです。":"7か所とも休みです。")+"</strong></p></div>";
+  return html;
+ }
+ var s=r.best.s,j=r.best.j;
+ html+="<div class='concl'><div class='concl-mark "+j.cls+"'>"+j.mark+"</div><div>"+
+  "<div class='concl-spot'>"+esc(s.name)+" <span>"+s.area+"</span></div>"+
+  "<div class='concl-label "+j.cls+"'>"+j.label+" <span style='color:var(--sub);font-size:.9rem'>"+scoreLabel(j)+"</span>"+certDot(s,dateStr)+certLabelHtml(j)+"</div>"+
+  "<div class='concl-meta'>開いている時間 "+hoursLabel(s,dateStr)+" ・ "+peakLine(s,dateStr,j)+"</div>"+
+  "</div></div>";
+ if(r.allBad)html+="<p class='numline'><strong>はっきり勧められる場所がありません。</strong>上は一番ましな場所ですが、おすすめではありません。</p>";
+ else if(j.cert.level!=="full")
+  html+="<p class='numline'>天気や水温がそろっていないので、順位は目安です。"+
+   (r.ties>1?"同点の候補は"+r.tieList.map(function(x){return esc(x.s.name)}).join("・")+"です":"候補は"+esc(s.name)+"です")+
+   (r.certTieBreak?"。同じ点数の場所もありますが、分かっていることが多いこちらを前にしています":"")+"。</p>";
+ else html+="<p class='numline'>7か所の中で<b>1位</b>"+
+   (r.ties>1?"で、同点は"+r.tieList.map(function(x){return esc(x.s.name)}).join("・")+"です":r.uncertain?"ですが、分かっていない分で2位と入れ替わるかもしれません":r.close?"ですが、2位とは僅差です":"です")+
+   (r.certTieBreak?"。同じ点数の場所もありますが、天気・水温がそろっているこちらを1位にしています":"")+"。</p>";
+ html+=numbersLine(s,dateStr)+scoreBreakdownLine(s,j)+reasonsHtml(j)+"</div>";
+ return html;
+}
+function renderSummary(){
+ var t=todayStr();
+ document.getElementById("summaryBody").innerHTML=
+  "<div class='daygrid'>"+conclBox("今日",t)+conclBox("明日",addDays(t,1))+"</div>";
+}
+function renderAreas(){
+ var t=todayStr(),tm=addDays(t,1);
+ function dayCell(s,ds,label,j){
+  var short=j.isClosed?"休み":j.isEnded?"今日は終わり":"";
+  return "<span class='rep-day'>"+label+"<b class='"+j.cls+"'>"+j.mark+"</b>"+short+certDot(s,ds)+"</span>";
+ }
+ document.getElementById("areasBody").innerHTML=SPOTS.map(function(s){
+  var jt=judge(s,t),jm=judge(s,tm);
+  var todayText=jt.isClosed?"休み":jt.isEnded?"今日は終わり（"+hoursLabel(s,t)+"）":hoursLabel(s,t);
+  var tomorrowText=jm.isClosed?"休み":hoursLabel(s,tm);
+  return "<div class='rep-row'>"+
+   "<span class='rep-area'>"+s.area+"</span>"+
+   "<span class='rep-name'>"+esc(s.name)+"<small>今日 "+todayText+"／明日 "+tomorrowText+"</small>"+
+   "<small>今日："+esc(shortReason(jt))+"</small>"+
+   "<small>明日："+esc(shortReason(jm))+"</small></span>"+
+   dayCell(s,t,"今日",jt)+dayCell(s,tm,"明日",jm)+"</div>";
+ }).join("");
+}
+function renderWeekend(){
+ var dates=weekendDates();
+ document.getElementById("weekendSub").textContent=
+  "今週末は"+dates.map(jpDate).join("・")+"です。";
+ var cands=[];
+ dates.forEach(function(ds){
+  SPOTS.forEach(function(s){cands.push({s:s,j:judge(s,ds),ds:ds})});
+ });
+ var eligible=cands.filter(function(x){return !x.j.isClosed&&!x.j.isEnded&&x.j.mark!=="×"&&x.j.mark!=="▽"})
+  .sort(compareCandidates);
+ var pool=eligible.length?eligible:cands.filter(function(x){return !x.j.isClosed&&!x.j.isEnded})
+  .sort(compareCandidates);
+ var box=document.getElementById("weekendBody");
+ if(!pool.length){
+  box.innerHTML="<div class='best-box'><p style='margin:0'><strong>今週末は行ける場所がありません。休みか、時間が終わった場所だけです。</strong></p></div>";
+  return;
+ }
+ var top=pool[0],s=top.s,j=top.j;
+ var tiW=eligible.length?tieInfo(eligible):{tieList:[],ties:0,certTieBreak:false,close:false,uncertain:false};
+ var tieList=tiW.tieList;
+ var ties=tiW.ties;
+ var closeW=tiW.close;
+ box.innerHTML="<div class='best-box'>"+
+  "<div class='concl'><div class='concl-mark "+j.cls+"'>"+j.mark+"</div><div>"+
+  "<div class='concl-spot'>"+jpDate(top.ds)+" "+esc(s.name)+" <span>"+s.area+"</span></div>"+
+  "<div class='concl-label "+j.cls+"'>"+j.label+certDot(s,top.ds)+certLabelHtml(j)+"</div>"+
+  "<div class='concl-meta'>開いている時間 "+hoursLabel(s,top.ds)+" ・ "+peakLine(s,top.ds,j)+" ・ "+tideType(top.ds)+"</div>"+
+  "<div class='concl-meta'>短い理由："+esc(shortReason(j))+"</div>"+
+  "</div></div>"+
+  (eligible.length
+   ?(j.cert.level!=="full"
+     ?"<p class='numline'>天気や水温がそろっていないので、順位は目安です。"+
+       (ties>1?"同点の候補は"+tieList.map(function(x){return jpDate(x.ds)+" "+esc(x.s.name)}).join("・")+"です"
+        :"候補は"+jpDate(top.ds)+" "+esc(s.name)+"です")+
+       (tiW.certTieBreak?"。同じ点数の候補もありますが、分かっていることが多いこちらを前にしています":"")+"。</p>"
+     :"<p class='numline'>今週末の中で<b>1位</b>"+
+       (ties>1?"で、同点は"+tieList.map(function(x){return jpDate(x.ds)+" "+esc(x.s.name)}).join("・")+"です。同点以外は有料版で見られます"
+        :tiW.uncertain?"ですが、分かっていない分で2位と入れ替わるかもしれません。2位以下は有料版で見られます"
+        :closeW?"ですが、2位とは僅差です。2位以下は有料版で見られます"
+        :"です。2位以下は有料版で見られます")+
+       (tiW.certTieBreak?"同じ点数の候補もありますが、天気・水温がそろっているこちらを1位にしています。":"")+"</p>")
+   :"<p class='numline'><strong>今週末は、はっきり勧められる日がありません。</strong>上は一番ましな日ですが、おすすめではありません。</p>")+
+  "<p class='numline'>詳しい理由と風・波・水温の数字は、今日・明日の1位の場所だけです。</p></div>";
+}
+var pointerDown=false,renderQueued=false;
+document.addEventListener("pointerdown",function(){pointerDown=true},true);
+function flushQueuedRender(){
+ pointerDown=false;
+ if(renderQueued){renderQueued=false;setTimeout(function(){renderAll(true)},60)}
+}
+document.addEventListener("pointerup",flushQueuedRender,true);
+document.addEventListener("pointercancel",flushQueuedRender,true);
+var ANCHOR_SELECTOR="section.card,.daybox,.rep-row,.best-box";
+function captureAnchor(){
+ if(!window.scrollY)return null;
+ var bar=document.querySelector(".sticky");
+ var limit=bar?bar.offsetHeight:0;
+ var els=document.querySelectorAll(ANCHOR_SELECTOR);
+ for(var i=0;i<els.length;i++){
+  var r=els[i].getBoundingClientRect();
+  if(r.bottom>limit)return{index:i,top:r.top};
+ }
+ return null;
+}
+function renderAll(preserveScroll){
+ /* 指で押している・スクロールしている最中に画面を作り直さない */
+ if(preserveScroll&&pointerDown){renderQueued=true;return}
+ var anchor=preserveScroll?captureAnchor():null;
+ renderMeta();renderSummary();renderAreas();renderWeekend();
+ if(anchor){
+  var els=document.querySelectorAll(ANCHOR_SELECTOR);
+  var el=els[anchor.index];
+  if(el){
+   var delta=el.getBoundingClientRect().top-anchor.top;
+   if(delta)window.scrollBy(0,delta);
+  }
+ }
+}
+function syncStickyHeight(){
+ var bar=document.querySelector(".sticky");
+ if(bar)document.documentElement.style.setProperty("--sticky-h",bar.offsetHeight+"px");
+}
+window.addEventListener("resize",syncStickyHeight);
+window.addEventListener("orientationchange",function(){setTimeout(syncStickyHeight,50)});
+if("ResizeObserver" in window){
+ var stickyBar=document.querySelector(".sticky");
+ if(stickyBar)new ResizeObserver(syncStickyHeight).observe(stickyBar);
+}
+function applyFont(){
+ document.documentElement.classList.toggle("large",state.large);
+ var btn=document.getElementById("fontBtn");
+ btn.textContent=state.large?"文字：大きめ":"文字：標準";
+ btn.setAttribute("aria-pressed",String(state.large));
+ syncStickyHeight();
+}
+document.getElementById("fontBtn").addEventListener("click",function(){
+ state.large=!state.large;saveLarge();applyFont();
+});
+/* 別のタブで変えた文字の大きさにも合わせる */
+window.addEventListener("storage",function(e){
+ if(e.key===FONT_STORAGE_KEY){
+  var large=loadSavedLarge();
+  if(large!==state.large){state.large=large;applyFont()}
+ }
+});
+applyFont();
+renderAll();
+syncStickyHeight();
+refreshForecast();
+refreshSst();
+/* 開きっぱなしでも、日付・時間が変わったら表示と取得を更新する */
+var lastSeenDate=todayStr(),lastSeenHour=nowJst().hour;
+function checkClock(forceForecast,forceSst){
+ var now=nowJst(),dateChanged=now.date!==lastSeenDate,hourChanged=now.hour!==lastSeenHour;
+ if(dateChanged||hourChanged){
+  lastSeenDate=now.date;lastSeenHour=now.hour;
+  renderAll(true);
+ }
+ /* 取れていない・一部だけ・前のデータのままのときは、30分待たずに5分で取り直す。
+    天気と水温は別々に数える(片方が更新中でも、もう片方の取り直しを遅らせない) */
+ var forecastWait=(forecastState.status==="failed"||forecastState.status==="partial"||
+  Object.keys(forecastState.keptGauges).length||
+  Object.keys(forecastState.staleGauges).length)?5*60*1000:30*60*1000;
+ var sstWait=(sstState.status==="failed"||sstState.status==="stale"||sstState.refreshFailed||
+  (sstState.status==="live"&&sstState.okCount<sstState.total))?5*60*1000:30*60*1000;
+ var nowMs=Date.now();
+ /* 更新中なら、日付が変わったとき以外は終わった直後の取り直しを予約しない */
+ if(dateChanged||forceForecast||nowMs-forecastLastAttempt>forecastWait)
+  refreshForecast(dateChanged||(forceForecast&&!forecastRefreshing));
+ if(dateChanged||forceSst||nowMs-sstLastAttempt>sstWait)
+  refreshSst(dateChanged||(forceSst&&!sstRefreshing));
+}
+setInterval(function(){if(!document.hidden)checkClock(false,false)},30000);
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden)checkClock(Date.now()-forecastLastAttempt>10*60*1000,
+  Date.now()-sstLastAttempt>10*60*1000);
+});
+</script>
+</body>
+</html>
