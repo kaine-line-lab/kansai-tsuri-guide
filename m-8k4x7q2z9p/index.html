@@ -4270,17 +4270,15 @@ function renderTide(){
   /* 8日目からは時間帯別の天気を出さず、従来の3時間ごとの潮の表にする */
   html+="<h3>3時間ごとの表</h3><div class='tbl-wrap'><table class='tbl'><colgroup><col style='width:26%'><col style='width:30%'><col style='width:44%'></colgroup><thead><tr><th>時刻</th><th>潮位（cm）</th><th>"+starLbl+"（最大）</th></tr></thead><tbody>";
   for(var h3=0;h3<=24;h3+=3){
-   var starCell;
-   if(h3===24)starCell="―";
-   else{
-    var best=-1;for(var k=0;k<3;k++)best=Math.max(best,starOf(s,ds,h3+k));
-    starCell=best<0?"―":"<b class='"+starTextCls(best)+"'>"+starLabel(best)+"</b> <span class='src'>"+starName(best)+"</span>";
-   }
+   var best;
+   if(h3===24)best=starOf(s,addDays(ds,1),0); /* 24時は翌日0時台の活性 */
+   else{best=-1;for(var k=0;k<3;k++)best=Math.max(best,starOf(s,ds,h3+k))}
+   var starCell=best<0?"―":"<b class='"+starTextCls(best)+"'>"+starLabel(best)+"</b> <span class='src'>"+starName(best)+"</span>";
    var lv=tideLevel(s,ds,h3);
    html+="<tr><td>"+h3+"時</td><td>"+(lv===null?"―":lv)+"</td><td>"+starCell+"</td></tr>";
   }
   html+="</tbody></table></div>"+
-   "<p class='note'>表の活性は3時間内の最大値です。</p>";
+   "<p class='note'>表の活性は3時間内の最大値です。24時は翌日0時台の活性です。</p>";
  }
  document.getElementById("tideBody").innerHTML=html;
 }
