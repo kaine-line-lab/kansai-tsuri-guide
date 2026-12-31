@@ -167,6 +167,8 @@ table.metric .src{color:var(--sub);font-size:.8rem}
 #bestBody .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #bestBody .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.35;padding:7px 2px}
 #bestBody .chip .rc-score{font-size:.72rem;color:var(--sub);font-weight:700}
+/* おすすめ日の動き方(朝マヅメ向き・午後半休向きなど)は日付の横に小さく添える */
+.move-hint{display:inline-block;background:var(--chip);color:var(--sea);border-radius:999px;padding:0 8px;font-size:.78rem;font-weight:800;line-height:1.7;vertical-align:1px;white-space:nowrap}
 .catch-switch{margin-top:14px}
 .catch-switch .chips{margin-top:6px}
 /* ---------- tide ---------- */
@@ -273,7 +275,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 </div></div>
 
 <nav class="menu" id="mainNav" aria-label="メニュー">
-<a class="primary" href="#sec-summary">行く？やめる？</a><a class="primary" href="#sec-recommend">おすすめ</a><a class="primary" href="#sec-detail">判定</a><a class="primary" href="#sec-tide">潮見表</a><a class="extra" href="#sec-best">良い日</a><a class="extra" href="#sec-catch">釣果</a><a class="extra" href="#sec-facility">施設</a><a class="extra" href="#sec-areas">エリア比較</a><a class="extra" href="#sec-terms">出典</a>
+<a class="primary" href="#sec-summary">行く？やめる？</a><a class="primary" href="#sec-recommend">おすすめ</a><a class="primary" href="#sec-detail">判定</a><a class="primary" href="#sec-tide">潮見表</a><a class="extra" href="#sec-best">おすすめ日</a><a class="extra" href="#sec-catch">釣果</a><a class="extra" href="#sec-facility">施設</a><a class="extra" href="#sec-areas">エリア比較</a><a class="extra" href="#sec-terms">出典</a>
 <button class="more-btn" id="menuMore" type="button" aria-expanded="false">その他</button>
 </nav>
 
@@ -289,7 +291,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <section class="card" id="sec-recommend"><h2 id="recommendTitle">今日・明日のおすすめ</h2><div id="recommendBody"></div></section>
 <section class="card" id="sec-detail"><h2 id="detailTitle">判定・理由</h2><div class="daygrid" id="dayChips" aria-label="30日分の判定"></div><div id="detailBody" style="margin-top:10px"></div></section>
 <section class="card" id="sec-tide"><h2>潮見表・時間帯別の天気</h2><div id="tideBody"></div></section>
-<section class="card" id="sec-best"><h2>良い日・潮の良い日</h2><div id="bestBody"></div></section>
+<section class="card" id="sec-best"><h2 id="bestTitle">おすすめ釣行日・休み候補</h2><div id="bestBody"></div></section>
 <section class="card" id="sec-catch"><h2 id="catchTitle">最近の釣果</h2><div id="catchBody"></div></section>
 <section class="card" id="sec-facility"><h2>施設情報</h2><div id="facilityBody"></div></section>
 <section class="card" id="sec-areas"><h2>エリア別比較</h2><p class="sec-sub" id="areasSub"></p><div id="areasBody"></div></section>
@@ -310,7 +312,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 </main>
 <script>
 "use strict";
-/* 有料版の範囲: 30日分の判定 / 26箇所すべて / ベストデイ全日ランキング /
+/* 有料版の範囲: 30日分の判定 / 26箇所すべて / おすすめ釣行日・休み候補の厳選表示 /
    潮見表・活性★・施設情報・直近釣果・エリア別比較。 */
 var AREAS=["大阪湾奥","神戸","明石海峡","阪神間","泉南","和歌山","淡路島"];
 /* gauge=天気・波・水温の代表点(5地点)、tide=潮位の代表点(釣り場ごとに近い気象庁地点)。
@@ -3337,7 +3339,7 @@ function warningParts(sp,dateStr){
  if(warningState.status==="loading")return ["警報・注意報を確認しています"];
  return [];
 }
-/* ---------- render (有料版: 結論/おすすめ/30日判定/潮見表/ベストデイ全日/26箇所/釣果/施設/エリア比較) ---------- */
+/* ---------- render (有料版: 結論/おすすめ/30日判定/潮見表/おすすめ日/26箇所/釣果/施設/エリア比較) ---------- */
 /* ---------- 表・グラフ表示(スマホ優先。数値・文言は従来の numbersLine と同一) ---------- */
 function scoreBarHtml(j,scale){
  if(!j||j.isClosed||j.label==="釣り禁止"||j.tier===3)return "";
@@ -4021,54 +4023,116 @@ function renderTide(){
  }
  document.getElementById("tideBody").innerHTML=html;
 }
+/* おすすめ日の動き方を一言で示す。狙い目の時間帯(活性★が最も高い時間)が
+   朝・夕マヅメか、日中か、夜かで決める。先の休み候補では、平日なら
+   午前半休・午後半休・有休のどれが合うか、土日祝なら休日にそのまま行けるかを言う。
+   今日の分は過ぎた時間を除いて見る。 */
+function moveHint(s,ds,far){
+ var h=hours(s,ds);
+ if(h[1]<=h[0])return "";
+ var nowMin=0;
+ if(ds===todayStr()){
+  var parts=new Date().toLocaleString("en-GB",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hour12:false}).split(":");
+  nowMin=(+parts[0]%24)*60+(+parts[1]);
+ }
+ var hr=-1,best=-1;
+ for(var i=h[0];i<h[1];i++){
+  if(i*60+60<=nowMin)continue;
+  var a=activity(s,ds,i);
+  if(a>best){best=a;hr=i}
+ }
+ if(hr<0)return "";
+ var mz=mazumeOverlap(s,ds),sun=sunTimes(ds,tideGauge(s)),mid=hr*60+30;
+ function bandStar(from,to){
+  var top=-1;
+  for(var k=h[0];k<h[1];k++){
+   if(k*60+30<from||k*60+30>to||k*60+60<=nowMin)continue;
+   top=Math.max(top,starOf(s,ds,k));
+  }
+  return top;
+ }
+ var morningStar=bandStar(sun.sunrise-90,sun.sunrise+90);
+ var eveningStar=bandStar(sun.sunset-90,sun.sunset+90);
+ var kind;
+ if(mz.morning>=45&&mz.evening>=45&&morningStar>=7&&eveningStar>=7&&Math.abs(morningStar-eveningStar)<=1)kind="both";
+ else if(mid>=sun.sunrise-90&&mid<=sun.sunrise+90&&mz.morning>=30)kind="morningMazume";
+ else if(mid>=sun.sunset-90&&mid<=sun.sunset+90&&mz.evening>=30)kind="eveningMazume";
+ else if(hr<5)kind="night";
+ else if(hr<10)kind="morning";
+ else if(hr<15)kind="day";
+ else if(hr<19)kind="afternoon";
+ else kind="night";
+ if(!far){
+  return kind==="both"?"朝夕マヅメ向き":
+   kind==="morningMazume"?"朝マヅメ向き":
+   kind==="eveningMazume"?"夕マヅメ向き":
+   kind==="morning"?"午前向き":
+   kind==="day"?"日中向き":
+   kind==="afternoon"?"午後向き":"夜向き";
+ }
+ if(isWeekendOrHoliday(ds)){
+  return kind==="both"?"休日・朝夕マヅメ向き":
+   kind==="morningMazume"?"休日・朝マヅメ向き":
+   kind==="eveningMazume"?"休日・夕マヅメ向き":
+   kind==="night"?"休日・夜向き":"休日にそのまま";
+ }
+ return kind==="both"?"午前・午後どちらでも":
+  (kind==="morningMazume"||kind==="morning")?"午前半休向き":
+  (kind==="eveningMazume"||kind==="afternoon")?"午後半休向き":
+  kind==="day"?"有休向き":
+  hr<=21?"仕事帰り向き":"夜向き";
+}
 function renderBest(){
+ /* 2枠の役割を分ける。直近(今日から14日先まで)は天気・風・潮込みの点数で
+    行く日を決める枠、先(15日先から)は潮だけで休みを取る日を決める枠。
+    どちらも上位3〜5日だけを厳選して出し、全日一覧は判定欄の30日表示に任せる。
+    ◎・○を優先し、3日に満たないときだけ△を足す。×と休園日は入れない。 */
  var s=spot(),all=days30().map(function(ds){return{ds:ds,j:judge(s,ds)}});
- function block(title,note,items,scoreOf,labelOf,markOf){
-  var list=items.filter(function(x){return !x.j.isClosed})
+ document.getElementById("bestTitle").textContent="おすすめ釣行日・休み候補："+s.name;
+ function block(title,note,items,scoreOf,labelOf,far,emptyText,poorText){
+  var list=items.filter(function(x){return !x.j.isClosed&&x.j.mark!=="×"})
    .sort(function(a,b){return scoreOf(b)-scoreOf(a)||(a.ds<b.ds?-1:1)});
-  var closed=items.filter(function(x){return x.j.isClosed});
-  if(!list.length&&!closed.length)return "";
-  var html="<h3>"+title+"</h3>";
-  if(note)html+="<p class='sec-sub'>"+note+"</p>";
-  function rankOf(idx){
-   var sc=scoreOf(list[idx]),rank=1,ties=0;
-   list.forEach(function(x){if(scoreOf(x)===sc)ties++});
-   for(var i=0;i<idx;i++)if(scoreOf(list[i])>sc)rank++;
+  var good=list.filter(function(x){return x.j.mark==="◎"||x.j.mark==="○"});
+  var shown=good.slice(0,5),usedMid=false;
+  if(shown.length<3){
+   var mid=list.filter(function(x){return x.j.mark==="△"}).slice(0,3-shown.length);
+   usedMid=mid.length>0;
+   shown=shown.concat(mid);
+  }
+  var html="<h3>"+title+"</h3><p class='sec-sub'>"+note+"</p>";
+  if(!shown.length)return html+"<p class='note'>"+emptyText+"</p>";
+  function rankOf(x){
+   var sc=scoreOf(x),rank=1,ties=0;
+   list.forEach(function(y){
+    if(scoreOf(y)>sc)rank++;
+    if(scoreOf(y)===sc)ties++;
+   });
    return (ties>1?"同点":"")+rank+"位";
   }
-  var shown=list.slice(0,3);
-  if(list.length>3){var cut=scoreOf(list[2]),end=3;
-   while(end<list.length&&scoreOf(list[end])===cut)end++;
-   shown=list.slice(0,end);}
-  html+=shown.map(function(x,i){
-   var j=x.j,m=markOf?markOf(x):j;
+  html+=shown.map(function(x){
+   var j=x.j,hint=moveHint(s,x.ds,far);
    return "<button type='button' class='rowbtn' data-day='"+x.ds+"'>"+
-    "<span class='row-rank'>"+rankOf(i)+"</span>"+
-    "<span class='row-name'>"+jpDate(x.ds)+" <span class='"+m.cls+"'>"+m.mark+" "+m.label+"</span>"+
-    "<small>"+peakText(s,x.ds,m.mark)+"</small>"+(markOf?"":scoreBarHtml(j,false))+"</span>"+
+    "<span class='row-rank'>"+rankOf(x)+"</span>"+
+    "<span class='row-name'>"+jpDate(x.ds)+(hint?" <span class='move-hint'>"+hint+"</span>":"")+
+    " <span class='"+j.cls+"'>"+j.mark+" "+j.label+"</span>"+
+    "<small>"+peakText(s,x.ds,j.mark)+"</small>"+(far?"":scoreBarHtml(j,false))+"</span>"+
     "<span class='row-mark'><b>"+labelOf(x)+"</b></span></button>";
   }).join("");
-  var rest=list.slice(shown.length).concat(closed);
-  if(rest.length){
-   var counts={};
-   rest.forEach(function(x){if(x.j.isClosed)return;var sl=String(scoreOf(x));counts[sl]=(counts[sl]||0)+1});
-   html+="<p class='sec-sub' style='margin-top:8px'>残り"+rest.length+"日（見送り・休園日を含みます）</p><div class='chips'>"+
-    rest.map(function(x){
-     var sl=x.j.isClosed?"":labelOf(x),m=x.j.isClosed?x.j:(markOf?markOf(x):x.j);
-     var tie=sl&&counts[String(scoreOf(x))]>1?"・同点":"";
-     return "<button type='button' class='chip' data-day='"+x.ds+"' aria-label='"+jpDate(x.ds)+" "+m.label+" "+sl+"'><span>"+jpDate(x.ds)+" <span class='cm "+m.cls+"'>"+m.mark+"</span></span>"+(sl?"<span class='rc-score'>"+sl+tie+"</span>":"")+"</button>";
-    }).join("")+"</div>";
-  }
+  if(usedMid)html+="<p class='sec-sub' style='margin-top:8px'>"+poorText+"</p>";
   return html;
  }
  document.getElementById("bestBody").innerHTML=
-  block("良い日（14日）","8日目からは「仮」の点数です。",
-   all.slice(0,14),function(x){return x.j.score},function(x){return scoreLabel(x.j)})+
-  block("潮の良い日・休み候補（30日）","天気は含みません。",
-   all,function(x){return x.j.tideScore},function(x){return tideType(x.ds)+"・干満差"+(x.j.range===null?"―":x.j.range+"cm")},
-   function(x){return x.j.tideScore>=63?{mark:"◎",label:"潮はとても良さそうです",cls:"j-ex"}:
-    x.j.tideScore>=56?{mark:"○",label:"潮は良さそうです",cls:"j-ok"}:
-    {mark:"△",label:"潮は条件次第です",cls:"j-mid"}});
+  block("直近のおすすめ釣行日",
+   "今日から14日先まで（15日目まで）。天気・風・潮込みの上位です。8日目からは「仮」の点数です。",
+   all.slice(0,15),function(x){return x.j.score},function(x){return scoreLabel(x.j)},false,
+   "この期間はおすすめできる日がありません（見送り・休園のみです）。",
+   "◎・○の日が少ないため、△の日も入れています。")+
+  block("先の休み・有休候補",
+   "15日先から（16〜30日目）。潮で厳選しています。天気は近づいてから確認してください。",
+   all.slice(15),function(x){return x.j.tideScore},
+   function(x){return tideType(x.ds)+"・干満差"+(x.j.range===null?"―":x.j.range+"cm")},true,
+   "この期間は潮の良い日がありません（休園のみです）。",
+   "潮の良い日が少ないため、△の日も入れています。");
 }
 function renderCatch(){
  /* 釣果は選択中の釣り場の分だけを表示する。他の釣り場の釣果は混ぜず、
