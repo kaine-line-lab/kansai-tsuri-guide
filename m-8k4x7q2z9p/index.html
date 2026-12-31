@@ -91,7 +91,7 @@ ul.top-reasons .sign{font-weight:900;margin-right:8px}
 .score-scale{display:flex;justify-content:space-between;color:var(--sub);font-size:.72rem;margin-top:1px}
 .scorebar.compact{height:7px;margin:6px 0 0}
 /* metric table */
-table.metric{width:100%;border-collapse:collapse;margin:12px 0 2px;font-size:.95rem}
+table.metric{width:100%;min-width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0 2px;font-size:.95rem}
 table.metric th,table.metric td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:top}
 table.metric th{width:6.4em;color:var(--sub);font-weight:800;white-space:nowrap}
 table.metric td b{font-size:1.05rem}
@@ -152,11 +152,11 @@ svg.tide{width:100%;height:auto;display:block}
 .starheat .sh.off{opacity:.55}
 .star-num.sb-ex{color:var(--good)}.star-num.sb-ok{color:var(--sea2)}
 .star-num.sb-mid{color:#728c98}.star-num.sb-weak{color:var(--warn)}.star-num.sb-bad{color:var(--bad)}
-table.tbl{width:100%;border-collapse:collapse;font-size:.96rem}
-table.tbl th,table.tbl td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+table.tbl{width:100%;min-width:100%;table-layout:fixed;border-collapse:collapse;font-size:.96rem}
+table.tbl th,table.tbl td{width:33.333%;border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
 table.tbl thead th{color:var(--sub);font-size:.84rem;border-bottom:2px solid var(--line)}
 table.tbl tbody tr:nth-child(even){background:var(--chip)}
-.tbl-wrap{overflow-x:visible}
+.tbl-wrap{width:100%;overflow-x:visible}
 ul.terms{margin:0;padding-left:1.2em}
 ul.terms li{margin:5px 0}
 footer{color:var(--sub);font-size:.86rem;padding:0 4px}
@@ -3170,7 +3170,7 @@ function renderTide(){
  html+="</div>"+
   "<p class='note'>★には潮・マヅメ（日の出 約"+fmtTime(sun.sunrise)+"・日の入 約"+fmtTime(sun.sunset)+"の前後1時間）・風・波・雨・河口の濁り・流れ（5箇所のみ）を反映しています。"+starMissingNote(s,ds)+"</p>";
  /* 3時間ごとの表(縦型) */
- html+="<h3>3時間ごとの表</h3><div class='tbl-wrap'><table class='tbl'><thead><tr><th>時刻</th><th>潮位（cm）</th><th>活性★（最大）</th></tr></thead><tbody>";
+ html+="<h3>3時間ごとの表</h3><div class='tbl-wrap'><table class='tbl'><colgroup><col style='width:33.333%'><col style='width:33.333%'><col style='width:33.334%'></colgroup><thead><tr><th>時刻</th><th>潮位（cm）</th><th>活性★（最大）</th></tr></thead><tbody>";
  for(var h3=0;h3<=24;h3+=3){
   var starCell;
   if(h3===24)starCell="―";
