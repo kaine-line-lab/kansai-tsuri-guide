@@ -75,8 +75,8 @@ main{max-width:980px;margin:auto;padding:10px 10px 28px}
 .sticky-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem;color:var(--sub);padding:2px 14px 12px;line-height:1.6}
 .sticky-legend b{font-size:.95rem}
 /* ---------- judgment colors ---------- */
-.j-ex{color:var(--good)}.j-ok{color:var(--sea2)}.j-mid{color:var(--warn)}.j-no{color:var(--bad)}.j-closed{color:#54707e}.star-text-mid{color:#54707e}
-@media(prefers-color-scheme:dark){.j-closed{color:#9db4bd}.star-text-mid{color:#9db4bd}}
+.j-ex{color:var(--good)}.j-ok{color:var(--sea2)}.j-mid{color:var(--warn)}.j-no{color:var(--bad)}.j-closed{color:#54707e}.star-text-low{color:#54707e}.star-text-none{color:var(--sub)}
+@media(prefers-color-scheme:dark){.j-closed{color:#9db4bd}.star-text-low{color:#9db4bd}}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-left:5px}
 .dot-full{background:var(--good)}.dot-part{background:var(--gold)}.dot-tide{background:#9db4bd}
 /* ---------- conclusion / detail ---------- */
@@ -179,17 +179,18 @@ svg.tide{width:100%;height:auto;display:block}
 .star-legend{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px;font-size:.82rem}
 .star-legend span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--chip);font-weight:700;white-space:nowrap}
 .star-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.sw-ex{background:var(--good)}.sw-ok{background:var(--sea2)}.sw-mid{background:#9db4bd}.sw-weak{background:var(--gold)}.sw-bad{background:var(--bad)}
+.sw-ex{background:var(--sea2)}.sw-ok{background:var(--good)}.sw-mid{background:var(--gold)}.sw-low{background:#8a9ba3}.sw-none{background:var(--track);box-shadow:inset 0 0 0 1.5px #9db4bd}
 .starheat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:8px}
 .starheat .sh{border-radius:10px;padding:6px 1px 5px;text-align:center;line-height:1.3;background:var(--track)}
 .starheat .sh .sh-h{display:block;font-size:.72rem;color:var(--sub);font-weight:700}
 .starheat .sh .sh-s{display:block;font-size:1rem;font-weight:900}
-.starheat .sh.sb-ex{background:rgba(20,122,77,.22)}.starheat .sh.sb-ok{background:rgba(11,107,116,.2)}
-.starheat .sh.sb-mid{background:rgba(120,140,150,.24)}.starheat .sh.sb-weak{background:rgba(168,116,8,.24)}
-.starheat .sh.sb-bad{background:rgba(179,38,30,.18)}
+.starheat .sh.sb-ex{background:rgba(11,107,116,.2)}.starheat .sh.sb-ok{background:rgba(20,122,77,.22)}
+.starheat .sh.sb-mid{background:rgba(168,116,8,.24)}.starheat .sh.sb-low{background:rgba(120,140,150,.26)}
+.starheat .sh.sb-none{background:rgba(120,140,150,.08);box-shadow:inset 0 0 0 1px var(--line)}
 .starheat .sh.off{opacity:.55}
-.star-num.sb-ex{color:var(--good)}.star-num.sb-ok{color:var(--sea2)}
-.star-num.sb-mid{color:#728c98}.star-num.sb-weak{color:var(--warn)}.star-num.sb-bad{color:var(--bad)}
+.star-num.sb-ex{color:var(--sea2)}.star-num.sb-ok{color:var(--good)}
+.star-num.sb-mid{color:var(--warn)}.star-num.sb-low{color:#54707e}.star-num.sb-none{color:var(--sub)}
+@media(prefers-color-scheme:dark){.star-num.sb-low{color:#9db4bd}}
 .starheat .sh.candidate{box-shadow:inset 0 0 0 2px var(--good)}
 /* ---------- 時間帯別の天気(潮見表と同じ時間軸) ---------- */
 .hourly-legend{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;font-size:.82rem}
@@ -2112,7 +2113,7 @@ function hourlyHtml(sp,ds,info){
  html+="<div class='hourly-list'>";
  info.slots.forEach(function(s){
   var timeLabel=span===1?s.h+"時":s.h+"〜"+(s.h+span)+"時";
-  var starText=s.star<0?"―":starName(s.star);
+  var starText=s.star<0?"―":starName(s.star)+"（"+starLabel(s.star)+"）";
   var tideText=s.tide===null?"潮位 ―":"潮位 "+s.tide+"cm"+
    (s.move===null?"":s.move>0?"・上げ "+s.move+"cm":s.move<0?"・下げ "+Math.abs(s.move)+"cm":"・動き小さい");
   var chips="";
@@ -2141,7 +2142,7 @@ function hourlyHtml(sp,ds,info){
   if(s.temp!==null&&s.temp!==undefined)wt.push("約"+Math.round(s.temp)+"℃");
   chips+="<span class='hchip'>"+weatherIcon(s.symbol,s.thunder,s.precip)+(wt.length?esc(wt.join("・")):"天気 ―")+"</span>";
   html+="<div class='hrow"+(s.candidate?" candidate":"")+(s.past?" past":"")+"'>"+
-   "<div class='htime'><b>"+timeLabel+"</b><small>活性★ "+starText+"</small><small>"+tideText+"</small></div>"+
+   "<div class='htime'><b>"+timeLabel+"</b><small>活性 "+starText+"</small><small>"+tideText+"</small></div>"+
    "<div class='hdetails'>"+chips+"</div></div>";
  });
  html+="</div>";
@@ -2838,15 +2839,14 @@ function starOf(sp,dateStr,hour){
  return Math.max(0,Math.min(10,Math.round(activity(sp,dateStr,hour)*2)));
 }
 function peakStar(sp,dateStr){return starOf(sp,dateStr,peakHour(sp,dateStr))}
-/* 活性★の目安(2つずつ色分け):
-   ★9〜10=とても良い / ★7〜8=良い / ★5〜6=普通 / ★3〜4=弱い /
-   ★1〜2=悪い / 0=星なし */
+/* 活性★の目安(4段階。0は星なしの別枠):
+   ★9〜10=ピークタイム / ★7〜8=釣れやすい / ★5〜6=普通 /
+   ★1〜4=きびしめ / 0=星なし */
 function starLabel(st){
- if(st>=9)return"とても良い";
- if(st>=7)return"良い";
+ if(st>=9)return"ピークタイム";
+ if(st>=7)return"釣れやすい";
  if(st>=5)return"普通";
- if(st>=3)return"弱い";
- if(st>=1)return"悪い";
+ if(st>=1)return"きびしめ";
  if(st===0)return"星なし";
  return"";
 }
@@ -2854,16 +2854,16 @@ function starBandCls(st){
  if(st>=9)return"sb-ex";
  if(st>=7)return"sb-ok";
  if(st>=5)return"sb-mid";
- if(st>=3)return"sb-weak";
- if(st>=0)return"sb-bad"; /* ★1〜2と0(星なし) */
+ if(st>=1)return"sb-low";
+ if(st===0)return"sb-none"; /* 0は星なしの別枠 */
  return"";
 }
 function starTextCls(st){
- if(st>=9)return"j-ex";
- if(st>=7)return"j-ok";
- if(st>=5)return"star-text-mid";
- if(st>=3)return"j-mid";
- if(st>=0)return"j-no"; /* ★1〜2と0(星なし) */
+ if(st>=9)return"j-ok";
+ if(st>=7)return"j-ex";
+ if(st>=5)return"j-mid";
+ if(st>=1)return"star-text-low";
+ if(st===0)return"star-text-none"; /* 0は星なしの別枠 */
  return"";
 }
 function starName(st){
@@ -2881,8 +2881,8 @@ function peakText(sp,dateStr,mark){
  if(st<0)return"";
  if(st>=7&&(mark==="×"||mark==="注"))return"最も高いのは<b>"+hr+"時台 "+starName(st)+"（"+starLabel(st)+"）</b>";
  if(st>=7)return"狙い目 <b>"+hr+"時台 "+starName(st)+"（"+starLabel(st)+"）</b>";
- if(st>=5)return"最も高いのは<b>"+hr+"時台 "+starName(st)+"（普通）</b>";
- return"狙い目なし（"+hr+"時台 "+starName(st)+"）";
+ if(st>=5)return"最も高いのは<b>"+hr+"時台 "+starName(st)+"（"+starLabel(st)+"）</b>";
+ return"狙い目なし（"+hr+"時台 "+starName(st)+"・"+starLabel(st)+"）";
 }
 function tideExtremes(sp,dateStr){
  var day=tideDay(sp,dateStr);
@@ -3477,9 +3477,9 @@ function conclFactors(sp,dateStr){
  var river=dayTier(dateStr)===3?null:riverInfo(sp,dateStr);
  if(river)bad.push([2,river.river+"の河口"+(river.tier>=2?"":"近く")+"で濁りの心配があること"]);
  var peak=peakStar(sp,dateStr),peakHr=peakHour(sp,dateStr);
- if(peak>=7)good.push([1,starNameLabel(dateStr)+peak+"まで上がる時間帯があること"]);
- else if(peak>=0&&peak<=2)bad.push([3,starNameLabel(dateStr)+"が上がる時間帯がほとんどないこと（最大★"+peak+"）"]);
- else if(peak>=3&&peak<=4)bad.push([4,starNameLabel(dateStr)+"は最大でも★"+peak+"にとどまること"]);
+ if(peak>=7)good.push([1,starNameLabel(dateStr)+peak+"（"+starLabel(peak)+"）まで上がる時間帯があること"]);
+ else if(peak>=0&&peak<=2)bad.push([3,starNameLabel(dateStr)+"が上がる時間帯がほとんどないこと（最大"+starName(peak)+"・"+starLabel(peak)+"）"]);
+ else if(peak>=3&&peak<=4)bad.push([4,starNameLabel(dateStr)+"は最大でも★"+peak+"（"+starLabel(peak)+"）にとどまること"]);
  var mz=mazumeOverlap(sp,dateStr);
  if(mz.morning>=60&&mz.evening>=60)good.push([2,"朝夕のマヅメを狙えること"]);
  else if(mz.total>=120)good.push([2,(mz.morning>=mz.evening?"朝":"夕方")+"のマヅメを狙えること"]);
@@ -3502,7 +3502,7 @@ function conclusionSentences(sp,dateStr,j){
  var f=conclFactors(sp,dateStr),sentences=[];
  if(j.tier===3){
   sentences.push(day+"は、潮回りでは"+(j.mark==="◎"?"とても良さそうです":j.mark==="○"?"良さそうです":"条件次第です")+"。");
-  if(j.mark!=="△"&&f.peak>=5)sentences.push("狙い目は"+f.peakHr+"時台（潮の活性★"+f.peak+"）です。");
+  if(j.mark!=="△"&&f.peak>=5)sentences.push("狙い目は"+f.peakHr+"時台（潮の活性★"+f.peak+"・"+starLabel(f.peak)+"）です。");
   sentences.push("天気は未発表です。");
   return sentences;
  }
@@ -3510,7 +3510,7 @@ function conclusionSentences(sp,dateStr,j){
   sentences.push(j.mark==="○"?day+"は天気予報がまだないため、決めるのは予報が出てからが良さそうです。":
    j.mark==="△"?day+"は天気予報がまだなく、潮だけでは条件次第の目安です。":
    day+"は天気予報がまだなく、潮だけでも弱めの目安です。見送り寄りで考えてください。");
-  if(j.mark!=="×"&&f.peak>=5)sentences.push("行く前提なら、狙い目は"+f.peakHr+"時台（★"+f.peak+"）です。");
+  if(j.mark!=="×"&&f.peak>=5)sentences.push("行く前提なら、狙い目は"+f.peakHr+"時台（★"+f.peak+"・"+starLabel(f.peak)+"）です。");
   return sentences;
  }
  sentences.push(j.mark==="◎"?day+"は行くのがおすすめです。":
@@ -3518,7 +3518,7 @@ function conclusionSentences(sp,dateStr,j){
   j.mark==="△"?day+"は条件次第です。無理のない範囲でどうぞ。":
   day+"は見送りが無難です。");
  if((j.mark==="◎"||j.mark==="○")&&f.peak>=5)
-  sentences.push("狙い目は"+f.peakHr+"時台（★"+f.peak+"）です。");
+  sentences.push("狙い目は"+f.peakHr+"時台（★"+f.peak+"・"+starLabel(f.peak)+"）です。");
  else if(j.mark==="△"&&f.peak>=3)
   sentences.push("行くなら"+f.peakHr+"時台を中心に、短めが良さそうです。");
  if(j.tier===2)sentences.push("天気は傾向です。");
@@ -3865,9 +3865,9 @@ function activityReasonText(sp,dateStr,stars){
  }
  /* 狙い目の時間帯だけを短く言う。風・波・マヅメなどの理由は判定欄に一本化する。 */
  var bandText=bands.map(bandLabel).join("と");
- if(peak===0)return "★が上がる時間帯はありません。";
- if(peak<=4)return "最も高いのは"+bandText+"で、最大★"+peak+"です。";
- return "狙い目は"+bandText+"です（最大★"+peak+"）。";
+ if(peak===0)return "★が上がる時間帯はありません（0・星なし）。";
+ if(peak<=4)return "最も高いのは"+bandText+"で、最大★"+peak+"（"+starLabel(peak)+"）です。";
+ return "狙い目は"+bandText+"です（最大★"+peak+"・"+starLabel(peak)+"）。";
 }
 function renderTide(){
  var s=spot(),ds=state.date,e=tideExtremes(s,ds),sun=sunTimes(ds,tideGauge(s));
@@ -3913,15 +3913,15 @@ function renderTide(){
  function clampX(x){return Math.max(42,Math.min(W-42,x))}
  var pts=vals.map(function(v){return X(v[0]).toFixed(1)+","+Y(v[1]).toFixed(1)}).join(" ");
  var stars=[];for(var sh=0;sh<24;sh++)stars.push(starOf(s,ds,sh));
- function starFill(st){ /* 従来の★の色分け(凡例・ヒートマップと同じ) */
-  if(st>=9)return"var(--good)";if(st>=7)return"var(--sea2)";
-  if(st>=5)return"#728c98";if(st>=3)return"var(--gold)";return"var(--bad)";
+ function starFill(st){ /* ★の色分け(凡例・ヒートマップと同じ4段階) */
+  if(st>=9)return"var(--sea2)";if(st>=7)return"var(--good)";
+  if(st>=5)return"var(--gold)";return"#728c98"; /* ★1〜4=きびしめ */
  }
- function bandFill(st){ /* 背景の薄い色分けも従来どおり */
-  if(st<0)return"rgba(120,140,150,.16)";
-  if(st>=9)return"rgba(20,122,77,.16)";if(st>=7)return"rgba(11,107,116,.15)";
-  if(st>=5)return"rgba(120,140,150,.17)";if(st>=3)return"rgba(168,116,8,.17)";
-  return"rgba(179,38,30,.13)"; /* ★1〜2と0(星なし) */
+ function bandFill(st){ /* 背景の薄い色分けも同じ4段階。0は星なしの別枠 */
+  if(st<0)return"rgba(120,140,150,.12)";
+  if(st>=9)return"rgba(11,107,116,.15)";if(st>=7)return"rgba(20,122,77,.16)";
+  if(st>=5)return"rgba(168,116,8,.17)";if(st>=1)return"rgba(120,140,150,.24)";
+  return"rgba(120,140,150,.06)"; /* 0=星なし */
  }
  var hourW=(W-padL-padR)/24;
  var svg="<svg class='tide' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='潮位グラフ。曲線の前面に1時間ごとの"+starLbl+"（0は星なし、最大★10）を下から縦に積んで表示しています'>"+
@@ -3987,11 +3987,11 @@ function renderTide(){
  /* 活性★ 1時間ごと(ヒートマップ表) */
  html+="<h3>"+starLbl+"（1時間ごと・0〜★10）</h3>"+
   "<div class='star-legend' aria-label='"+starLbl+"の目安'>"+
-  "<span><i class='sw sw-ex'></i>★9〜10 とても良い</span>"+
-  "<span><i class='sw sw-ok'></i>★7〜8 良い</span>"+
+  "<span><i class='sw sw-ex'></i>★9〜10 ピークタイム</span>"+
+  "<span><i class='sw sw-ok'></i>★7〜8 釣れやすい</span>"+
   "<span><i class='sw sw-mid'></i>★5〜6 普通</span>"+
-  "<span><i class='sw sw-weak'></i>★3〜4 弱い</span>"+
-  "<span><i class='sw sw-bad'></i>★1〜2 悪い・0 星なし</span></div>"+
+  "<span><i class='sw sw-low'></i>★1〜4 きびしめ</span>"+
+  "<span><i class='sw sw-none'></i>0 星なし</span></div>"+
   "<div class='starheat'>";
  for(var h2=0;h2<24;h2++){
   var st=starOf(s,ds,h2);
@@ -4001,7 +4001,7 @@ function renderTide(){
  }
  html+="</div>";
  var smn=starMissingNote(s,ds);
- if(smn)html+="<p class='note'>"+smn+"</p>";
+ html+="<p class='note'>活性は予測であり、釣果を保証するものではありません。"+(smn?smn:"")+"</p>";
  if(hourlyInfo){
   /* 7日目までは、潮位・活性★と同じ並びに風・波・雨を重ねた時間帯別の表 */
   html+=hourlyHtml(s,ds,hourlyInfo);
