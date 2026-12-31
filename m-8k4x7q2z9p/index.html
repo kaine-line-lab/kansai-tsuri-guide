@@ -34,7 +34,7 @@ a{color:var(--sea2)}
 .sticky-in{max-width:980px;margin:auto;padding:6px 10px 8px}
 .controls{display:grid;grid-template-columns:.88fr 1.42fr 1.03fr;gap:7px}
 .controls label{display:flex;flex-direction:column;gap:1px;font-size:.72rem;font-weight:800;color:var(--sub);min-width:0}
-.controls select,.searchrow input[type=search]{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:0 5px;min-height:46px;width:100%;min-width:0;text-overflow:ellipsis}
+.controls select{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:0 5px;min-height:46px;width:100%;min-width:0;text-overflow:ellipsis}
 .btn{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:0 14px;font-weight:700;cursor:pointer;min-height:44px;white-space:nowrap}
 /* ---------- bottom nav (mobile) / top nav (desktop) ---------- */
 nav.menu{position:fixed;left:0;right:0;bottom:0;max-width:100%;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(11,79,108,.14);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -123,7 +123,7 @@ table.metric .src{color:var(--sub);font-size:.8rem}
 .daycell.t-mid{background:rgba(168,116,8,.15)}.daycell.t-no{background:rgba(179,38,30,.11)}
 .daycell.t-closed{background:var(--track);opacity:.75}
 .daycell.on{border-color:var(--sea2);box-shadow:inset 0 0 0 2px var(--sea2);background:var(--card)}
-/* ---------- chips / spot picker ---------- */
+/* ---------- chips ---------- */
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1.5px solid var(--line);background:var(--chip);border-radius:12px;padding:6px 10px;cursor:pointer;font-size:.9rem;font-weight:700;min-height:46px}
 .chip.on{box-shadow:inset 0 0 0 2px var(--sea2)}
@@ -131,12 +131,6 @@ table.metric .src{color:var(--sub);font-size:.8rem}
 #bestBody .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #bestBody .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.35;padding:7px 2px}
 #bestBody .chip .rc-score{font-size:.72rem;color:var(--sub);font-weight:700}
-.area-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
-.area-btns .chip{padding:6px 2px}
-.spot-btns{display:grid;grid-template-columns:1fr;gap:6px}
-.spot-btns .chip{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:54px;padding:8px 12px;background:var(--card)}
-.spot-btns .chip.on{background:var(--chip)}
-.searchrow label{display:flex;flex-direction:column;gap:2px;font-size:.78rem;font-weight:800;color:var(--sub)}
 .catch-switch{margin-top:14px}
 .catch-switch .chips{margin-top:6px}
 /* ---------- tide ---------- */
@@ -171,7 +165,6 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
  .hero .meta span{display:inline;margin-right:14px}
  .daygrid{grid-template-columns:repeat(6,minmax(0,1fr))}
  .starheat{grid-template-columns:repeat(8,minmax(0,1fr))}
- .spot-btns{grid-template-columns:1fr 1fr}
  #bestBody .chips{grid-template-columns:repeat(3,minmax(0,1fr))}
  main{padding:14px 14px 32px}
  .card{padding:16px}
@@ -184,7 +177,6 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
  nav.menu .more-btn{display:none}
  .daygrid{grid-template-columns:repeat(10,minmax(0,1fr))}
  .starheat{grid-template-columns:repeat(12,minmax(0,1fr))}
- .area-btns{grid-template-columns:repeat(7,1fr)}
  #bestBody .chips{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 </style>
@@ -204,7 +196,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 </div></div>
 
 <nav class="menu" id="mainNav" aria-label="メニュー">
-<a class="primary" href="#sec-summary">結論</a><a class="primary" href="#sec-recommend">おすすめ</a><a class="primary" href="#sec-detail">判定</a><a class="primary" href="#sec-tide">潮見表</a><a class="extra" href="#sec-best">良い日</a><a class="extra" href="#sec-spots">釣り場</a><a class="extra" href="#sec-catch">釣果</a><a class="extra" href="#sec-facility">施設</a><a class="extra" href="#sec-areas">エリア比較</a><a class="extra" href="#sec-terms">出典</a>
+<a class="primary" href="#sec-summary">結論</a><a class="primary" href="#sec-recommend">おすすめ</a><a class="primary" href="#sec-detail">判定</a><a class="primary" href="#sec-tide">潮見表</a><a class="extra" href="#sec-best">良い日</a><a class="extra" href="#sec-catch">釣果</a><a class="extra" href="#sec-facility">施設</a><a class="extra" href="#sec-areas">エリア比較</a><a class="extra" href="#sec-terms">出典</a>
 <button class="more-btn" id="menuMore" type="button" aria-expanded="false">その他</button>
 </nav>
 
@@ -221,10 +213,6 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <section class="card" id="sec-detail"><h2 id="detailTitle">判定・理由</h2><div class="daygrid" id="dayChips" aria-label="30日分の判定"></div><div id="detailBody" style="margin-top:10px"></div></section>
 <section class="card" id="sec-tide"><h2>潮見表</h2><div id="tideBody"></div></section>
 <section class="card" id="sec-best"><h2>良い日の順位（30日）</h2><p class="sec-sub">天気予報がある日と、天気予報がない日を分けています。</p><div id="bestBody"></div></section>
-<section class="card" id="sec-spots"><h2>釣り場を選ぶ</h2><p class="sec-sub">魚種でも探せます。</p>
-<div class="searchrow"><label>検索<input type="search" id="spotSearch" placeholder="釣り場名・魚種・エリア"></label></div>
-<div class="area-btns" id="areaBtns"></div><div class="spot-btns" id="spotBtns"></div>
-<p class="note" id="spotFish"></p></section>
 <section class="card" id="sec-catch"><h2 id="catchTitle">最近の釣果</h2><div id="catchBody"></div></section>
 <section class="card" id="sec-facility"><h2>施設情報</h2><div id="facilityBody"></div></section>
 <section class="card" id="sec-areas"><h2>エリア別比較</h2><p class="sec-sub" id="areasSub"></p><div id="areasBody"></div></section>
@@ -1649,7 +1637,7 @@ function loadLastSpotId(){
 function saveLastSpotId(){
  try{window.localStorage.setItem(LAST_SPOT_KEY,state.spotId)}catch(e){}
 }
-var state={spotId:loadLastSpotId(),date:null,large:false,search:""};
+var state={spotId:loadLastSpotId(),date:null,large:false};
 function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function todayStr(){return new Date().toLocaleString("sv-SE",{timeZone:"Asia/Tokyo"}).slice(0,10)}
 function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
@@ -3257,22 +3245,6 @@ function renderBest(){
   return html;
  }).join("");
 }
-function renderSpots(){
- var q=state.search.trim();
- document.getElementById("areaBtns").innerHTML=AREAS.map(function(a){
-  return "<button type='button' class='chip"+(spot().area===a&&!q?" on":"")+"' data-area='"+a+"'>"+a+"</button>";
- }).join("");
- var list=SPOTS.filter(function(s){
-  if(q)return (s.name+s.area+s.fish).indexOf(q)>=0;
-  return s.area===spot().area;
- });
- document.getElementById("spotBtns").innerHTML=list.length?list.map(function(s){
-  var badge=s.type==="nofish"?" <span class='bad-badge'>釣り禁止</span>":
-            s.type==="open"?" <span class='warn-badge'>利用時間の定めなし</span>":"";
-  return "<button type='button' class='chip"+(s.id===state.spotId?" on":"")+"' data-pick='"+s.id+"'>"+esc(s.name)+badge+"</button>";
- }).join(""):"<p class='note'>該当する釣り場が見つかりませんでした。</p>";
- document.getElementById("spotFish").textContent="主な魚種（通年の目安・"+fmtYmd(FISH_CHECKED)+"確認。季節により釣れる魚は変わります）："+spot().fish;
-}
 function renderCatch(){
  /* 釣果は選択中の釣り場の分だけを表示する。他の釣り場の釣果は混ぜず、
     釣果を確認できている釣り場への切り替えボタンだけを下に置く。 */
@@ -3422,7 +3394,7 @@ function renderAll(){
  updateStickyHeight();
  renderMeta();renderControls();renderSummary();renderRecommend();
  renderDayChips();renderDetail();renderTide();renderBest();
- renderSpots();renderCatch();renderFacility();renderAreasCompare();
+ renderCatch();renderFacility();renderAreasCompare();
  document.querySelectorAll("[data-pick]").forEach(function(b){
   b.onclick=function(){
    state.spotId=b.getAttribute("data-pick");
@@ -3438,19 +3410,7 @@ function renderAll(){
    document.getElementById("sec-detail").scrollIntoView({behavior:"auto"});
   };
  });
- bindAreaBtns();
  updateStickyHeight();
-}
-function bindAreaBtns(){
- document.querySelectorAll("[data-area]").forEach(function(b){
-  b.onclick=function(){
-   var a=b.getAttribute("data-area");
-   var first=SPOTS.filter(function(s){return s.area===a})[0];
-   if(first)state.spotId=first.id;
-   state.search="";document.getElementById("spotSearch").value="";
-   renderAll();
-  };
- });
 }
 state.date=todayStr();
 document.getElementById("areaSel").addEventListener("change",function(){
@@ -3468,13 +3428,6 @@ document.getElementById("dateInput").addEventListener("change",function(){
 });
 document.getElementById("todayBtn").addEventListener("click",function(){
  state.date=todayStr();renderAll();
-});
-document.getElementById("spotSearch").addEventListener("input",function(){
- state.search=this.value;renderSpots();bindAreaBtns();
- document.querySelectorAll("#spotBtns [data-pick]").forEach(function(b){
-  b.onclick=function(){state.spotId=b.getAttribute("data-pick");renderAll();
-   document.getElementById("sec-detail").scrollIntoView({behavior:"auto"})};
- });
 });
 document.getElementById("fontBtn").addEventListener("click",function(){
  state.large=!state.large;document.body.classList.toggle("large",state.large);
