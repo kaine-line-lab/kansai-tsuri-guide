@@ -187,6 +187,23 @@ svg.tide{width:100%;height:auto;display:block}
 .hchip.wind-hard .wl{color:var(--bad)}
 .hchip.cand-badge{background:var(--good);border-color:var(--good);color:var(--card);font-weight:900}
 .hchip.mazume-badge{background:rgba(168,116,8,.18);color:var(--warn);font-weight:900}
+/* 天気アイコン・風向矢印(単色SVG。絵文字は使わず、機種で崩れない形にする) */
+.wic{width:1.18em;height:1.18em;vertical-align:-.24em;margin-right:3px;flex:none}
+.wic-sun{color:#96690a}.wic-cloud{color:var(--sub)}.wic-rain{color:#0b5fa5}.wic-thunder{color:var(--warn)}
+@media(prefers-color-scheme:dark){.wic-sun{color:#e5b84d}.wic-rain{color:#7cc4ff}}
+.wind-arrow{width:1.15em;height:1.15em;vertical-align:-.2em;margin:0 2px;flex:none}
+/* 目立たせるのは風が強い・雨・波が高い時間帯だけ。色に加えて枠の太さと▲でも分かるようにする */
+.hchip.wind-calm{background:rgba(20,122,77,.10)}
+.hchip.wind-warn{border:1.5px solid var(--warn)}
+.hchip.wind-hard{border:2px solid var(--bad)}
+.hchip.rain-on{background:rgba(11,95,165,.16);border:1.5px solid #0b5fa5;color:var(--ink)}
+.hchip.rain-heavy{background:rgba(11,95,165,.28);border:2px solid #0b5fa5}
+@media(prefers-color-scheme:dark){.hchip.rain-on,.hchip.rain-heavy{border-color:#7cc4ff}}
+.hchip.wave-warn{background:rgba(168,116,8,.18);border:1.5px solid var(--warn)}
+.hchip.wave-hard{background:rgba(179,38,30,.18);border:2px solid var(--bad)}
+.hchip .attn,.attn{font-weight:900}
+.hchip.wave-warn .attn{color:var(--warn)}.hchip.wave-hard .attn{color:var(--bad)}
+.hourly-legend .legend-note{border:0;background:none;padding-left:2px;color:var(--sub)}
 .hourly-src{color:var(--sub);font-size:.86rem;margin:6px 0}
 .hourly-cand{font-weight:800;margin:8px 0}
 table.tbl{width:100%;min-width:100%;table-layout:fixed;border-collapse:collapse;font-size:.96rem}
@@ -421,6 +438,41 @@ function dirLabel(deg){
  if(deg===null||deg===undefined)return"";
  var dirs=["北","北東","東","南東","南","南西","西","北西"];
  return dirs[Math.round(((deg%360)+360)%360/45)%8];
+}
+/* 天気アイコンは晴・曇・雨・雷の4種に絞る(晴時々曇は太陽+雲)。
+   天気の種類が分からない時間帯(ECMWFの時間帯など)は、雨量がある時だけ雨の形にし、
+   それ以外は推測で付けない。文字の天気名はそのまま残す。 */
+function weatherIcon(symbol,thunder,precip){
+ var kind="";
+ if(thunder||(symbol&&symbol.indexOf("雷")>=0))kind="thunder";
+ else if(symbol&&/雨|雪|みぞれ/.test(symbol))kind="rain";
+ else if(symbol&&symbol.indexOf("晴")>=0&&symbol.indexOf("曇")>=0)kind="partly";
+ else if(symbol&&symbol.indexOf("晴")>=0)kind="sun";
+ else if(symbol&&symbol!=="―")kind="cloud";
+ else if(precip!==null&&precip!==undefined&&precip>=0.1)kind="rain";
+ if(!kind)return "";
+ var cloud='<path d="M6.5 18h11a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.6 8.7 4.8 4.8 0 0 0 6.5 18z"/>';
+ var body="",cls="wic-cloud";
+ if(kind==="sun"){cls="wic-sun";
+  body='<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2L17 7M7 17l-1.8 1.8"/>';
+ }else if(kind==="partly"){cls="wic-sun";
+  body='<circle cx="7.5" cy="7.5" r="2.8"/><path d="M7.5 1.8v1.8M1.8 7.5h1.8M3.5 3.5l1.3 1.3M11.5 3.5l-1.3 1.3"/>'+
+   '<path d="M9 20h8.5a3.6 3.6 0 0 0 .7-7.1A5.4 5.4 0 0 0 8.2 11 4.3 4.3 0 0 0 9 20z"/>';
+ }else if(kind==="rain"){cls="wic-rain";
+  body='<path d="M6.5 15.5h11a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.6 6.2 4.8 4.8 0 0 0 6.5 15.5z"/>'+
+   '<path d="M8 18.5l-1 2.5M12.5 18.5l-1 2.5M17 18.5l-1 2.5"/>';
+ }else if(kind==="thunder"){cls="wic-thunder";
+  body='<path d="M6.5 15h11a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.6 5.7 4.8 4.8 0 0 0 6.5 15z"/>'+
+   '<path d="M12.8 14.5L10 19.5h2.1l-1.1 3 4-5.5h-2.2l1.2-2.5z" fill="currentColor" stroke="none"/>';
+ }else body=cloud;
+ return '<svg class="wic '+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+body+'</svg>';
+}
+/* 風向矢印: 風向は「吹いてくる方角」なので、矢印はその反対(吹いていく方向)を指す。
+   北が上。例: 北風(0度)は南へ吹くので矢印は下向きになる。 */
+function windArrow(dirDeg){
+ if(dirDeg===null||dirDeg===undefined||!isFinite(dirDeg))return "";
+ var rot=Math.round((dirDeg+180)%360);
+ return '<svg class="wind-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="rotate('+rot+' 12 12)"><path d="M12 20V5.5M6 11l6-6 6 6"/></g></svg>';
 }
 function makeWeather(short,tmax,tmin,rain,precip,wind,dirDeg,wave,hourlyWind,thunder,source){
  return{short:short,tmax:tmax,tmin:tmin,rain:rain,precip:precip,wind:wind,dir:dirLabel(dirDeg),dirDeg:(dirDeg===null||dirDeg===undefined)?null:(((dirDeg%360)+360)%360),wave:wave,hourlyWind:hourlyWind||null,
@@ -2006,8 +2058,9 @@ function hourlyHtml(sp,ds,info){
  var html="<h3>時間帯別の天気と潮（"+(span===1?"1時間ごと":"3時間ごと")+"）</h3>";
  html+="<div class='hourly-legend' aria-label='風の目安'>"+
   "<span class='hchip wind-calm'>風 約0〜3m/s <span class='wl'>快適</span></span>"+
-  "<span class='hchip wind-warn'>風 約4〜5m/s <span class='wl'>注意</span></span>"+
-  "<span class='hchip wind-hard'>風 約6m/s以上 <span class='wl'>厳しい</span></span></div>";
+  "<span class='hchip wind-warn'>風 約4〜5m/s <span class='wl'>▲注意</span></span>"+
+  "<span class='hchip wind-hard'>風 約6m/s以上 <span class='wl'>▲厳しい</span></span>"+
+  "<span class='legend-note'>"+windArrow(270)+"矢印は風が吹いていく方向です</span></div>";
  var waveTime=waveEntry&&waveEntry.fetchedAt?waveEntry.fetchedAt:
   waveEntry&&waveEntry.status==="loading"?"読み込み中":"取得できていません";
  if(diff<=1){
@@ -2042,22 +2095,26 @@ function hourlyHtml(sp,ds,info){
   if(s.mazume>=30&&s.star>=0)chips+="<span class='hchip mazume-badge'>"+s.mazumeKind+"</span>";
   if(s.wind!==null){
    var band=windBand(s.wind),face=windFaceLabel(sp,s.dirDeg);
-   chips+="<span class='hchip "+band.cls+"'>風 "+dirLabel(s.dirDeg)+" 約"+Math.round(s.wind)+"m/s <span class='wl'>"+band.label+"</span>"+(face?"・"+face:"")+"</span>";
+   chips+="<span class='hchip "+band.cls+"'>風"+windArrow(s.dirDeg)+dirLabel(s.dirDeg)+" 約"+Math.round(s.wind)+"m/s <span class='wl'>"+(band.cls==="wind-calm"?"":"▲")+band.label+"</span>"+(face?"・"+face:"")+"</span>";
   }else chips+="<span class='hchip'>風 ―</span>";
   if(s.precip!==null){
-   var rainText=s.precip<0.1?"雨の予報なし":"雨 約"+(Math.round(s.precip*10)/10)+"mm";
-   if(s.precipHours===6)rainText+="（6時間分）";
+   var rainText=s.precip<0.1?"雨なし":"雨 約"+(Math.round(s.precip*10)/10)+"mm";
+   if(s.precipHours===6&&s.precip>=0.1)rainText+="（6時間分）";
    else if(s.precipHours===3&&s.precip>=0.1)rainText+="（3時間分）";
-   chips+="<span class='hchip'>"+rainText+"</span>";
+   var rainHeavy=s.precipHours===6?s.precip>=3:s.precip>=1;
+   var rainCls=s.precip<0.1?"":rainHeavy?" rain-heavy":" rain-on";
+   chips+="<span class='hchip"+rainCls+"'>"+(rainHeavy?"▲":"")+rainText+"</span>";
   }else chips+="<span class='hchip'>雨 ―</span>";
-  if(s.thunder)chips+="<span class='hchip wind-hard'><span class='wl'>雷の予報</span></span>";
-  chips+="<span class='hchip'>波 "+(s.wave===null?
+  if(s.thunder)chips+="<span class='hchip wind-hard'>"+weatherIcon("雷雨",true,null)+"<span class='wl'>雷の予報</span></span>";
+  var waveCls=s.wave===null?"":s.wave>=2?" wave-hard":s.wave>=1?" wave-warn":"";
+  var waveMark=s.wave===null?"":s.wave>=2?" <span class='attn'>▲▲</span>":s.wave>=1?" <span class='attn'>▲</span>":"";
+  chips+="<span class='hchip"+waveCls+"'>波 "+(s.wave===null?
    (waveEntry&&waveEntry.status==="loading"?"読み込み中":"データなし"):
-   "約"+(Math.round(s.wave*10)/10)+"m"+(s.waveEstimated?"（推定）":""))+"</span>";
+   "約"+(Math.round(s.wave*10)/10)+"m"+(s.waveEstimated?"（推定）":""))+waveMark+"</span>";
   var wt=[];
   if(s.symbol&&s.symbol!=="―")wt.push(s.symbol);
   if(s.temp!==null&&s.temp!==undefined)wt.push("約"+Math.round(s.temp)+"℃");
-  chips+="<span class='hchip'>"+(wt.length?esc(wt.join("・")):"天気 ―")+"</span>";
+  chips+="<span class='hchip'>"+weatherIcon(s.symbol,s.thunder,s.precip)+(wt.length?esc(wt.join("・")):"天気 ―")+"</span>";
   html+="<div class='hrow"+(s.candidate?" candidate":"")+(s.past?" past":"")+"'>"+
    "<div class='htime'><b>"+timeLabel+"</b><small>活性★ "+starText+"</small><small>"+tideText+"</small></div>"+
    "<div class='hdetails'>"+chips+"</div></div>";
@@ -3282,7 +3339,7 @@ function metricsHtml(sp,dateStr){
  function row(label,html){rows.push("<tr><th>"+label+"</th><td>"+html+"</td></tr>")}
  function waveRow(){
   var wi=waveInfo(sp,dateStr);
-  if(wi)row("波","<b>"+wi.value+"m</b> <span class='src'>"+wi.source+(wi.incomplete?"・"+wi.slotLabel:"")+"</span>"+
+  if(wi)row("波","<b>"+wi.value+"m</b>"+(wi.value>=2?" <span class='attn' style='color:var(--bad)'>▲▲</span>":wi.value>=1?" <span class='attn' style='color:var(--warn)'>▲</span>":"")+" <span class='src'>"+wi.source+(wi.incomplete?"・"+wi.slotLabel:"")+"</span>"+
    miniBar(wi.value/3*100,wi.value>=2?"lv-bad":wi.value>=1?"lv-mid":"lv-good"));
   else if(!w){if(daysBetween(todayStr(),dateStr)<15)row("波",waveMissingText(dateStr))}
   else row("波",waveMissingText(dateStr));
@@ -3314,9 +3371,9 @@ function metricsHtml(sp,dateStr){
   else if(jmaFailedFor(sp)&&daysBetween(todayStr(),dateStr)<=6)row("降水確率","取得できていません");
   waveRow();riverFlowRows();waterRow();warningRow();
  }else{
-  row("天気","<b>"+w.short+"</b>"+(w.source==="ECMWF"?" <span class='src'>ECMWF</span>":"")+(w.stale?" <span class='src'>前回の予報</span>":""));
+  row("天気",weatherIcon(w.short,w.thunder,w.precip)+"<b>"+w.short+"</b>"+(w.source==="ECMWF"?" <span class='src'>ECMWF</span>":"")+(w.stale?" <span class='src'>前回の予報</span>":""));
   var leeTag=(leewardInfo(sp,w)&&w.wind>=4)?"・風裏":"";
-  row("風","<b>"+w.dir+" 最大"+Math.round(w.wind)+"m/s"+(w.source==="ECMWF"?"（9・21時）":"")+leeTag+"</b>"+
+  row("風","<b>"+windArrow(w.dirDeg)+w.dir+" 最大"+Math.round(w.wind)+"m/s"+(w.wind>=6?" ▲":"")+(w.source==="ECMWF"?"（9・21時）":"")+leeTag+"</b>"+
    miniBar(w.wind/15*100,w.wind>=8?"lv-bad":w.wind>=6?"lv-mid":"lv-good"));
   waveRow();
   var pop2=w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr);
