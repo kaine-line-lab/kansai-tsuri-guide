@@ -116,11 +116,22 @@ table.metric .src{color:var(--sub);font-size:.8rem}
 .stalebox{border:1.5px solid var(--warn);border-radius:12px;padding:10px 12px;margin:0 0 10px}
 /* ---------- 30-day calendar grid ---------- */
 .daygrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.daycell{min-width:0;border:1.5px solid var(--line);background:var(--chip);border-radius:12px;padding:6px 2px 5px;cursor:pointer;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.3}
+.daycell{min-width:0;border:1.5px solid var(--line);background:var(--chip);border-radius:12px;padding:6px 2px 5px;cursor:pointer;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.3}
 .daycell .dc-date{font-weight:800;font-size:.9rem}
 .daycell .dc-date .sat{color:#2563eb}.daycell .dc-date .sun{color:var(--bad)}
+/* 潮回りは全30日とも正式名(大潮・中潮など)で、記号・点数の下に小さく添える。
+   主役は判定の記号と点数、潮回りは控えめに(潮が大きいほど濃い青) */
+.daycell .dc-tide{font-size:.66rem;font-weight:700;line-height:1.3;letter-spacing:.06em;color:var(--sub);white-space:nowrap}
+.tt-dai{color:var(--sea)}.daycell .dc-tide.tt-dai{font-weight:800}
+.tt-chu{color:var(--sea2)}
+.tt-waka{color:var(--sub)}
+.tt-sho{color:#728c98}
+.tt-naga{color:#728c98;opacity:.8}
+@media(prefers-color-scheme:dark){.tt-sho,.tt-naga{color:#9db4bd}}
 .daycell .dc-mark{font-size:1.25rem;font-weight:900;line-height:1.2}
-.daycell .dc-score{font-size:.6rem;letter-spacing:-.02em;max-width:100%;color:var(--sub);font-weight:700;white-space:nowrap}
+/* 点数は潮回りより濃く太く。点数のない日(16〜30日目・休園日)も1行分空けて、
+   潮回りの位置が全30日でそろうようにする */
+.daycell .dc-score{font-size:.62rem;letter-spacing:-.02em;max-width:100%;color:var(--ink);font-weight:800;white-space:nowrap;min-height:1.3em;line-height:1.3}
 .daycell.t-ex{background:rgba(20,122,77,.14)}.daycell.t-ok{background:rgba(11,107,116,.13)}
 .daycell.t-mid{background:rgba(168,116,8,.15)}.daycell.t-no{background:rgba(179,38,30,.11)}
 .daycell.t-closed{background:var(--track);opacity:.75}
@@ -229,7 +240,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <main>
 <div class="quickrow">
 <details class="legend-details"><summary>判定の見方</summary>
-<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>今日〜7日目は点数と記号で表示します</span><span>8〜15日目は「仮」の点数です（天気は傾向です。近づくと変わります）</span><span>16〜30日目は点数を出さず、潮回り・干満差・マヅメの重なりで◎○△を表示します</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回／天気は傾向</span><span><span class="dot dot-tide"></span>潮の目安</span><span>時間帯別の天気は7日目までです（今日・明日は1時間ごと、3〜7日目は3時間ごと）</span><span>風の目安は約0〜3m/sが快適、約4〜5m/sが注意、約6m/s以上が厳しいです</span></div>
+<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>今日〜7日目は点数と記号で表示します</span><span>8〜15日目は「仮」の点数です（天気は傾向です。近づくと変わります）</span><span>16〜30日目は点数を出さず、潮回り・干満差・マヅメの重なりで◎○△を表示します</span><span>判定カレンダーでは全30日とも、記号・点数の下に潮回り（大潮・中潮・小潮・長潮・若潮）を表示します。上の日付の選択欄では1文字で添えています（<b class="tt-dai">大</b>＝大潮、<b class="tt-chu">中</b>＝中潮、<b class="tt-sho">小</b>＝小潮、<b class="tt-naga">長</b>＝長潮、<b class="tt-waka">若</b>＝若潮）</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回／天気は傾向</span><span><span class="dot dot-tide"></span>潮の目安</span><span>時間帯別の天気は7日目までです（今日・明日は1時間ごと、3〜7日目は3時間ごと）</span><span>風の目安は約0〜3m/sが快適、約4〜5m/sが注意、約6m/s以上が厳しいです</span></div>
 </details>
 <button class="btn" id="todayBtn" type="button">今日へ</button>
 <button class="btn" id="fontBtn" type="button" aria-pressed="false">文字：標準</button>
@@ -246,7 +257,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <ul class="terms">
 <li>上部で釣り場と日付を選んでください。次回開く時も、同じ釣り場から始まります。</li>
 <li>結論と理由を確認して決めてください。活性★は0（星なし）〜★10で、時間帯は★7以上が狙い目です。16日目からは天気を含めないため、「潮の活性★」と表示します。</li>
-<li>表示は3段階です。今日〜7日目は点数と記号、8〜15日目は「仮」の点数（天気は傾向です。近づくと変わります）、16〜30日目は点数を出さず、潮回り・干満差・マヅメの重なりで◎○△を表示します。</li>
+<li>表示は3段階です。今日〜7日目は点数と記号、8〜15日目は「仮」の点数（天気は傾向です。近づくと変わります）、16〜30日目は点数を出さず、潮回り・干満差・マヅメの重なりで◎○△を表示します。判定カレンダーでは全30日とも、記号・点数の下に潮回り（大潮・中潮・小潮・長潮・若潮）を表示します。上の日付の選択欄では1文字で添えていて、大＝大潮、中＝中潮、小＝小潮、長＝長潮、若＝若潮です。</li>
 <li>時間帯別の天気は、潮見表の中で7日目まで見られます。今日・明日は1時間ごと、3〜7日目は3時間ごとで、潮位・活性★と同じ並びに風・波・雨を重ねています。波は3時間ごとの値のため、今日・明日の間の時間帯は前後の値から補った推定値を「推定」と付けて表示します。弱い風・雨の予報なし・潮の動きやマヅメ・活性★がそろう時間帯には「条件がそろう候補」と付けますが、釣れることや安全を約束するものではありません。荒れた天気や警報・注意報のときは、候補を出さず注意を先に表示します。</li>
 <li>風は体感の目安で色分けしています（約0〜3m/sは快適、約4〜5m/sは注意、約6m/s以上は厳しい）。釣り場の向きが確認できる場所では「向かい風」「風裏」も表示し、確認できない場所は方角だけを表示します。</li>
 <li>波の出典は、判定の数値欄に書いています。</li>
@@ -2063,6 +2074,7 @@ function todayStr(){return new Date().toLocaleString("sv-SE",{timeZone:"Asia/Tok
 function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
 function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return fmt(d)}
 function jpDate(s){var d=parse(s),w="日月火水木金土"[d.getDay()];return (d.getMonth()+1)+"/"+d.getDate()+"（"+w+"）"}
+function jpDateLong(s){var d=parse(s),w="日月火水木金土"[d.getDay()];return (d.getMonth()+1)+"月"+d.getDate()+"日（"+w+"）"}
 function fmtYmd(s){return s.slice(0,4)+"年"+(+s.slice(5,7))+"月"+(+s.slice(8,10))+"日"}
 function spotById(id){return SPOTS.filter(function(x){return x.id===id})[0]}
 function spot(){return spotById(state.spotId)}
@@ -2421,6 +2433,11 @@ function tideType(dateStr){
  else type="中潮";
  TIDE_TYPE_CACHE[dateStr]=type;
  return type;
+}
+/* 日付選択では潮回りを1文字(大・中・小・長・若)で小さく添える */
+function tideShort(dateStr){return tideType(dateStr).charAt(0)}
+function tideShortCls(dateStr){
+ return{"大潮":"tt-dai","中潮":"tt-chu","小潮":"tt-sho","長潮":"tt-naga","若潮":"tt-waka"}[tideType(dateStr)];
 }
 /* 潮の大きさ: 潮回り(大潮・中潮=プラス、小潮・長潮=マイナス、若潮=中立)と干満差。
    実データの干満差は従来の目安の約1.8倍あるため、11cm=1点に換算して
@@ -3307,7 +3324,7 @@ function renderSummary(){
  var ds=state.date,s=spot(),j=judge(s,ds),r=rankedForDay(ds);
  var alt=conclusionAltText(s,ds,j,r);
  var html="<div class='daybox'><div class='concl'><div class='concl-mark "+j.cls+"'>"+j.mark+"</div><div>"+
-  "<div class='concl-spot'>"+esc(s.name)+" <span>"+s.area+"・"+jpDate(ds)+"</span></div>"+
+  "<div class='concl-spot'>"+esc(s.name)+" <span>"+s.area+"・"+jpDateLong(ds)+"｜"+tideType(ds)+"</span></div>"+
   "<div class='concl-label "+j.cls+"'>"+j.label+
   (j.isClosed?"":" <span style='color:var(--sub);font-size:.9rem'>"+scoreLabel(j,true)+"</span>"+certDot(s,ds))+
   "</div></div></div>"+scoreBarHtml(j,true)+
@@ -3348,12 +3365,16 @@ function renderDayChips(){
  document.getElementById("dayChips").innerHTML=days30().map(function(ds){
   var j=judge(s,ds),d=parse(ds),wd="日月火水木金土"[d.getDay()];
   var wdCls=d.getDay()===0?"sun":d.getDay()===6?"sat":"";
-  var sc=j.isClosed?"":j.tier===3?tideType(ds):j.tier===2?"仮"+j.score+"点":j.cert.level==="tide"?"目安"+j.rangeLow+"〜"+j.rangeHigh+"点":
+  /* 潮回りは全30日とも正式名で出す。主役は判定の記号と点数で、
+     潮回りはその下に小さく添える。16〜30日目と休園日は点数を出さないが、
+     点数の行は空けたままにして潮回りの位置を全日でそろえる */
+  var sc=j.isClosed||j.tier===3?"":j.tier===2?"仮"+j.score+"点":j.cert.level==="tide"?"目安"+j.rangeLow+"〜"+j.rangeHigh+"点":
    (j.cert.level==="part"?"暫定":"")+j.score+"点";
-  return "<button type='button' class='daycell "+(tint[j.cls]||"")+(ds===state.date?" on":"")+"' data-day='"+ds+"' aria-pressed='"+(ds===state.date)+"' aria-label='"+jpDate(ds)+" "+j.label+" "+scoreLabel(j)+"'>"+
+  return "<button type='button' class='daycell "+(tint[j.cls]||"")+(ds===state.date?" on":"")+"' data-day='"+ds+"' aria-pressed='"+(ds===state.date)+"' aria-label='"+jpDate(ds)+" "+tideType(ds)+" "+j.label+" "+scoreLabel(j)+"'>"+
    "<span class='dc-date'>"+(d.getMonth()+1)+"/"+d.getDate()+" <span class='"+wdCls+"'>"+wd+"</span></span>"+
    "<span class='dc-mark "+j.cls+"'>"+j.mark+"</span>"+
-   "<span class='dc-score'>"+sc+"</span></button>";
+   "<span class='dc-score' aria-hidden='true'>"+sc+"</span>"+
+   "<span class='dc-tide "+tideShortCls(ds)+"' aria-hidden='true'>"+tideType(ds)+"</span></button>";
  }).join("");
 }
 function renderDetail(){
@@ -3935,7 +3956,7 @@ function renderControls(){
  var days=days30(),curSpot=spot();
  dateInput.innerHTML=days.map(function(ds){
   var dd=parse(ds);
-  return "<option value='"+ds+"'"+(ds===state.date?" selected":"")+">"+(dd.getMonth()+1)+"/"+dd.getDate()+"（"+"日月火水木金土"[dd.getDay()]+"）"+judge(curSpot,ds).mark+"</option>";
+  return "<option value='"+ds+"'"+(ds===state.date?" selected":"")+">"+(dd.getMonth()+1)+"/"+dd.getDate()+"（"+"日月火水木金土"[dd.getDay()]+"）"+judge(curSpot,ds).mark+"・"+tideShort(ds)+"</option>";
  }).join("");
  dateInput.value=state.date;
  var lastFc=forecastLastDate(),lastWave=waveLastDate(),lastWater=waterLastDate();
