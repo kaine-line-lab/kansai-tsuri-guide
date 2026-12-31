@@ -229,7 +229,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <section class="card" id="sec-how"><h2>使い方</h2>
 <ul class="terms">
 <li>上部で釣り場と日付を選んでください。次回開く時も、同じ釣り場から始まります。</li>
-<li>結論と理由を確認して決めてください。時間帯は★4以上が狙い目です。</li>
+<li>結論と理由を確認して決めてください。活性★は0（星なし）〜★10で、時間帯は★7以上が狙い目です。</li>
 <li>波の出典は、判定の数値欄に書いています。</li>
 <li>風裏：陸から吹く風の日は、風による減点を少し緩めます。</li>
 <li>河口：雨の後は濁りが心配なため、少し減点します（河口付近のみ）。</li>
@@ -1941,7 +1941,7 @@ function riverInfo(sp,dateStr){
  else pts=info.tier>=2?4:3;
  return{tier:info.tier,river:info.river,eff:Math.round(eff*10)/10,pts:pts,parts:parts};
 }
-/* 活性★(1時間ごと)と狙い目。目安は starLabel 参照(★5が実質の最高クラス、★なし=悪い) */
+/* 活性★(1時間ごと・0〜★10、0は星なし)と狙い目。目安は starLabel 参照 */
 function activity(sp,dateStr,hour){
  var h=hours(sp,dateStr);if(hour<h[0]||hour>=h[1])return 0;
  var move=Math.abs(tideLevel(sp,dateStr,hour+1)-tideLevel(sp,dateStr,hour));
@@ -2062,42 +2062,48 @@ function certainty(sp,dateStr){
 }
 function certDot(sp,dateStr){var c=certainty(sp,dateStr);return '<span class="dot dot-'+c.level+'" role="img" aria-label="'+c.label+'" title="'+c.label+'"></span>'}
 
-/* 戻り値: -1=利用時間外・休園・釣り不可(表示は「―」) / 0=★なし(悪い) / 1以上=★の数 */
+/* 戻り値: -1=利用時間外・休園・釣り不可(表示は「―」) / 0=星なし / 1〜10=★の数 */
 function starOf(sp,dateStr,hour){
  var h=hours(sp,dateStr);
  if(sp.type==="nofish"||closedReason(sp,dateStr)||hour<h[0]||hour>=h[1])return -1;
- return Math.max(0,Math.min(7,Math.round(activity(sp,dateStr,hour))));
+ /* activity の素点(おおむね0〜5)を2倍して0〜★10に換算する。
+    素点0.25未満は0(星なし)。★7以上(素点3.25以上)が狙い目、
+    ★10(素点4.75以上)はマヅメと潮の動き(流れのある場所は流れも)が
+    そろった時間だけに出る厳しめの上限。 */
+ return Math.max(0,Math.min(10,Math.round(activity(sp,dateStr,hour)*2)));
 }
 function peakStar(sp,dateStr){return starOf(sp,dateStr,peakHour(sp,dateStr))}
-/* 活性★の目安(厳しめ採点で★5が実質の最高クラス):
-   ★5以上=とても良い / ★4=良い / ★3=普通 / ★1〜2=弱い / ★なし(0)=悪い */
+/* 活性★の目安(2つずつ色分け):
+   ★9〜10=とても良い / ★7〜8=良い / ★5〜6=普通 / ★3〜4=弱い /
+   ★1〜2=悪い / 0=星なし */
 function starLabel(st){
- if(st>=5)return"とても良い";
- if(st===4)return"良い";
- if(st===3)return"普通";
- if(st===2||st===1)return"弱い";
- if(st===0)return"悪い";
+ if(st>=9)return"とても良い";
+ if(st>=7)return"良い";
+ if(st>=5)return"普通";
+ if(st>=3)return"弱い";
+ if(st>=1)return"悪い";
+ if(st===0)return"星なし";
  return"";
 }
 function starBandCls(st){
- if(st>=5)return"sb-ex";
- if(st===4)return"sb-ok";
- if(st===3)return"sb-mid";
- if(st===2||st===1)return"sb-weak";
- if(st===0)return"sb-bad";
+ if(st>=9)return"sb-ex";
+ if(st>=7)return"sb-ok";
+ if(st>=5)return"sb-mid";
+ if(st>=3)return"sb-weak";
+ if(st>=0)return"sb-bad"; /* ★1〜2と0(星なし) */
  return"";
 }
 function starTextCls(st){
- if(st>=5)return"j-ex";
- if(st===4)return"j-ok";
- if(st===3)return"star-text-mid";
- if(st===2||st===1)return"j-mid";
- if(st===0)return"j-no";
+ if(st>=9)return"j-ex";
+ if(st>=7)return"j-ok";
+ if(st>=5)return"star-text-mid";
+ if(st>=3)return"j-mid";
+ if(st>=0)return"j-no"; /* ★1〜2と0(星なし) */
  return"";
 }
 function starName(st){
  if(st<0)return"―";
- if(st===0)return"★なし";
+ if(st===0)return"0"; /* 星なし */
  return"★"+st;
 }
 function peakStarLabel(sp,dateStr){
@@ -2108,9 +2114,9 @@ function peakStarLabel(sp,dateStr){
 function peakText(sp,dateStr,mark){
  var st=peakStar(sp,dateStr),hr=peakHour(sp,dateStr);
  if(st<0)return"";
- if(st>=4&&(mark==="×"||mark==="▽"||mark==="注"))return"最も高いのは<b>"+hr+"時台 "+starName(st)+"（"+starLabel(st)+"）</b>";
- if(st>=4)return"狙い目 <b>"+hr+"時台 "+starName(st)+"（"+starLabel(st)+"）</b>";
- if(st===3)return"最も高いのは<b>"+hr+"時台 "+starName(st)+"（普通）</b>";
+ if(st>=7&&(mark==="×"||mark==="▽"||mark==="注"))return"最も高いのは<b>"+hr+"時台 "+starName(st)+"（"+starLabel(st)+"）</b>";
+ if(st>=7)return"狙い目 <b>"+hr+"時台 "+starName(st)+"（"+starLabel(st)+"）</b>";
+ if(st>=5)return"最も高いのは<b>"+hr+"時台 "+starName(st)+"（普通）</b>";
  return"狙い目はありません（最も高い"+hr+"時台でも"+starName(st)+"・"+starLabel(st)+"）";
 }
 function tideExtremes(sp,dateStr){
@@ -2643,8 +2649,8 @@ function renderTide(){
  /* 潮位グラフ(SVG): スマホ幅で読めるよう座標系を小さくし、日の出・日の入も示す。
     活性★は、1時間ごとの背景色(下の★凡例と同じ色)と、グラフ下段で★を縦に
     積み上げて重ねる(積み上がった高さで良し悪しが一目で分かるように) */
- var W=380,H=342,padL=40,padR=8,padT=30,padB=136;
- var laneY=H-padB+8,laneH=104,laneBottom=laneY+laneH,starStep=12.5;
+ var W=380,H=374,padL=40,padR=8,padT=30,padB=168;
+ var laneY=H-padB+8,laneH=136,laneBottom=laneY+laneH,starStep=11.5;
  var vals=[];for(var m=0;m<=1440;m+=20)vals.push([m,tideLevelRaw(s,ds,m/60)]);
  var mx=Math.max.apply(null,vals.map(function(v){return v[1]}));
  var mn=Math.min.apply(null,vals.map(function(v){return v[1]}));
@@ -2655,17 +2661,17 @@ function renderTide(){
  var pts=vals.map(function(v){return X(v[0]).toFixed(1)+","+Y(v[1]).toFixed(1)}).join(" ");
  var stars=[];for(var sh=0;sh<24;sh++)stars.push(starOf(s,ds,sh));
  function starBandFill(st){ /* 背景用(薄め) */
-  if(st>=5)return"rgba(20,122,77,.15)";if(st===4)return"rgba(11,107,116,.13)";
-  if(st===3)return"rgba(120,140,150,.13)";if(st>=1)return"rgba(168,116,8,.15)";
-  if(st===0)return"rgba(179,38,30,.11)";return"var(--track)";
+  if(st>=9)return"rgba(20,122,77,.15)";if(st>=7)return"rgba(11,107,116,.13)";
+  if(st>=5)return"rgba(120,140,150,.13)";if(st>=3)return"rgba(168,116,8,.15)";
+  if(st>=0)return"rgba(179,38,30,.11)";return"var(--track)"; /* 0(星なし)も赤系 */
  }
  function starGlyphFill(st){ /* 縦に積む★自体の色(帯の色と対応) */
-  if(st>=5)return"var(--good)";if(st===4)return"var(--sea2)";
-  if(st===3)return"#728c98";if(st>=1)return"var(--warn)";
-  if(st===0)return"var(--bad)";return"var(--sub)";
+  if(st>=9)return"var(--good)";if(st>=7)return"var(--sea2)";
+  if(st>=5)return"#728c98";if(st>=3)return"var(--warn)";
+  if(st>=0)return"var(--bad)";return"var(--sub)"; /* 0(星なし)の数字も赤 */
  }
  var hourW=(W-padL-padR)/24;
- var svg="<svg class='tide' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='潮位グラフ。下段に1時間ごとの活性★を縦に積んで表示しています'>";
+ var svg="<svg class='tide' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='潮位グラフ。下段に1時間ごとの活性★（0は星なし、最大★10）を縦に積んで表示しています'>";
  for(var bh=0;bh<24;bh++){
   svg+="<rect x='"+X(bh*60).toFixed(1)+"' y='"+padT+"' width='"+hourW.toFixed(1)+"' height='"+(H-padB-padT)+
    "' fill='"+starBandFill(stars[bh])+"'"+(stars[bh]<0?" opacity='0.35'":"")+"><title>"+
@@ -2684,42 +2690,43 @@ function renderTide(){
  e.highs.forEach(function(x){svg+="<circle cx='"+X(x[0])+"' cy='"+Y(x[1])+"' r='4.5' fill='var(--sea2)'/><text x='"+clampX(X(x[0]))+"' y='"+(Y(x[1])-9)+"' font-size='11.5' font-weight='700' text-anchor='middle' fill='var(--ink)'>満潮 "+fmtTime(x[0])+"</text>"});
  e.lows.forEach(function(x){svg+="<circle cx='"+X(x[0])+"' cy='"+Y(x[1])+"' r='4.5' fill='var(--gold)'/><text x='"+clampX(X(x[0]))+"' y='"+(Y(x[1])+17)+"' font-size='11.5' font-weight='700' text-anchor='middle' fill='var(--ink)'>干潮 "+fmtTime(x[0])+"</text>"});
  svg+="<polyline points='"+pts+"' fill='none' stroke='var(--sea2)' stroke-width='2.5'/>";
- /* 活性★の下段表示: 背景色と同じ時間軸にそろえ、★の数だけ縦に積み上げる。
-    点線(★4ライン)より上まで積み上がった時間が狙い目。積んだ上には数も添える */
- var guideY=laneBottom-3*starStep-1.5;
+ /* 活性★の下段表示: 背景色と同じ時間軸にそろえ、★の数(最大10)だけ縦に積み上げる。
+    点線(★7ライン)より上まで積み上がった時間が狙い目。積んだ上には数も添える */
+ var guideY=laneBottom-6*starStep-1.5;
  svg+="<text x='"+(padL-6)+"' y='"+(laneY+10)+"' font-size='10' font-weight='700' text-anchor='end' fill='var(--sub)'>活性★</text>"+
-  "<text x='"+(padL-6)+"' y='"+(guideY+3.5).toFixed(1)+"' font-size='9.5' font-weight='800' text-anchor='end' fill='var(--sea2)'>★4</text>"+
+  "<text x='"+(padL-6)+"' y='"+(laneY+23)+"' font-size='9.5' font-weight='700' text-anchor='end' fill='var(--sub)'>0〜10</text>"+
+  "<text x='"+(padL-6)+"' y='"+(guideY+3.5).toFixed(1)+"' font-size='9.5' font-weight='800' text-anchor='end' fill='var(--sea2)'>★7</text>"+
   "<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+guideY.toFixed(1)+"' y2='"+guideY.toFixed(1)+"' stroke='var(--sea2)' stroke-width='1.2' stroke-dasharray='5 3' opacity='0.75'/>"+
   "<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+laneBottom+"' y2='"+laneBottom+"' stroke='var(--line)'/>";
  for(var lh=0;lh<24;lh++){
   var lst=stars[lh],lx=X(lh*60)+0.7,cx=(X(lh*60)+hourW/2).toFixed(1);
   svg+="<rect x='"+lx.toFixed(1)+"' y='"+laneY+"' width='"+(hourW-1.4).toFixed(1)+"' height='"+laneH+"' rx='3' fill='"+starBandFill(lst)+"'"+
-   (lst>=4?" stroke='"+(lst>=5?"var(--good)":"var(--sea2)")+"' stroke-width='1.4'":"")+(lst<0?" opacity='0.5'":"")+"><title>"+
+   (lst>=7?" stroke='"+(lst>=9?"var(--good)":"var(--sea2)")+"' stroke-width='1.4'":"")+(lst<0?" opacity='0.5'":"")+"><title>"+
    lh+"時台 "+(lst<0?"利用時間外・休園日":starName(lst)+"（"+starLabel(lst)+"）")+"</title></rect>";
   if(lst<0){
    svg+="<text x='"+cx+"' y='"+(laneBottom-3)+"' font-size='12' font-weight='700' text-anchor='middle' fill='var(--sub)'>―</text>";
-  }else if(lst===0){
-   svg+="<text x='"+cx+"' y='"+(laneBottom-3)+"' font-size='13' font-weight='700' text-anchor='middle' fill='"+starGlyphFill(lst)+"' stroke='"+starGlyphFill(lst)+"' stroke-width='0.5'>☆</text>";
+  }else if(lst===0){ /* 星なし: ★は積まず0だけ表示 */
+   svg+="<text x='"+cx+"' y='"+(laneBottom-3)+"' font-size='11' font-weight='800' text-anchor='middle' fill='"+starGlyphFill(lst)+"'>0</text>";
   }else{
    for(var si=0;si<lst;si++){
-    svg+="<text x='"+cx+"' y='"+(laneBottom-3-si*starStep).toFixed(1)+"' font-size='13' text-anchor='middle' fill='"+starGlyphFill(lst)+"' stroke='"+starGlyphFill(lst)+"' stroke-width='0.5'>★</text>";
+    svg+="<text x='"+cx+"' y='"+(laneBottom-3-si*starStep).toFixed(1)+"' font-size='12' text-anchor='middle' fill='"+starGlyphFill(lst)+"' stroke='"+starGlyphFill(lst)+"' stroke-width='0.5'>★</text>";
    }
-   svg+="<text x='"+cx+"' y='"+(laneBottom-15-(lst-1)*starStep).toFixed(1)+"' font-size='10' font-weight='800' text-anchor='middle' fill='"+starGlyphFill(lst)+"'>"+lst+"</text>";
+   svg+="<text x='"+cx+"' y='"+(laneBottom-16-(lst-1)*starStep).toFixed(1)+"' font-size='10' font-weight='800' text-anchor='middle' fill='"+starGlyphFill(lst)+"'>"+lst+"</text>";
   }
  }
  for(var hr=0;hr<=24;hr+=3)svg+="<text x='"+Math.min(X(hr*60),W-16)+"' y='"+(H-8)+"' font-size='10.5' text-anchor='middle' fill='var(--sub)'>"+hr+"時</text>";
  svg+="</svg>";
  html+="<h3>潮位グラフと活性★</h3>"+svg+
-  "<p class='note' style='margin:2px 0 0'>下段は、その時間の活性★を縦に積んで表示しています。点線（★4ライン）より上まで積み上がった★4以上が狙い目です（緑 ★5以上・青緑 ★4・灰 ★3・黄 ★1〜2・赤 ☆は★なし、―は利用時間外・休園日）。背景の色も同じ★を表しています。</p>";
+  "<p class='note' style='margin:2px 0 0'>下段は、その時間の活性★（0〜★10）を縦に積んで表示しています。0は星なしです。点線（★7ライン）より上まで積み上がった★7以上が狙い目です（緑 ★9〜10・青緑 ★7〜8・灰 ★5〜6・黄 ★3〜4・赤 ★1〜2と0、―は利用時間外・休園日）。背景の色も同じ★を表しています。</p>";
  /* 活性★ 1時間ごと(ヒートマップ表) */
- html+="<h3>活性★（1時間ごと）</h3>"+
+ html+="<h3>活性★（1時間ごと・0〜★10）</h3>"+
   "<div class='star-legend' aria-label='活性★の目安'>"+
-  "<span><i class='sw sw-ex'></i>★5以上 とても良い</span>"+
-  "<span><i class='sw sw-ok'></i>★4 良い</span>"+
-  "<span><i class='sw sw-mid'></i>★3 普通</span>"+
-  "<span><i class='sw sw-weak'></i>★1〜2 弱い</span>"+
-  "<span><i class='sw sw-bad'></i>★なし 悪い</span></div>"+
-  "<p class='note' style='margin:4px 0 0'>★4以上が狙い目です。―は利用時間外または休園日です。</p>"+
+  "<span><i class='sw sw-ex'></i>★9〜10 とても良い</span>"+
+  "<span><i class='sw sw-ok'></i>★7〜8 良い</span>"+
+  "<span><i class='sw sw-mid'></i>★5〜6 普通</span>"+
+  "<span><i class='sw sw-weak'></i>★3〜4 弱い</span>"+
+  "<span><i class='sw sw-bad'></i>★1〜2 悪い・0 星なし</span></div>"+
+  "<p class='note' style='margin:4px 0 0'>★7以上が狙い目です。0は星なし、―は利用時間外または休園日です。</p>"+
   "<div class='starheat'>";
  for(var h2=0;h2<24;h2++){
   var st=starOf(s,ds,h2);
@@ -2740,7 +2747,7 @@ function renderTide(){
   html+="<tr><td>"+h3+"時</td><td>"+tideLevel(s,ds,h3)+"</td><td>"+starCell+"</td></tr>";
  }
  html+="</tbody></table></div>"+
-  "<p class='note'>表の★は3時間内の最大値です。潮位は目安です。</p>";
+  "<p class='note'>表の★は3時間内の最大値です（0は星なし）。潮位は目安です。</p>";
  document.getElementById("tideBody").innerHTML=html;
 }
 function renderBest(){
