@@ -242,6 +242,15 @@ table.tbl tbody tr:nth-child(even){background:var(--chip)}
 ul.terms{margin:0;padding-left:1.2em}
 ul.terms li{margin:5px 0}
 footer{color:var(--sub);font-size:.86rem;padding:0 4px}
+/* スマホの日付欄は潮回りを正式名(中潮など)まで見せるため、幅を少し広げて
+   日付と「判定・潮回り」の2段にする。高さは隣の選択欄と同じ46pxに収める */
+@media(max-width:639px){
+ .controls{grid-template-columns:.82fr 1.28fr 1.23fr}
+ .controls select{font-size:.95rem}
+ #dateBtn{font-size:.86rem;padding:0 5px;gap:3px}
+ .date-btn-text{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+ .date-btn-text .date-main,.date-btn-text .date-sub{display:block;white-space:nowrap}
+}
 /* ---------- wider screens ---------- */
 @media(min-width:640px){
  .hero .meta span{display:inline;margin-right:14px}
@@ -286,7 +295,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <main>
 <div class="quickrow">
 <details class="legend-details"><summary>判定の見方</summary>
-<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>今日〜7日目は点数、8〜15日目は「仮」の点数、16〜30日目は潮の目安です</span><span>天気は予報です。空欄は予報なし</span><span>日付の選択欄の1文字は潮回りです（<b class="tt-dai">大</b>＝大潮、<b class="tt-chu">中</b>＝中潮、<b class="tt-sho">小</b>＝小潮、<b class="tt-naga">長</b>＝長潮、<b class="tt-waka">若</b>＝若潮）</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回／天気は傾向</span><span><span class="dot dot-tide"></span>潮の目安</span></div>
+<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>今日〜7日目は点数、8〜15日目は「仮」の点数、16〜30日目は潮の目安です</span><span>天気は予報です。空欄は予報なし</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回／天気は傾向</span><span><span class="dot dot-tide"></span>潮の目安</span></div>
 </details>
 <button class="btn" id="todayBtn" type="button">今日へ</button>
 <button class="btn" id="fontBtn" type="button" aria-pressed="false">文字：標準</button>
@@ -2552,9 +2561,8 @@ function tideType(dateStr){
  TIDE_TYPE_CACHE[dateStr]=type;
  return type;
 }
-/* 日付選択では潮回りを1文字(大・中・小・長・若)で小さく添える */
-function tideShort(dateStr){return tideType(dateStr).charAt(0)}
-function tideShortCls(dateStr){
+/* 潮回りは省略せず正式名(大潮・中潮・小潮・長潮・若潮)で表示する */
+function tideCls(dateStr){
  return{"大潮":"tt-dai","中潮":"tt-chu","小潮":"tt-sho","長潮":"tt-naga","若潮":"tt-waka"}[tideType(dateStr)];
 }
 /* 潮の大きさ: 潮回り(大潮・中潮=プラス、小潮・長潮=マイナス、若潮=中立)と干満差。
@@ -3633,7 +3641,7 @@ function renderDayChips(){
    "<span class='dc-date'>"+(d.getMonth()+1)+"/"+d.getDate()+" <span class='"+wdCls+"'>"+wd+"</span></span>"+
    "<span class='dc-mid' aria-hidden='true'><span class='dc-weather'>"+wIcon+"</span><span class='dc-mark "+j.cls+"'>"+j.mark+"</span></span>"+
    "<span class='dc-sub"+(sc.length>5||sc.indexOf("暫定")===0?" long":"")+"' aria-hidden='true'>"+(sc?"<span class='dc-score "+j.cls+"'>"+sc+"</span>":"")+
-   "<span class='dc-tide "+tideShortCls(ds)+"'>"+tideType(ds)+"</span></span></button>";
+   "<span class='dc-tide "+tideCls(ds)+"'>"+tideType(ds)+"</span></span></button>";
  }).join("");
 }
 function renderDetail(){
@@ -4243,7 +4251,7 @@ function renderAreasCompare(){
    予報が取れていない日は空欄にする(推測で付けない) */
 function dateTextHtml(curSpot,ds){
  var j=judge(curSpot,ds);
- return jpDate(ds)+"<span class='"+j.cls+"'>"+j.mark+"</span>・<span class='"+tideShortCls(ds)+"'>"+tideShort(ds)+"</span>";
+ return "<span class='date-main'>"+jpDate(ds)+"</span><span class='date-sub'><span class='"+j.cls+"'>"+j.mark+"</span>・<span class='"+tideCls(ds)+"'>"+tideType(ds)+"</span></span>";
 }
 function dateIconHtml(curSpot,ds){
  var w=weatherFor(curSpot,ds);
