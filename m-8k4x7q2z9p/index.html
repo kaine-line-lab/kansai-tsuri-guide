@@ -296,8 +296,15 @@ table.tbl .src{color:var(--sub);font-size:.82rem;font-weight:700}
 .hourly-legend .legend-note{border:0;background:none;padding-left:2px;color:var(--sub)}
 .hourly-src{color:var(--sub);font-size:.86rem;margin:6px 0}
 .hourly-cand{font-weight:800;margin:8px 0}
+/* 3時間ごとの表は横幅いっぱいに広げ、列幅は中身に合わせる
+   (時刻は短く、活性は「ピークタイム ★9/10」が1行に収まる幅)。
+   等分だと右列だけ折り返して右側が空いて見えるため */
 table.tbl{width:100%;min-width:100%;table-layout:fixed;border-collapse:collapse;font-size:.96rem}
-table.tbl th,table.tbl td{width:33.333%;border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+table.tbl th,table.tbl td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;white-space:nowrap}
+table.tbl th:nth-child(1),table.tbl td:nth-child(1){width:26%}
+table.tbl th:nth-child(2),table.tbl td:nth-child(2){width:30%}
+table.tbl th:nth-child(3),table.tbl td:nth-child(3){width:44%}
+@media(max-width:359px){table.tbl th:nth-child(3),table.tbl td:nth-child(3){white-space:normal}}
 table.tbl thead th{color:var(--sub);font-size:.84rem;border-bottom:2px solid var(--line)}
 table.tbl tbody tr:nth-child(even){background:var(--chip)}
 .tbl-wrap{width:100%;overflow-x:visible}
@@ -4261,7 +4268,7 @@ function renderTide(){
   html+=hourlyHtml(s,ds,hourlyInfo);
  }else{
   /* 8日目からは時間帯別の天気を出さず、従来の3時間ごとの潮の表にする */
-  html+="<h3>3時間ごとの表</h3><div class='tbl-wrap'><table class='tbl'><colgroup><col style='width:33.333%'><col style='width:33.333%'><col style='width:33.334%'></colgroup><thead><tr><th>時刻</th><th>潮位（cm）</th><th>"+starLbl+"（最大）</th></tr></thead><tbody>";
+  html+="<h3>3時間ごとの表</h3><div class='tbl-wrap'><table class='tbl'><colgroup><col style='width:26%'><col style='width:30%'><col style='width:44%'></colgroup><thead><tr><th>時刻</th><th>潮位（cm）</th><th>"+starLbl+"（最大）</th></tr></thead><tbody>";
   for(var h3=0;h3<=24;h3+=3){
    var starCell;
    if(h3===24)starCell="―";
