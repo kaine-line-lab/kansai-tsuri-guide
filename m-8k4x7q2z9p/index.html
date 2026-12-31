@@ -137,6 +137,8 @@ table.metric .src{color:var(--sub);font-size:.8rem}
 .spot-btns .chip{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:54px;padding:8px 12px;background:var(--card)}
 .spot-btns .chip.on{background:var(--chip)}
 .searchrow label{display:flex;flex-direction:column;gap:2px;font-size:.78rem;font-weight:800;color:var(--sub)}
+.catch-switch{margin-top:14px}
+.catch-switch .chips{margin-top:6px}
 /* ---------- tide ---------- */
 dl.fac{display:grid;grid-template-columns:7.2em 1fr;margin:8px 0;font-size:.94rem}
 dl.fac dt{color:var(--sub);font-weight:800;padding:7px 6px 7px 0;border-bottom:1px solid var(--line)}
@@ -223,7 +225,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <div class="searchrow"><label>検索<input type="search" id="spotSearch" placeholder="釣り場名・魚種・エリア"></label></div>
 <div class="area-btns" id="areaBtns"></div><div class="spot-btns" id="spotBtns"></div>
 <p class="note" id="spotFish"></p></section>
-<section class="card" id="sec-catch"><h2>最近の釣果</h2><div id="catchBody"></div></section>
+<section class="card" id="sec-catch"><h2 id="catchTitle">最近の釣果</h2><div id="catchBody"></div></section>
 <section class="card" id="sec-facility"><h2>施設情報</h2><div id="facilityBody"></div></section>
 <section class="card" id="sec-areas"><h2>エリア別比較</h2><p class="sec-sub" id="areasSub"></p><div id="areasBody"></div></section>
 <section class="card" id="sec-how"><h2>使い方</h2>
@@ -3056,35 +3058,43 @@ function renderSpots(){
  }).join(""):"<p class='note'>該当する釣り場が見つかりませんでした。</p>";
  document.getElementById("spotFish").textContent="主な魚種（通年の目安・"+fmtYmd(FISH_CHECKED)+"確認。季節により釣れる魚は変わります）："+spot().fish;
 }
-function catchRowHtml(r){
- return "<button type='button' class='rowbtn' data-pick='"+r.s.id+"'>"+
-  "<span class='row-name'>"+esc(r.s.name)+" <small style='display:inline'>"+r.s.area+"・"+jpDate(r.info.latest)+"・"+catchAgeLabel(r.info)+"・"+esc(r.info.kind)+"</small>"+
-  "<small>"+esc(r.info.text.replace(/^\d{4}-\d{2}-\d{2}\s*/,""))+"</small></span><span class='row-mark'>›</span></button>"+
-  "<p class='note' style='margin:2px 4px 8px'>出典：<a href='"+r.info.url+"' target='_blank' rel='noopener'>"+esc(r.info.source)+"</a></p>";
-}
 function renderCatch(){
- var records=Object.keys(CATCHES).map(function(id){
-  var s=spotById(id),info=catchRecordFor(s);
-  return{s:s,info:info};
- }).filter(function(r){return r.info}).sort(function(a,b){return a.info.age-b.info.age});
- var rows=records.filter(function(r){return r.info.fresh});
- var oldRows=records.filter(function(r){return !r.info.fresh});
+ /* 釣果は選択中の釣り場の分だけを表示する。他の釣り場の釣果は混ぜず、
+    釣果を確認できている釣り場への切り替えボタンだけを下に置く。 */
+ var s=spot(),info=catchRecordFor(s);
+ document.getElementById("catchTitle").textContent="最近の釣果："+s.name;
  var checkedAge=daysBetween(CATCH_CHECKED,todayStr());
- var html="<p class='sec-sub'>施設・釣具店の発表のみです（"+fmtYmd(CATCH_CHECKED)+"確認）。釣果日から7日以内のものだけ点数に反映しています。</p>";
+ var html="<p class='sec-sub'>選択中の釣り場（"+esc(s.name)+"・"+s.area+"）の釣果だけを表示しています。施設・釣具店の発表のみです（"+fmtYmd(CATCH_CHECKED)+"確認）。</p>";
  if(checkedAge>7)html+="<div class='stalebox'><strong>釣果情報が古くなっています。</strong>確認から"+checkedAge+"日経過しています。現在の状況と異なる可能性があるため、出典元の最新情報を確認してください。</div>";
- if(!rows.length)html+="<div class='stalebox'><strong>7日以内の釣果はありません。</strong>"+(oldRows.length?"下の古い釣果は参考として表示し、点数には反映していません。":"施設・釣具店の発表が見つかりませんでした。")+"</div>";
- html+=rows.map(catchRowHtml).join("");
- if(oldRows.length){
-  html+="<h3>確認できているが、7日より古い釣果（"+oldRows.length+"箇所・点数には反映していません）</h3>"+
-   oldRows.map(catchRowHtml).join("");
+ if(info){
+  if(!info.fresh)html+="<div class='stalebox'><strong>7日より古い釣果です。</strong>参考として表示し、点数には反映していません。</div>";
+  html+="<dl class='fac'>"+
+   "<dt>釣果日</dt><dd>"+jpDate(info.latest)+"（"+catchAgeLabel(info)+"）・"+esc(info.kind)+"</dd>"+
+   "<dt>釣果</dt><dd>"+esc(info.text.replace(/^\d{4}-\d{2}-\d{2}\s*/,""))+"</dd>"+
+   "<dt>点数への反映</dt><dd>"+(info.fresh
+     ?"釣果日から7日以内の判定日に、最近の釣果として+4点反映しています。"
+     :"釣果日から7日より古いため、点数には反映していません。")+"</dd>"+
+   "<dt>出典</dt><dd><a href='"+info.url+"' target='_blank' rel='noopener'>"+esc(info.source)+"</a></dd></dl>";
+ }else{
+  html+="<div class='daybox'><p style='margin:0'><strong>"+esc(s.name)+"の釣果は確認できていません。</strong></p>"+
+   "<p class='note' style='margin:6px 0 0'>施設・釣具店の発表で確認できた釣果がないため、点数にも反映していません。釣れていないという意味ではありません。</p></div>";
  }
- var unknown=SPOTS.filter(function(s){return !catchRecordFor(s)&&s.type!=="nofish"});
- html+="<h3>釣果を確認できていない釣り場（"+unknown.length+"箇所）</h3>"+
-  AREAS.map(function(a){
-   var names=unknown.filter(function(s){return s.area===a}).map(function(s){return esc(s.name)});
-   return names.length?"<p class='note' style='margin:4px 0'><b>"+a+"</b>："+names.join("／")+"</p>":"";
-  }).join("");
+ var withCatch=Object.keys(CATCHES).map(function(id){return spotById(id)})
+  .filter(function(x){return x&&catchRecordFor(x)});
+ if(withCatch.length){
+  html+="<div class='catch-switch'><p class='note' style='margin:0'>釣果を確認できている釣り場に切り替える：</p>"+
+   "<div class='chips'>"+withCatch.map(function(x){
+    return "<button type='button' class='chip"+(x.id===state.spotId?" on":"")+"' data-catch-pick='"+x.id+"' aria-pressed='"+(x.id===state.spotId)+"'>"+esc(x.name)+"</button>";
+   }).join("")+"</div></div>";
+ }
  document.getElementById("catchBody").innerHTML=html;
+ document.querySelectorAll("[data-catch-pick]").forEach(function(b){
+  b.onclick=function(){
+   state.spotId=b.getAttribute("data-catch-pick");
+   renderAll();
+   document.getElementById("sec-catch").scrollIntoView({behavior:"auto"});
+  };
+ });
 }
 function facilityDetail(s,ds){
  var closed=closedReason(s,ds);
