@@ -4127,8 +4127,8 @@ function renderBest(){
    all.slice(0,15),function(x){return x.j.score},function(x){return scoreLabel(x.j)},false,
    "この期間はおすすめできる日がありません（見送り・休園のみです）。",
    "◎・○の日が少ないため、△の日も入れています。")+
-  block("先の休み・有休候補",
-   "15日先から（16〜30日目）。潮で厳選しています。天気は近づいてから確認してください。",
+  block("潮で選ぶ釣行候補（2〜4週間先・厳選5日）",
+   "天気は近づいてから確認してください。",
    all.slice(15),function(x){return x.j.tideScore},
    function(x){return tideType(x.ds)+"・干満差"+(x.j.range===null?"―":x.j.range+"cm")},true,
    "この期間は潮の良い日がありません（休園のみです）。",
