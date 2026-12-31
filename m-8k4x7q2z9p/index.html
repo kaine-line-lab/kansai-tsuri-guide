@@ -2855,6 +2855,220 @@ function starMissingNote(sp,dateStr){
  if(flowMissing(sp,dateStr))missing.push("流れ");
  return missing.length?"取得できていない項目（"+missing.join("・")+"）は★に反映していません。":"";
 }
+/* 潮位グラフ下の活性の理由: その釣り場・その日の★の山の時間帯と、
+   判定に使った要素(マヅメ・潮の動き・干満差・風・波・雨・河口の濁り・流れ)から
+   短く生成する。星の見方の説明は1行だけ別に残す。 */
+function activityReasonText(sp,dateStr,stars){
+ if(sp.type==="nofish")return "この付近は釣り禁止のため、活性★は表示していません。";
+ var closed=closedReason(sp,dateStr);
+ if(closed)return closed.indexOf("。")>=0?
+  closed+"。活性★は表示していません。":
+  "この日は"+closed+"のため、活性★は表示していません。";
+ var valid=[],h;
+ for(h=0;h<24;h++)if(stars[h]>=0)valid.push(h);
+ if(!valid.length)return "この日は利用できる時間帯がないため、活性★は表示していません。";
+ var peak=0;
+ valid.forEach(function(hr){if(stars[hr]>peak)peak=stars[hr]});
+ var sun=sunTimes(dateStr,tideGauge(sp)),mz=mazumeOverlap(sp,dateStr);
+ var tideSize=tideSizeInfo(sp,dateStr);
+ function moveAt(hr){
+  var a=tideLevel(sp,dateStr,hr),b=tideLevel(sp,dateStr,hr+1);
+  return (a===null||b===null)?0:Math.abs(b-a);
+ }
+ var maxMove=0;
+ valid.forEach(function(hr){var mv=moveAt(hr);if(mv>maxMove)maxMove=mv});
+ function overlapMin(hr,center){
+  return Math.max(0,Math.min(hr*60+60,center+60)-Math.max(hr*60,center-60));
+ }
+ /* ★の山: ★7以上はその時間帯、★5〜6は★5以上の山、★4以下は最大の時間だけ */
+ var bands=[],bandHours=[],truncated=false;
+ if(peak>0){
+  var threshold=peak>=7?7:peak>=5?5:peak,start=null;
+  for(h=0;h<=24;h++){
+   if(h<24&&stars[h]>=threshold){if(start===null)start=h}
+   else if(start!==null){
+    var bMax=0;
+    for(var bh=start;bh<h;bh++)if(stars[bh]>bMax)bMax=stars[bh];
+    bands.push({s:start,e:h-1,max:bMax,len:h-start});
+    start=null;
+   }
+  }
+  truncated=bands.length>2;
+  /* 山が3つ以上あるときは、★の高さに加えてマヅメの山を優先して2つまで示す */
+  function bandScore(b){
+   var m=bandMazume(b);
+   return b.max*10+((m.morn>=45||m.eve>=45)?3:0)+Math.min(b.len,3);
+  }
+  var chosen=bands.slice().sort(function(a,b){
+   return bandScore(b)-bandScore(a)||a.s-b.s;
+  }).slice(0,2).sort(function(a,b){return a.s-b.s});
+  bands=chosen;
+  bands.forEach(function(b){for(var hr=b.s;hr<=b.e;hr++)bandHours.push(hr)});
+ }else{
+  /* ★0の日は、最も上がりかけた時間帯の風で抑え具合を見る */
+  bandHours=valid.slice().sort(function(a,b){
+   return activity(sp,dateStr,b)-activity(sp,dateStr,a);
+  }).slice(0,3);
+ }
+ function bandRange(b){return b.s===b.e?b.s+"時台":b.s+"〜"+b.e+"時台"}
+ function bandMazume(b){
+  var morn=0,eve=0;
+  for(var hr=b.s;hr<=b.e;hr++){morn+=overlapMin(hr,sun.sunrise);eve+=overlapMin(hr,sun.sunset)}
+  return{morn:morn,eve:eve};
+ }
+ function bandLabel(b){
+  var mzB=bandMazume(b),range=bandRange(b),mid=(b.s+b.e+1)/2;
+  /* 山が長くマヅメの外まで続くときは「マヅメを含む」と言い分ける */
+  if(mzB.morn>=45&&mzB.eve>=45)return "朝夕のマヅメを含む"+range;
+  if(mzB.morn>=45)return (mzB.morn>=b.len*30?"朝マヅメの":"朝マヅメを含む")+range;
+  if(mzB.eve>=45)return (mzB.eve>=b.len*30?"夕マヅメの":"夕マヅメを含む")+range;
+  if(b.s===0&&b.e<=4)return "深夜の"+range;
+  if(mid<5||mid>=20)return "夜の"+range;
+  if(mid<9)return "朝の"+range;
+  if(mid<11)return "午前の"+range;
+  if(mid<15)return "昼の"+range;
+  return "夕方の"+range;
+ }
+ var mornTotal=0,eveTotal=0,darkCount=0,moveSum=0;
+ bandHours.forEach(function(hr){
+  mornTotal+=overlapMin(hr,sun.sunrise);
+  eveTotal+=overlapMin(hr,sun.sunset);
+  var midMin=hr*60+30;
+  if(midMin<sun.sunrise-60||midMin>sun.sunset+60)darkCount++;
+  moveSum+=moveAt(hr);
+ });
+ var morningMazume=mornTotal>=45,eveningMazume=eveTotal>=45;
+ var mazume=morningMazume||eveningMazume;
+ var night=!mazume&&bandHours.length&&darkCount>=bandHours.length/2;
+ var moveAvg=bandHours.length?moveSum/bandHours.length:0;
+ var moveRatio=maxMove>0?moveAvg/maxMove:0;
+ /* 流れ(対象の釣り場のみ) */
+ var flowRatio=null,flowSt=flowStation(sp);
+ if(flowSt&&peak>0){
+  var flowSum=0,flowN=0;
+  bandHours.forEach(function(hr){
+   var fv=flowAt(sp,dateStr,hr);
+   if(fv!==null){flowSum+=Math.abs(fv);flowN++}
+  });
+  if(flowN)flowRatio=(flowSum/flowN)/flowSt.median;
+ }
+ /* 全体を抑える要素(風・波・雨・河口の濁り)。activity と同じ基準で見る */
+ var w=weatherFor(sp,dateStr),sup=[];
+ var lee=!!(w&&leewardInfo(sp,w));
+ if(w){
+  var hwPeak=null;
+  bandHours.forEach(function(hr){
+   var hw=(w.hourlyWind&&w.hourlyWind[hr]!==null&&w.hourlyWind[hr]!==undefined)?w.hourlyWind[hr]:w.wind;
+   if(hw!==null&&hw!==undefined&&(hwPeak===null||hw>hwPeak))hwPeak=hw;
+  });
+  if(hwPeak!==null&&hwPeak>=8)sup.push({pen:1.6-(lee?0.4:0),text:"強い風（約"+Math.round(hwPeak)+"m/s）"});
+  else if(hwPeak!==null&&hwPeak>=6)sup.push({pen:0.9-(lee?0.4:0),text:"少し強い風（約"+Math.round(hwPeak)+"m/s）"});
+ }
+ var wave=waveFor(sp,dateStr);
+ if(wave!==null&&wave>=1.5)sup.push({pen:1.6,text:"高い波（約"+(Math.round(wave*10)/10)+"m）"});
+ else if(wave!==null&&wave>=1)sup.push({pen:0.8,text:"少し高い波（約"+(Math.round(wave*10)/10)+"m）"});
+ var pop=w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr);
+ if(pop!==null&&pop!==undefined){
+  if(pop>=70)sup.push({pen:1,text:"雨が降りやすい予報（降水確率"+pop+"%）"});
+  else if(pop>=40)sup.push({pen:0.5,text:"雨の心配（降水確率"+pop+"%）"});
+ }else if(w&&w.precip!==null&&w.precip!==undefined){
+  if(w.precip>=15)sup.push({pen:1,text:"多い雨（約"+w.precip+"mm）"});
+  else if(w.precip>=5)sup.push({pen:0.5,text:"雨の心配（約"+w.precip+"mm）"});
+ }
+ var river=riverInfo(sp,dateStr);
+ if(river)sup.push({pen:river.pts*0.08,text:river.river+"の河口"+(river.tier>=2?"":"近く")+"の濁りの心配"});
+ sup.sort(function(a,b){return b.pen-a.pen});
+ sup=sup.slice(0,3);
+ var supPen=0;
+ sup.forEach(function(x){supPen+=x.pen});
+ /* 低い時間帯との対比(昼の潮止まりなど) */
+ var troughText=null;
+ if(peak>=3){
+  var inBand={};
+  bands.forEach(function(b){for(var hr2=b.s;hr2<=b.e;hr2++)inBand[hr2]=1});
+  var lowBands=[],lowStart=null;
+  for(h=0;h<=24;h++){
+   if(h<24&&stars[h]>=0&&stars[h]<=peak-2&&!inBand[h]){if(lowStart===null)lowStart=h}
+   else if(lowStart!==null){lowBands.push({s:lowStart,e:h-1,len:h-lowStart});lowStart=null}
+  }
+  lowBands.sort(function(a,b){
+   function dayCount(x){var n=0;for(var hr=x.s;hr<=x.e;hr++)if(hr>=9&&hr<=16)n++;return n}
+   return dayCount(b)-dayCount(a)||b.len-a.len||a.s-b.s;
+  });
+  if(lowBands.length){
+   var tb=lowBands[0],tMove=0;
+   for(h=tb.s;h<=tb.e;h++)tMove+=moveAt(h);
+   var tRatio=maxMove>0?(tMove/tb.len)/maxMove:0;
+   var centerMin=(tb.s+tb.e+1)/2*60,ext=tideExtremes(sp,dateStr),near=null;
+   ext.highs.forEach(function(x){if(!near||Math.abs(x[0]-centerMin)<Math.abs(near.min-centerMin))near={kind:"満潮",min:x[0]}});
+   ext.lows.forEach(function(x){if(!near||Math.abs(x[0]-centerMin)<Math.abs(near.min-centerMin))near={kind:"干潮",min:x[0]}});
+   var tReason=null;
+   if(near&&Math.abs(near.min-centerMin)<=100&&tRatio<0.5)
+    tReason=near.kind+"（"+fmtTime(near.min)+"）の前後で潮の動きが小さく";
+   else if(tRatio<0.4)tReason="潮の動きが小さく";
+   else if(mazume&&tb.s>=9&&tb.e<=16)tReason="マヅメから離れて";
+   if(tReason){
+    var tLabel;
+    if(tb.len>=2&&tb.s<=14&&tb.e>=10)tLabel="昼前後";
+    else if(tb.len>=3){
+     var tMid=(tb.s+tb.e+1)/2;
+     tLabel=tMid<9?"朝の時間帯":tMid<15?"昼の時間帯":tMid<19?"夕方の時間帯":"夜の時間帯";
+    }else tLabel=bandRange(tb);
+    troughText=tLabel+"は"+tReason+"、★は低めです。";
+   }
+  }
+ }
+ /* 文の組み立て: 山の時間帯 → 山の理由 → 抑える要素や低い時間帯(最大2つ) */
+ var bandText=bands.map(bandLabel).join("と");
+ var sentences=[];
+ if(peak===0)sentences.push("この日は、★が上がる時間帯がありません。");
+ else if(peak<=2)sentences.push("この日は全体に★が低めで、最も高いのは"+(truncated?"特に":"")+bandText+"の★"+peak+"です。");
+ else if(peak<=4)sentences.push("この日は"+(truncated?"特に":"")+bandText+"が最も高く、最大でも★"+peak+"です。");
+ else if(peak<=6)sentences.push("この日は"+(truncated?"特に":"")+bandText+"に★が上がっていますが、最大は★"+peak+"です。");
+ else sentences.push("この日は"+(truncated?"特に":"")+bandText+"に★が上がっています（最大★"+peak+"）。");
+ if(peak>0){
+  var moveClause;
+  if(moveRatio>=0.65)moveClause=mazume?"マヅメに潮がよく動く時間も重なります":"潮がよく動く時間帯です";
+  else if(moveRatio>=0.4)moveClause=mazume?"マヅメに潮の動きも加わっています":"潮の動きも加わっています";
+  else if(mazume)moveClause="潮の動きは小さめで、山は主にマヅメによるものです";
+  else if(night)moveClause="夜の時間帯ですが、潮の動きは小さめです";
+  else moveClause="潮の動きは小さめです";
+  var why;
+  if(tideSize.type==="大潮"&&tideSize.range!==null)
+   why="大潮で干満差は"+tideSize.range+"cm"+(moveRatio<0.4?"ありますが、":"あり、")+moveClause;
+  else why=moveClause;
+  if(flowRatio!==null&&flowRatio>=1.2)why+="。流れも速めです";
+  sentences.push(why+"。");
+ }
+ var extras=[];
+ if(sup.length){
+  var supTexts=sup.map(function(x){return x.text});
+  var supText=(supTexts.length===1?supTexts[0]+"のため":supTexts.join("と")+"もあって")+
+   "、"+(peak>=7?"全体は少し抑えられています":"全体に★は抑えられています")+
+   (lee&&sup.some(function(x){return x.text.indexOf("風")>=0})?"（風裏で少し和らいでいます）":"")+"。";
+  extras.push({pri:supPen>=1.4?1:supPen>=0.9?2.2:3.2,text:supText});
+ }
+ if((tideSize.type==="小潮"||tideSize.type==="長潮")&&tideSize.range!==null)
+  extras.push({pri:peak<7?2:4,text:peak>=7?
+   tideSize.type+"で干満差は"+tideSize.range+"cmと小さめですが、マヅメの山は残っています。":
+   tideSize.type+"で干満差は"+tideSize.range+"cmと小さめで、潮の動きも緩やかです。"});
+ if(mz.total<60)
+  extras.push({pri:2.5,text:peak>=7?
+   "利用時間内に朝夕のマヅメはあまり入りません。":
+   "利用時間内に朝夕のマヅメがあまり入らないことも、★が上がりにくい理由です。"});
+ else if(mz.morning<30&&mz.evening>=60&&bands.length&&bands[0].s>=12)
+  extras.push({pri:2.5,text:"朝マヅメは利用時間の前で、山は夕方寄りです。"});
+ else if(mz.evening<30&&mz.morning>=60&&bands.length&&bands[bands.length-1].e<=12)
+  extras.push({pri:2.5,text:"夕マヅメは利用時間の後で、山は朝寄りです。"});
+ if(flowRatio!==null&&flowRatio<0.25&&peak<7)
+  extras.push({pri:3,text:"流れも緩やかです。"});
+ if(troughText)extras.push({pri:peak>=5?1.5:3.5,text:troughText});
+ if(peak===0&&!extras.length)
+  extras.push({pri:1,text:"潮の動きやマヅメの重なりが弱いためです。"});
+ extras.sort(function(a,b){return a.pri-b.pri});
+ extras.slice(0,2).forEach(function(x){sentences.push(x.text)});
+ return sentences.join("");
+}
 function renderTide(){
  var s=spot(),ds=state.date,e=tideExtremes(s,ds),sun=sunTimes(ds,tideGauge(s));
  var tRange=tideRange(s,ds),tType=tideType(ds);
@@ -2865,7 +3079,8 @@ function renderTide(){
   "<dt>日の出・日の入</dt><dd>日の出 約"+fmtTime(sun.sunrise)+"・日の入 約"+fmtTime(sun.sunset)+"</dd>"+
   "<dt>潮の流れ</dt><dd>"+flowLabel(s,ds)+"</dd></dl>";
  if(!tideDay(s,ds)){
-  html+="<h3>潮位グラフと活性★</h3><p class='note'>気象庁・"+tideGauge(s)+"の潮位データを取得できていません。取得でき次第、自動で表示します。</p>";
+  html+="<h3>潮位グラフと活性★</h3><p class='note'>気象庁・"+tideGauge(s)+"の潮位データを取得できていません。取得でき次第、自動で表示します。</p>"+
+   "<p class='note' style='margin:2px 0 0'>★7以上が狙い目、0は表示なし、―は時間外です。</p>";
  }else{
  /* 潮位グラフ(SVG): レイアウト・色・背景は従来どおり(カード色の背景に
     時間ごとの★の色分けを薄く敷き、青緑の潮位曲線)。
@@ -2946,7 +3161,8 @@ function renderTide(){
  }
  svg+="</svg>";
  html+="<h3>潮位グラフと活性★</h3>"+svg+
-  "<p class='note' style='margin:2px 0 0'>潮位曲線の前面に、その時間の活性★（0〜★10）の数だけ星を下から縦に積んでいます。積み上がりが高いほど活性が高く、点線（★7ライン）より上まで積み上がった★7以上が狙い目です。星の上の数字は★の数で、0の時間は星も数字も表示せず、―は利用時間外・休園日です。背景の色も同じ★を表しています。潮位曲線は気象庁・"+tideGauge(s)+"の毎時潮位を結んだもので、満潮・干潮の時刻も潮位表の値です。</p>";
+  "<p class='note' style='margin:2px 0 0'>"+esc(activityReasonText(s,ds,stars))+"</p>"+
+  "<p class='note' style='margin:2px 0 0'>★7以上が狙い目、0は表示なし、―は時間外です。</p>";
  }
 
  /* 活性★ 1時間ごと(ヒートマップ表) */
@@ -2957,7 +3173,6 @@ function renderTide(){
   "<span><i class='sw sw-mid'></i>★5〜6 普通</span>"+
   "<span><i class='sw sw-weak'></i>★3〜4 弱い</span>"+
   "<span><i class='sw sw-bad'></i>★1〜2 悪い・0 星なし</span></div>"+
-  "<p class='note' style='margin:4px 0 0'>★7以上が狙い目です。0は星なし、―は利用時間外または休園日です。</p>"+
   "<div class='starheat'>";
  for(var h2=0;h2<24;h2++){
   var st=starOf(s,ds,h2);
