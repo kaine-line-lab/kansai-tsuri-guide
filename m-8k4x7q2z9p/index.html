@@ -247,7 +247,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <li>上部で釣り場と日付を選んでください。次回開く時も、同じ釣り場から始まります。</li>
 <li>結論と理由を確認して決めてください。活性★は0（星なし）〜★10で、時間帯は★7以上が狙い目です。16日目からは天気を含めないため、「潮の活性★」と表示します。</li>
 <li>表示は3段階です。今日〜7日目は点数と記号、8〜15日目は「仮」の点数（天気は傾向です。近づくと変わります）、16〜30日目は点数を出さず、潮回り・干満差・マヅメの重なりで◎○△を表示します。</li>
-<li>時間帯別の天気は、潮見表の中で7日目まで見られます。今日・明日は1時間ごと、3〜7日目は3時間ごとで、潮位・活性★と同じ並びに風・波・雨を重ねています。弱い風・雨の予報なし・潮の動きやマヅメ・活性★がそろう時間帯には「条件がそろう候補」と付けますが、釣れることや安全を約束するものではありません。荒れた天気や警報・注意報のときは、候補を出さず注意を先に表示します。</li>
+<li>時間帯別の天気は、潮見表の中で7日目まで見られます。今日・明日は1時間ごと、3〜7日目は3時間ごとで、潮位・活性★と同じ並びに風・波・雨を重ねています。波は3時間ごとの値のため、今日・明日の間の時間帯は前後の値から補った推定値を「推定」と付けて表示します。弱い風・雨の予報なし・潮の動きやマヅメ・活性★がそろう時間帯には「条件がそろう候補」と付けますが、釣れることや安全を約束するものではありません。荒れた天気や警報・注意報のときは、候補を出さず注意を先に表示します。</li>
 <li>風は体感の目安で色分けしています（約0〜3m/sは快適、約4〜5m/sは注意、約6m/s以上は厳しい）。釣り場の向きが確認できる場所では「向かい風」「風裏」も表示し、確認できない場所は方角だけを表示します。</li>
 <li>波の出典は、判定の数値欄に書いています。</li>
 <li>風裏：陸から吹く風の日は、風による減点を少し緩めます。</li>
@@ -260,7 +260,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <li>潮位の出典：気象庁ホームページ「潮位表」（尼崎・西宮・大阪・神戸・明石・関空島・岸和田・淡輪・和歌山・海南・下津）を加工して作成（2026年12月31日取得、2027年12月31日まで収録。それ以降の分は気象庁の発表後に自動で取り込みます）。各釣り場に近い地点の推算値を使っていますが、釣り場とは満潮・干潮の時刻が数十分ずれる場合があります。実際の潮位とは異なる場合があり、船舶の運航や安全判断には使用できません。潮回りの分け方は出典により異なり、他の潮見表と1日ずれる場合があります。</li>
 <li>潮の流れの出典：海上保安庁ホームページ「<a href="https://www1.kaiho.mlit.go.jp/KAN5/tyouryuu/tyouryuu.html" target="_blank" rel="noopener">潮汐・潮流情報</a>」を加工して作成（2026年12月31日取得、2028年1月1日まで収録。それ以降は未確認として表示し、点数には入れません。推算地点から離れると流れは変わります。船舶の運航には使用できません）。</li>
 <li>天気・風・雨・波・水温の出典は、判定欄に書いています。予報が不足している日は、点数が変わる場合があります。</li>
-<li>時間帯別の天気の出典：今日・明日の風・雨・気温はMET Norway Locationforecast 2.0（CC BY 4.0）、3〜7日目の風・雨・気温はECMWF Open Data IFS HRES（CC BY 4.0）を中心に一部MET Norway、波はCopernicus Marine有義波高（Generated using E.U. Copernicus Marine Service Information、DOI: 10.48670/moi-00017）を加工して作成しています。取得した時刻とECMWFの初期値は、時間帯別の天気の欄に表示しています。予報の間隔が広い先の時間帯や取得できていない時間帯は「―」とし、推測では埋めていません。</li>
+<li>時間帯別の天気の出典：今日・明日の風・雨・気温はMET Norway Locationforecast 2.0（CC BY 4.0）、3〜7日目の風・雨・気温はECMWF Open Data IFS HRES（CC BY 4.0）を中心に一部MET Norway、波はCopernicus Marineの有義波高（3時間ごと、約10日先まで。Generated using E.U. Copernicus Marine Service Information、DOI: 10.48670/moi-00017）を加工して作成しています。取得した時刻とECMWFの初期値は、時間帯別の天気の欄に表示しています。波の発表がない時間帯は、前後の値から補った推定値を「推定」と付けて表示します。前後の値も取得できていない時間帯は「波 データなし」と表示しますが、これは波がないことを示すものではありません。風・雨などで取得できていない時間帯は「―」とし、推測では埋めていません。</li>
 <li>出典：MET Norway（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）／ECMWF Open Data（CC BY 4.0）／気象庁ホームページ（公共データ利用規約1.0）を加工して作成。水温・波は Generated using E.U. Copernicus Marine Service Information（DOI: 10.48670/moi-00016／00017）を加工して作成。</li>
 <li>このガイドは目安です。釣果・安全・営業を保証するものではありません。立入禁止区域や係員の指示を必ず守ってください。船舶の運航や安全判断には使用しないでください。</li>
 <li>位置情報は使用していません。選択した釣り場のみを端末に保存しています。</li>
@@ -1508,7 +1508,15 @@ function wmtsFetchJson(url,attemptsLeft,tag,isCurrent){
   var e=new Error("not fetched");e.code="DISCARDED";return Promise.reject(e);
  }
  return new Promise(function(resolve,reject){
-  wmtsQueue.push({url:url,tag:tag,resolve:resolve,reject:reject});wmtsPump();
+  var job={url:url,tag:tag,resolve:resolve,reject:reject};
+  /* 時間帯別の波は表示中の日の分なので、日ごとの波・水温の待ち行列より
+     先に取る(後ろに並ぶと、波だけ長く「読み込み中」になってしまうため) */
+  if(tag.indexOf("hourlywave:")===0){
+   var at=0;
+   while(at<wmtsQueue.length&&wmtsQueue[at].tag.indexOf("hourlywave:")===0)at++;
+   wmtsQueue.splice(at,0,job);
+  }else wmtsQueue.push(job);
+  wmtsPump();
  }).catch(function(err){
   if(attemptsLeft<=1||err.code==="DISCARDED"||(isCurrent&&!isCurrent()))throw err;
   return new Promise(function(r){setTimeout(r,700)}).then(function(){
@@ -1678,7 +1686,10 @@ function refreshWater(){
    今日・明日はMET Norwayの1時間ごと、3〜7日目はECMWF Open Dataの
    3時間ごと(初期値から144時間先まで。届かない先の時間帯はMET Norwayの
    6時間ごとの発表で埋まる分だけ示し、残りは「―」にする。推測で作らない)。
-   波はCopernicus Marine有義波高の3時間ごとの値を、選んだ釣り場の代表点で取る。
+   波はCopernicus Marine有義波高の3時間ごとの値(約10日先まで)を、
+   選んだ釣り場の代表点で取る。1時間ごとの表示では、発表のある時刻の
+   間を前後の値で補い「推定」と付ける。前後の値も取れていない時間帯は
+   「波 データなし」とし、波がない意味ではないことを注記する。
    どれも商用利用可能な出典(CC BY 4.0 / Copernicus Marine)だけを使う。 */
 var HOURLY_WAVE={},HOURLY_ECMWF={},hourlyGen=0;
 function hourlyDiff(ds){return daysBetween(todayStr(),ds)}
@@ -1687,31 +1698,35 @@ function ensureHourlyWave(sp,ds,force){
  var key=sp.gauge+":"+ds,entry=HOURLY_WAVE[key],nowMs=Date.now();
  if(entry&&entry.status==="loading")return;
  if(entry&&!force){
-  if(entry.status==="failed"&&nowMs-entry.attemptedMs<5*60*1000)return;
-  if(entry.status!=="failed"&&nowMs-entry.attemptedMs<3*3600*1000)return;
+  /* 一部でも欠けている分は5分後に取り直し、そろっている分は3時間置く */
+  if(entry.status!=="live"&&nowMs-entry.attemptedMs<5*60*1000)return;
+  if(entry.status==="live"&&nowMs-entry.attemptedMs<3*3600*1000)return;
  }
  if(!entry)entry=HOURLY_WAVE[key]={status:"loading",values:{},fetchedAt:"",attemptedMs:nowMs};
  entry.status="loading";entry.attemptedMs=nowMs;
  var gen=hourlyGen,tag="hourlywave:"+key;
  wmtsResetTag(tag);
- var p=ds.split("-"),jobs=[],ok=0;
- for(var h=0;h<24;h+=3){
+ var p=ds.split("-"),jobs=[],ok=0,okInDay=0;
+ /* 前日の21時(-3時)と翌日の0時(24時)も取り、0時台・22時台・23時台や
+    欠けた時刻を前後の値で補えるようにする。7日目も、波は約10日先まで
+    発表があるため、この範囲で途切れない */
+ for(var h=-3;h<=24;h+=3){
   (function(hour){
    var dt=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],hour-9));
    var timeIso=dt.toISOString().slice(0,19)+"Z";
    var pt=WAVE_POINTS[sp.gauge];
    jobs.push(wmtsFetchJson(wmtsUrl(
      "GLOBAL_ANALYSISFORECAST_WAV_001_027/cmems_mod_glo_wav_anfc_0.083deg_PT3H-i_202411/VHM0",
-     pt.lat,pt.lon,timeIso),2,tag,function(){return gen===hourlyGen}).then(function(json){
+     pt.lat,pt.lon,timeIso),3,tag,function(){return gen===hourlyGen}).then(function(json){
     var v=wmtsValue(json,0,30);
-    if(v!==null){entry.values[hour]=Math.round(v*10)/10;ok++}
+    if(v!==null){entry.values[hour]=Math.round(v*10)/10;ok++;if(hour>=0&&hour<24)okInDay++}
    },function(){}));
   })(h);
  }
  Promise.all(jobs).then(function(){
   if(gen!==hourlyGen||HOURLY_WAVE[key]!==entry)return;
-  entry.status=ok>=8?"live":ok>0?"partial":"failed";
-  if(ok>0)entry.fetchedAt=nowLabel();
+  entry.status=ok>=10?"live":ok>0?"partial":"failed";
+  if(okInDay>0)entry.fetchedAt=nowLabel();
   safeRenderAll();
  });
 }
@@ -1859,6 +1874,21 @@ function windBand(wind){
  if(r<=5)return{cls:"wind-warn",label:"注意"};
  return{cls:"wind-hard",label:"厳しい"};
 }
+/* 波は3時間ごとの発表。発表のある時刻はその値、間の時間帯や欠けた時刻は
+   前後の値から直線で補った推定値にする(表示では「推定」と付ける)。
+   前後のどちらかが取れていない場合は補わず、データなしとして返す。 */
+function waveAtHour(waveVals,hour){
+ if(waveVals[hour]!==undefined)return{value:waveVals[hour],estimated:false};
+ var prev=null,next=null;
+ for(var h=-3;h<=24;h+=3){
+  if(waveVals[h]===undefined)continue;
+  if(h<hour)prev=h;
+  else if(h>hour&&next===null)next=h;
+ }
+ if(prev===null||next===null)return{value:null,estimated:false};
+ var v=waveVals[prev]+(waveVals[next]-waveVals[prev])*(hour-prev)/(next-prev);
+ return{value:Math.round(v*10)/10,estimated:true};
+}
 function hourlyData(sp,ds){
  var diff=hourlyDiff(ds),span=diff<=1?1:3;
  var w=weatherFor(sp,ds);
@@ -1869,7 +1899,7 @@ function hourlyData(sp,ds){
  var waveVals=waveEntry?waveEntry.values:{};
  var sun=sunTimes(ds,tideGauge(sp));
  var nowHour=diff===0?+new Date().toLocaleString("sv-SE",{timeZone:"Asia/Tokyo"}).slice(11,13):-1;
- var slots=[],maxWind=null,maxWave=null,thunder=false,missingWind=0;
+ var slots=[],maxWind=null,maxWave=null,thunder=false,missingWind=0,missingWave=0,estimatedWave=0;
  for(var h=0;h<24;h+=span){
   var src=null,wind=null,dirDeg=null,temp=null,symbol="",precip=null,precipHours=null,slotThunder=false;
   var ecSlot=ec?ec[h]:null,metSlot=met?met[h]:null;
@@ -1885,8 +1915,12 @@ function hourlyData(sp,ds){
   if(wind===null)missingWind++;
   else if(maxWind===null||wind>maxWind)maxWind=wind;
   if(slotThunder)thunder=true;
-  var wave=(h%3===0&&waveVals[h]!==undefined)?waveVals[h]:null;
-  if(wave!==null&&(maxWave===null||wave>maxWave))maxWave=wave;
+  var waveInfo=waveAtHour(waveVals,h),wave=waveInfo.value;
+  if(wave===null)missingWave++;
+  else{
+   if(waveInfo.estimated)estimatedWave++;
+   if(maxWave===null||wave>maxWave)maxWave=wave;
+  }
   var star=-1;
   for(var k=0;k<span;k++)star=Math.max(star,starOf(sp,ds,h+k));
   var lv0=tideLevel(sp,ds,h),lv1=tideLevel(sp,ds,h+span);
@@ -1894,7 +1928,7 @@ function hourlyData(sp,ds){
   function overlap(center){return Math.max(0,Math.min((h+span)*60,center+60)-Math.max(h*60,center-60))}
   var morn=overlap(sun.sunrise),eve=overlap(sun.sunset);
   slots.push({h:h,span:span,src:src,wind:wind,dirDeg:dirDeg,temp:temp,symbol:symbol,
-   precip:precip,precipHours:precipHours,thunder:slotThunder,wave:wave,star:star,
+   precip:precip,precipHours:precipHours,thunder:slotThunder,wave:wave,waveEstimated:waveInfo.estimated,star:star,
    tide:lv0,move:move,mazume:Math.max(morn,eve),mazumeKind:morn>=eve?"朝マヅメ":"夕マヅメ",
    past:diff===0&&(h+span)<=nowHour,candidate:false});
  }
@@ -1917,14 +1951,16 @@ function hourlyData(sp,ds){
    if(s.past||s.star<7)return;
    if(s.wind===null||Math.round(s.wind)>3)return;
    if(s.precip===null||s.precip>=0.1)return;
-   if(s.wave!==null&&s.wave>=1)return;
+   /* 波が分からない時間帯は、条件がそろうとは言えないため候補にしない */
+   if(s.wave===null||s.wave>=1)return;
    var moveOk=s.move!==null&&Math.abs(s.move)>=(span===1?10:25);
    if(!moveOk&&s.mazume<30)return;
    s.candidate=true;
   });
  }
  return{diff:diff,span:span,slots:slots,severe:severe,severeReasons:severeReasons,
-  closed:closed,missingWind:missingWind,maxWind:maxWind,maxWave:maxWave,
+  closed:closed,missingWind:missingWind,missingWave:missingWave,estimatedWave:estimatedWave,
+  maxWind:maxWind,maxWave:maxWave,
   candidates:slots.filter(function(s){return s.candidate})};
 }
 function hourlyHtml(sp,ds,info){
@@ -1941,11 +1977,11 @@ function hourlyHtml(sp,ds,info){
   waveEntry&&waveEntry.status==="loading"?"読み込み中":"取得できていません";
  if(diff<=1){
   var metTime=forecastState.fetchedAt||(fallbackUsable()?FALLBACK_AT+"（前回の予報）":"取得できていません");
-  html+="<p class='hourly-src'>風・雨・気温はMET Norway、波はCopernicus Marineの予報です。予報の取得："+esc(metTime)+(forecastState.fetchedAt&&w&&w.stale?"（前回取得分）":"")+"／波の取得："+esc(waveTime)+"。</p>";
+  html+="<p class='hourly-src'>風・雨・気温はMET Norway、波はCopernicus Marineの有義波高（3時間ごと。Generated using E.U. Copernicus Marine Service Information）の予報です。予報の取得："+esc(metTime)+(forecastState.fetchedAt&&w&&w.stale?"（前回取得分）":"")+"／波の取得："+esc(waveTime)+"。</p>";
  }else if(ecEntry&&ecEntry.baseLabel){
-  html+="<p class='hourly-src'>風・雨・気温はECMWF（"+esc(ecEntry.baseLabel)+"、取得 "+esc(ecEntry.fetchedAt)+"）を中心に、一部はMET Norway、波はCopernicus Marineの予報です。波の取得："+esc(waveTime)+"。</p>";
+  html+="<p class='hourly-src'>風・雨・気温はECMWF（"+esc(ecEntry.baseLabel)+"、取得 "+esc(ecEntry.fetchedAt)+"）を中心に、一部はMET Norway、波はCopernicus Marineの有義波高（3時間ごと。Generated using E.U. Copernicus Marine Service Information）の予報です。波の取得："+esc(waveTime)+"。</p>";
  }else{
-  html+="<p class='hourly-src'>風・雨・気温はECMWFとMET Norway、波はCopernicus Marineの予報です。ECMWFは"+(ecEntry&&ecEntry.status==="loading"?"読み込み中です":"取得できていません")+"。波の取得："+esc(waveTime)+"。</p>";
+  html+="<p class='hourly-src'>風・雨・気温はECMWFとMET Norway、波はCopernicus Marineの有義波高（3時間ごと。Generated using E.U. Copernicus Marine Service Information）の予報です。ECMWFは"+(ecEntry&&ecEntry.status==="loading"?"読み込み中です":"取得できていません")+"。波の取得："+esc(waveTime)+"。</p>";
  }
  var loading=(diff>=2&&ecEntry&&ecEntry.status==="loading")||forecastState.status==="loading";
  if(info.severe){
@@ -1980,7 +2016,9 @@ function hourlyHtml(sp,ds,info){
    chips+="<span class='hchip'>"+rainText+"</span>";
   }else chips+="<span class='hchip'>雨 ―</span>";
   if(s.thunder)chips+="<span class='hchip wind-hard'><span class='wl'>雷の予報</span></span>";
-  chips+="<span class='hchip'>波 "+(s.wave===null?"―":"約"+(Math.round(s.wave*10)/10)+"m")+"</span>";
+  chips+="<span class='hchip'>波 "+(s.wave===null?
+   (waveEntry&&waveEntry.status==="loading"?"読み込み中":"データなし"):
+   "約"+(Math.round(s.wave*10)/10)+"m"+(s.waveEstimated?"（推定）":""))+"</span>";
   var wt=[];
   if(s.symbol&&s.symbol!=="―")wt.push(s.symbol);
   if(s.temp!==null&&s.temp!==undefined)wt.push("約"+Math.round(s.temp)+"℃");
@@ -1991,11 +2029,13 @@ function hourlyHtml(sp,ds,info){
  });
  html+="</div>";
  var notes=[];
- notes.push(span===1?"風・気温はその時刻、雨は次の1時間の量、波は3時間ごとの値です。":
-  "風・気温・波は開始時刻、雨はその3時間の量です（MET Norwayの欄の雨は6時間の量です）。");
- if(info.missingWind>0)notes.push("予報の間隔が広い先の時間帯や、取得できていない時間帯は「―」と表示しています。推測では埋めていません。");
+ notes.push(span===1?"風・気温はその時刻、雨は次の1時間の量です。波は3時間ごとの発表のため、間の時間帯は前後の値から補った推定値です（「推定」と表示しています）。":
+  "風・気温・波は開始時刻、雨はその3時間の量です（MET Norwayの欄の雨は6時間の量です）。"+(info.estimatedWave>0?"波の発表が取れていない時刻は、前後の値から補った推定値です（「推定」と表示しています）。":""));
+ if(info.missingWave>0&&!(waveEntry&&waveEntry.status==="loading"))
+  notes.push("「波 データなし」は、波の予報を取得できていないという意味で、波がないことを示すものではありません。出発前に、最新の予報を確認してください。");
+ if(info.missingWind>0)notes.push("風・雨などで、予報の間隔が広い先の時間帯や取得できていない時間帯は「―」と表示しています。風・雨は推測では埋めていません。");
  if(SHELTER_FROM[sp.id]===undefined)notes.push("この釣り場は向きが確認できないため、風向きは方角だけを表示しています。");
- notes.push("候補は、弱い風・雨の予報なし・潮の動きやマヅメ・活性★7以上がそろう時間帯の目安です。釣れることや安全を約束するものではありません。");
+ notes.push("候補は、弱い風・雨の予報なし・波が約1m未満・潮の動きやマヅメ・活性★7以上がそろう時間帯の目安です。波が分からない時間帯は候補にしていません。釣れることや安全を約束するものではありません。");
  html+="<p class='note'>"+notes.join("")+"</p>";
  var needRetry=(waveEntry&&(waveEntry.status==="failed"||waveEntry.status==="partial"))||
   (diff>=2&&ecEntry&&(ecEntry.status==="failed"||ecEntry.status==="partial"));
@@ -3693,7 +3733,7 @@ function renderTide(){
   var sl=slotForHour(th),extra="";
   if(sl&&sl.wind!==null)extra+="／風 "+dirLabel(sl.dirDeg)+" 約"+Math.round(sl.wind)+"m/s（"+windBand(sl.wind).label+(windFaceLabel(s,sl.dirDeg)?"・"+windFaceLabel(s,sl.dirDeg):"")+"）";
   if(sl&&sl.precip!==null)extra+="／"+(sl.precip<0.1?"雨の予報なし":"雨 約"+(Math.round(sl.precip*10)/10)+"mm");
-  if(sl&&sl.wave!==null)extra+="／波 約"+(Math.round(sl.wave*10)/10)+"m";
+  if(sl)extra+=sl.wave!==null?"／波 約"+(Math.round(sl.wave*10)/10)+"m"+(sl.waveEstimated?"（推定）":""):"／波 データなし（波がないことを示すものではありません）";
   if(sl&&sl.candidate)extra+="／条件がそろう候補";
   svg+="<rect x='"+X(th*60).toFixed(1)+"' y='"+padT+"' width='"+hourW.toFixed(1)+"' height='"+plotH+"' fill='rgba(255,255,255,0)'><title>"+
    th+"時台 "+(stars[th]<0?"利用時間外・休園日":starName(stars[th])+"（"+starLabel(stars[th])+"）")+extra+"</title></rect>";
