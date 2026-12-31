@@ -98,6 +98,22 @@ ul.top-reasons .sign{font-weight:900;margin-right:8px}
 .spot-reason{font-weight:700}
 .spot-caution{color:var(--warn);font-size:.86rem;font-weight:700}
 .spot-main .numline{margin-top:4px;font-size:.88rem}
+.tide-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tide-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.tide-card h3{margin:0;font-size:1rem}
+.tide-spots{color:var(--sub);font-size:.82rem;margin:2px 0 8px;overflow-wrap:anywhere}
+.tide-events{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tide-ev{border-radius:10px;padding:6px 10px;font-weight:800;font-size:.92rem}
+.tide-ev small{display:block;font-weight:700;font-size:.78rem}
+.tide-high{background:var(--chip);color:var(--sea)}
+.tide-low{background:var(--cta-bg);color:var(--gold)}
+.tide-chart{display:flex;align-items:flex-end;gap:2px;height:64px;border-bottom:1px solid var(--line);padding-top:4px}
+.tide-bar{flex:1;min-width:0;background:var(--sea2);border-radius:2px 2px 0 0;opacity:.75}
+.tide-bar.peak{opacity:1;background:var(--sea)}
+.tide-axis{display:flex;justify-content:space-between;color:var(--sub);font-size:.72rem;margin-top:3px}
+.tide-hours{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px;font-size:.78rem;text-align:center}
+.tide-hours span{background:var(--chip);border-radius:6px;padding:3px 1px;white-space:nowrap}
+.tide-hours b{display:block;font-size:.84rem}
 .rank-row{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:12px 4px}
 .rank-row:last-child{border-bottom:0}
 .rank-no{flex:none;width:2em;font-weight:900;color:var(--sea);font-size:1.1rem}
@@ -112,6 +128,7 @@ ul.terms li{margin:4px 0}
 footer{color:var(--sub);font-size:.85rem;padding:0 4px}
 @media(max-width:640px){
  .daygrid{grid-template-columns:1fr}
+ .tide-grid{grid-template-columns:1fr}
  .card{padding:12px}
  .hero p{display:block;margin:2px 0 0;white-space:nowrap}
  .concl-mark{font-size:3rem}
@@ -134,13 +151,13 @@ footer{color:var(--sub);font-size:.85rem;padding:0 4px}
 </div></header>
 
 <div class="member-cta"><div class="member-cta-in">
-<p><strong>8日目以降・30日分は、有料版で見られます。月額500円です。</strong><span>潮見表・施設・最近の釣果・エリア比較・検索付きです。</span></p>
+<p><strong>8日目以降・30日分は、有料版で見られます。月額500円です。</strong><span>施設・最近の釣果・エリア比較・検索付きです。潮見表は無料版でも見られます。</span></p>
 <a class="member-btn" href="https://note.com/kaine_line_lab/membership" target="_blank" rel="noopener">有料版を見る</a>
 </div></div>
 
 <div class="sticky"><div class="sticky-in">
 <nav class="menu" aria-label="固定メニュー">
-<a href="#sec-summary">結論</a><a href="#sec-week">7日間</a><a href="#sec-areas">全26か所</a><a href="#sec-weekend">今週末</a><a href="#sec-scope">無料・有料</a><a href="#sec-terms">出典</a>
+<a href="#sec-summary">結論</a><a href="#sec-week">7日間</a><a href="#sec-areas">全26か所</a><a href="#sec-tide">潮見表</a><a href="#sec-weekend">今週末</a><a href="#sec-scope">無料・有料</a><a href="#sec-terms">出典</a>
 <button class="btn" id="fontBtn" type="button" aria-pressed="false">文字：標準</button>
 </nav>
 <div class="sticky-legend" aria-label="マークの意味"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行ってみても良い</span><span><b class="j-mid">△</b>気を付ければ</span><span><b class="j-no">×</b>やめた方が良さそう</span><span><b class="j-closed">×</b>休み・今日は終わり</span><span><b class="j-ok">◇</b>天気予報なし・良さそう</span><span><b class="j-mid">◇</b>天気予報なし・まあまあ</span><span><b class="j-no">▽</b>天気予報なし・弱め</span><span><span class="dot dot-full"></span>天気・水温あり</span><span><span class="dot dot-part"></span>一部だけ分かっています</span><span><span class="dot dot-tide"></span>天気予報なし（読み込み中・取れなかった・まだ出ていない・古いので使っていない）</span></div>
@@ -174,6 +191,13 @@ footer{color:var(--sub);font-size:.85rem;padding:0 4px}
 <div id="areasBody"></div>
 </section>
 
+<section class="card" id="sec-tide">
+<h2 id="tideTitle">潮見表</h2>
+<p class="sec-sub" id="tideSub"></p>
+<div id="tideBody"></div>
+<p class="note" style="margin:10px 0 0">満潮・干潮の時刻と潮位は、近くの観測所から計算した目安です。実際の潮位は天気や風でも変わります。船の安全判断には使わないでください。</p>
+</section>
+
 <section class="card" id="sec-weekend">
 <h2>今週末の上位3つ</h2>
 <p class="sec-sub" id="weekendSub"></p>
@@ -188,7 +212,7 @@ footer{color:var(--sub);font-size:.85rem;padding:0 4px}
 <tr><th>見られる日</th><td>今日から7日分</td><td>30日分</td></tr>
 <tr><th>釣り場</th><td>全26か所</td><td>全26か所</td></tr>
 <tr><th>良さそうな日</th><td>7日間のベスト・今週末の上位3つ</td><td>30日全部の順位</td></tr>
-<tr><th>詳しい内容</th><td>全か所の判定・理由・風・波・水温の数字・魚の元気さ★</td><td>潮見表の詳しい時刻・施設・最近の釣果・エリア比較・検索</td></tr>
+<tr><th>詳しい内容</th><td>全か所の判定・理由・風・波・水温の数字・魚の元気さ★・潮見表（満潮・干潮の時刻と1時間ごとの潮位）</td><td>施設・最近の釣果・エリア比較・検索</td></tr>
 </tbody>
 </table>
 <p class="note" style="margin:10px 0 0"><a class="scope-link" href="https://note.com/kaine_line_lab/membership" target="_blank" rel="noopener">有料版をnoteで見る</a></p>
@@ -198,7 +222,7 @@ footer{color:var(--sub);font-size:.85rem;padding:0 4px}
 <h2>出典とお願い</h2>
 <p class="note" id="forecastStatus" style="margin-top:0"></p>
 <ul class="terms">
-<li>潮：近くの観測所から計算した目安です。気象庁の数字そのものではありません。</li>
+<li>潮・潮見表：近くの観測所（大阪・神戸・明石・岸和田・和歌山）から計算した目安です。満潮・干潮の時刻と潮位は気象庁の数字そのものではありません。</li>
 <li>天気：気象庁の予報を使っています。点数はこのガイドで付けています。</li>
 <li>水温：Copernicus Marineのデータです（近くの海、約5kmごと）。前日までの分なので、今日測ったものではありません。取得できない場所は点数に入れません。</li>
 <li>開いている時間と休みの日：2026年12月31日に公式案内で確認しました。荒れた天気の日は、急に休みになることもあります。マリーナシティのように月ごとの休園日を出す場所もあります。予約が要る場所・渡船を使う場所・立入禁止区域がある場所は、その旨を表示しています。出かける前に公式案内を見てください。</li>
@@ -215,7 +239,8 @@ footer{color:var(--sub);font-size:.85rem;padding:0 4px}
 "use strict";
 /* 無料版の範囲: 今日から7日分・全26か所の判定・理由・風・波・水温の数字 /
    7日間のベスト / 今週末の上位3つ。
-   8日目以降の30日分・潮見表の詳しい時刻・釣果・施設・検索・エリア比較は
+   潮見表（満潮・干潮の時刻と1時間ごとの潮位）も無料版で公開する。
+   8日目以降の30日分・釣果・施設・検索・エリア比較は
    有料版の範囲なので、このページには含めない。
    直近釣果は釣り場・施設・自治体などの公式情報と釣具店の情報だけを使い、出典と日付を明記する。
    個人SNSの引用・ANGLERSの個人投稿・個人アカウント名は使わず、公式情報・釣具店情報が無い釣り場は未確認とする。 */
@@ -883,7 +908,9 @@ function tideLevelRaw(sp,dateStr,hour){
  var g=GAUGES[sp.gauge];var base=parse("2027-01-01");var days=(parse(dateStr)-base)/86400000;
  var age=moonAge(dateStr);var spring=0.55+0.45*Math.cos(2*Math.PI*(age%14.765)/14.765);
  var amp=g.amp*Math.max(0.35,spring);
- var tMin=days*1440+hour*60;var phaseMin=g.phase+days*50;
+ var tMin=days*1440+hour*60;
+ /* 満潮の間隔745分で、時刻は毎日約50分ずつ遅れる。phaseは2027-01-01の満潮時刻に合わせた値 */
+ var phaseMin=g.phase;
  return g.mean+amp*Math.cos(2*Math.PI*(tMin-phaseMin)/745);
 }
 function tideLevel(sp,dateStr,hour){return Math.round(tideLevelRaw(sp,dateStr,hour))}
@@ -916,7 +943,7 @@ function peakMove(sp,dateStr){
  for(var hr=h[0];hr<h[1];hr++){var mv=Math.abs(tideLevelRaw(sp,dateStr,hr+1)-tideLevelRaw(sp,dateStr,hr));if(mv>best){best=mv;bestHour=hr}}
  return{move:best,hour:bestHour};
 }
-/* 狙い目の時間帯だけを出す(時間ごとの活性・潮見表は有料版の範囲) */
+/* 狙い目の時間帯を出す(時間ごとの活性一覧は出さない。潮見表は無料版でも公開) */
 function activity(sp,dateStr,hour){
  var h=hours(sp,dateStr);if(hour<h[0]||hour>=h[1])return 0;
  var move=Math.abs(tideLevel(sp,dateStr,hour+1)-tideLevel(sp,dateStr,hour));
@@ -1335,6 +1362,50 @@ function renderAreas(){
  });
  document.getElementById("areasBody").innerHTML=html;
 }
+/* 潮見表: 観測所ごとに満潮・干潮の時刻と1時間ごとの潮位(目安) */
+function tideEvents(gauge,dateStr){
+ var sp={gauge:gauge},vals=[],m;
+ for(m=0;m<=1440;m+=5)vals.push(tideLevelRaw(sp,dateStr,m/60));
+ var events=[];
+ for(var i=1;i<vals.length-1;i++){
+  if(vals[i]>=vals[i-1]&&vals[i]>vals[i+1])
+   events.push({type:"満潮",cls:"tide-high",min:i*5,level:Math.round(vals[i])});
+  else if(vals[i]<=vals[i-1]&&vals[i]<vals[i+1])
+   events.push({type:"干潮",cls:"tide-low",min:i*5,level:Math.round(vals[i])});
+ }
+ return events;
+}
+function renderTide(){
+ var ds=selectedDate();
+ document.getElementById("tideTitle").textContent=
+  "潮見表（"+dayLabel(state.dayOffset)+" "+jpDate(ds)+"）";
+ document.getElementById("tideSub").textContent=
+  tideType(ds)+"・月齢 約"+moonAge(ds).toFixed(1)+"。釣り場に近い観測所の満潮・干潮と、1時間ごとの潮位（cm）の目安です。日付を選ぶと切り替わります。";
+ var html=dateTabsHtml()+"<div class='tide-grid'>";
+ GAUGE_ORDER.forEach(function(gauge){
+  var sp={gauge:gauge};
+  var spots=SPOTS.filter(function(s){return s.gauge===gauge}).map(function(s){return s.name}).join("・");
+  var events=tideEvents(gauge,ds);
+  var hourly=[],h,mn=999,mx=-999;
+  for(h=0;h<24;h++){var v=tideLevel(sp,ds,h);hourly.push(v);if(v<mn)mn=v;if(v>mx)mx=v}
+  var span=Math.max(1,mx-mn);
+  html+="<div class='tide-card'><h3>"+gauge+"</h3>"+
+   "<p class='tide-spots'>"+esc(spots)+"</p>"+
+   "<div class='tide-events'>"+events.map(function(e){
+     return "<span class='tide-ev "+e.cls+"'><small>"+e.type+"</small>"+fmtTime(e.min)+"　約"+e.level+"cm</span>";
+    }).join("")+"</div>"+
+   "<p class='numline' style='margin:0 0 6px'>満ち引きの差 約<b>"+(mx-mn)+"cm</b></p>"+
+   "<div class='tide-chart' aria-hidden='true'>"+hourly.map(function(v){
+     var pct=12+Math.round((v-mn)/span*88);
+     return "<span class='tide-bar"+(v===mx?" peak":"")+"' style='height:"+pct+"%'></span>";
+    }).join("")+"</div>"+
+   "<div class='tide-axis' aria-hidden='true'><span>0時</span><span>6時</span><span>12時</span><span>18時</span><span>23時</span></div>"+
+   "<div class='tide-hours'>"+hourly.map(function(v,hh){
+     return "<span>"+hh+"時<b>"+v+"</b></span>";
+    }).join("")+"</div></div>";
+ });
+ document.getElementById("tideBody").innerHTML=html+"</div>";
+}
 function renderWeekend(){
  var dates=weekendDates();
  document.getElementById("weekendSub").textContent=
@@ -1380,7 +1451,7 @@ function flushQueuedRender(){
 }
 document.addEventListener("pointerup",flushQueuedRender,true);
 document.addEventListener("pointercancel",flushQueuedRender,true);
-var ANCHOR_SELECTOR="section.card,.daybox,.week-row,.spot-row,.rank-row,.best-box";
+var ANCHOR_SELECTOR="section.card,.daybox,.week-row,.spot-row,.tide-card,.rank-row,.best-box";
 function captureAnchor(){
  if(!window.scrollY)return null;
  var bar=document.querySelector(".sticky");
@@ -1396,7 +1467,7 @@ function renderAll(preserveScroll){
  /* 指で押している・スクロールしている最中に画面を作り直さない */
  if(preserveScroll&&pointerDown){renderQueued=true;return}
  var anchor=preserveScroll?captureAnchor():null;
- renderMeta();renderSummary();renderWeek();renderAreas();renderWeekend();
+ renderMeta();renderSummary();renderWeek();renderAreas();renderTide();renderWeekend();
  if(anchor){
   var els=document.querySelectorAll(ANCHOR_SELECTOR);
   var el=els[anchor.index];
@@ -1432,6 +1503,10 @@ function pickDay(offset,scrollToSpots){
  }
 }
 document.getElementById("summaryBody").addEventListener("click",function(e){
+ var btn=e.target.closest?e.target.closest(".date-tab"):null;
+ if(btn)pickDay(Number(btn.getAttribute("data-offset")),false);
+});
+document.getElementById("tideBody").addEventListener("click",function(e){
  var btn=e.target.closest?e.target.closest(".date-tab"):null;
  if(btn)pickDay(Number(btn.getAttribute("data-offset")),false);
 });
