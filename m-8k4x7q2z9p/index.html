@@ -341,7 +341,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <main>
 <div class="quickrow">
 <details class="legend-details"><summary>判定の見方</summary>
-<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>今日〜7日目は点数、8〜15日目は「仮」の点数、16〜30日目は天気未発表のため「目安」の点数です</span><span>天気は予報です。空欄は予報なし</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回／天気は傾向</span><span><span class="dot dot-tide"></span>潮と水温の目安</span></div>
+<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>天気予報がある日は点数（8日目からは「仮」）、ない日は「目安」の点数です</span><span>天気は予報です。空欄は予報なし</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回／天気は傾向</span><span><span class="dot dot-tide"></span>天気予報なしの目安</span></div>
 </details>
 <button class="btn" id="todayBtn" type="button">今日へ</button>
 <button class="btn" id="fontBtn" type="button" aria-label="文字サイズ：小。タップすると標準に切り替わります">文字：小 ✓</button>
@@ -491,6 +491,13 @@ function scheduleRetry(name,fn,failed){
  retryTimers[name]=setTimeout(function(){retryTimers[name]=null;fn()},delay);
 }
 function safeRenderAll(){try{renderAll()}catch(e){}}
+/* 取得の途中で欠けていた日が埋まったら、完了を待たずに表示へ反映する
+   (時期推定・目安のまま長く残らないため)。連続取得ではまとめる。 */
+var dataRenderTimer=null;
+function scheduleDataRender(){
+ if(dataRenderTimer)return;
+ dataRenderTimer=setTimeout(function(){dataRenderTimer=null;safeRenderAll()},250);
+}
 function nowLabel(){return new Date().toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}
 var JMA_BY_GAUGE={};
 var forecastGen=0,warningGen=0,ecmwfGen=0;
@@ -850,7 +857,7 @@ function fetchJson(url){
  });
  var request;
  try{
-  request=fetch(url,ctrl?{signal:ctrl.signal,cache:"default"}:{cache:"default"}).then(function(res){
+  request=fetch(url,ctrl?{signal:ctrl.signal,cache:"reload"}:{cache:"reload"}).then(function(res){
    if(!res.ok)throw new Error("HTTP "+res.status);
    return res.json();
   });
@@ -1245,7 +1252,7 @@ var ECMWF_WAVE_COORDS={
  "岸和田":{lat:34.5,lon:135.25},"和歌山":{lat:34.25,lon:135.0}};
 function ecmwfFetch(url,range,bodyType){
  var ctrl=("AbortController" in window)?new AbortController():null;
- var opts={cache:"default"};
+ var opts={cache:"reload"};
  if(ctrl)opts.signal=ctrl.signal;
  if(range)opts.headers={Range:range};
  var timer=null;
@@ -1764,7 +1771,7 @@ function refreshWave(){
   WAVE_BY_GAUGE[gauge][ds]=Math.max.apply(null,vals);
   WAVE_LIVE[gauge+":"+ds]=1;delete WAVE_RETAINED[gauge+":"+ds];
   delete WAVE_EMBEDDED[gauge+":"+ds];delete WAVE_STALE[gauge+":"+ds];
-  WAVE_FETCHED[gauge+":"+ds]=Date.now();okDays[gauge+":"+ds]=1;
+  WAVE_FETCHED[gauge+":"+ds]=Date.now();okDays[gauge+":"+ds]=1;scheduleDataRender();
  }
  GAUGE_ORDER.forEach(function(g){
   for(var k=0;k<=9;k++){
@@ -1852,8 +1859,10 @@ function refreshWater(){
      if(gen!==waterRefreshGen)return;
      var v=wmtsValue(json,-2,40);
      if(v!==null){
+      var hadWater=WATER_BY_GAUGE[gauge][ds]!==undefined&&!WATER_STALE[gauge+":"+ds];
       WATER_BY_GAUGE[gauge][ds]=Math.round(v*10)/10;if(ds>=today)okCount++;okKeys[gauge+":"+ds]=1;
       delete WATER_STALE[gauge+":"+ds];delete WATER_EMBEDDED[gauge+":"+ds];WATER_FETCHED[gauge+":"+ds]=Date.now();
+      if(!hadWater)scheduleDataRender();
      }
     },function(){/* 取得できない日は前回取得分があれば残す */}));
    })(g,addDays(today,k));
@@ -2446,10 +2455,19 @@ function timePhrase(sp,dateStr,forJudge){
  return forJudge?h[0]+":00〜"+h[1]+":00で判定":"時間 "+h[0]+":00〜"+h[1]+":00";
 }
 function isEligible(sp,j){return !j.isClosed&&sp.type!=="nofish"&&j.mark!=="×"}
-/* 3段階表示: 今日〜7日目=点数・記号・理由 / 8〜15日目=「仮」の点数1つ(◎なし) /
-   16〜30日目=「目安」の点数(天気は未発表)。潮回り・干満差・マヅメの重なりと水温(なければ時期推定)で◎○△、活性は「潮の活性★」 */
-function dayTier(dateStr){var d=daysBetween(todayStr(),dateStr);return d<=6?1:d<=14?2:3}
-function starNameLabel(dateStr){return dayTier(dateStr)===3?"潮の活性":"活性"}
+/* 3段階表示は日数だけでなく、その日の天気予報の有無で決める:
+   今日〜7日目=点数 / 8日目以降で天気予報がある日=「仮」の点数(天気・水温込み) /
+   天気予報がない日=「目安」の点数(潮回り・水温、取れている降水確率・波も含む)。
+   水温は実データがある日はそちらを優先し、ない日だけ時期推定で補う。
+   更新で後半の日付に予報が入れば、自動で「目安」から「仮」へ切り替わる。 */
+function dayTier(dateStr,sp){
+ var d=daysBetween(todayStr(),dateStr);
+ if(d<=6)return 1;
+ var has=sp?!!weatherFor(sp,dateStr)
+  :GAUGE_ORDER.some(function(g){return !!(WEATHER_BY_GAUGE[g]&&WEATHER_BY_GAUGE[g][dateStr])});
+ return has?2:3;
+}
+function starNameLabel(dateStr,sp){return dayTier(dateStr,sp)===3?"潮の活性":"活性"}
 function plainClosed(sp,dateStr){
  var c=closedReason(sp,dateStr);if(!c)return null;
  return c;
@@ -2811,20 +2829,20 @@ function activity(sp,dateStr,hour){
  var mid=hour*60+30;
  if(mid<sun.sunrise-60||mid>sun.sunset+60)s+=0.7;
  s+=Math.min(1.6,move/14);
- var w=dayTier(dateStr)===3?null:weatherFor(sp,dateStr);
+ var w=weatherFor(sp,dateStr);
  if(w){
   var hw=(w.hourlyWind&&w.hourlyWind[hour]!==null&&w.hourlyWind[hour]!==undefined)?w.hourlyWind[hour]:w.wind;
   if(hw>=8)s-=1.6;else if(hw>=6)s-=0.9;
   if(hw>=6&&leewardInfo(sp,w))s+=0.4; /* 風裏では足場付近の波が立ちにくい分だけ緩める */
  }
- /* 天気予報が取れていない日でも、取れている波・降水確率・河口の濁りは★に反映する。
-    16日目からは天気を含めず、潮とマヅメだけで見る(潮の活性★)。 */
- var waveAct=dayTier(dateStr)===3?null:waveFor(sp,dateStr);
+  /* 天気予報が取れていない日でも、取れている波・降水確率・河口の濁りは★に反映する。
+     何も取れていない日だけ、潮とマヅメで見る(潮の活性★)。 */
+  var waveAct=waveFor(sp,dateStr);
  if(waveAct!==null){if(waveAct>=1.5)s-=1.6;else if(waveAct>=1)s-=0.8}
- var popAct=dayTier(dateStr)===3?null:(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
+ var popAct=(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
  if(popAct!==null&&popAct!==undefined){if(popAct>=70)s-=1.0;else if(popAct>=40)s-=0.5}
  else if(w&&w.precip!==null&&w.precip!==undefined){if(w.precip>=15)s-=1.0;else if(w.precip>=5)s-=0.5}
- var riverAct=dayTier(dateStr)===3?null:riverInfo(sp,dateStr);
+ var riverAct=riverInfo(sp,dateStr);
  if(riverAct)s-=riverAct.pts*0.08; /* 河口の真水・濁りで活性も下げる */
  var flowAct=flowAt(sp,dateStr,hour),flowSt=flowStation(sp);
  if(flowAct!==null&&flowSt){
@@ -2843,9 +2861,11 @@ function peakHour(sp,dateStr){
 /* 天気が無い理由を区別する。ECMWFが届いた最終日より先と、今日から15日より先は
    まだ発表されていない範囲。それ以内で欠けている日は取得できていない。 */
 function weatherMissingKind(dateStr){
+ if(forecastState.status==="loading"||ecmwfState.status==="loading")return "loading";
+ if(ecmwfState.horizonDate&&dateStr<=ecmwfState.horizonDate)
+  return (ecmwfState.status==="partial"||forecastState.status==="partial")?"partial":"failed";
  if(daysBetween(todayStr(),dateStr)>=15)return "unpublished";
  if(ecmwfState.horizonDate&&dateStr>ecmwfState.horizonDate)return "unpublished";
- if(forecastState.status==="loading"||ecmwfState.status==="loading")return "loading";
  if(ecmwfState.status==="partial"||forecastState.status==="partial")return "partial";
  return "failed";
 }
@@ -2857,15 +2877,17 @@ function weatherMissingText(dateStr){
  return "天気予報を取得できていません。";
 }
 function waveMissingText(dateStr){
- if(daysBetween(todayStr(),dateStr)>=15)return "波 未発表";
  if(waveState.status==="loading"||ecmwfState.status==="loading")return "波 読み込み中";
+ if(waveState.filledThrough&&dateStr>waveState.filledThrough&&waveState.status==="live")return "波 未発表";
+ if(daysBetween(todayStr(),dateStr)>=15)return "波 未発表";
  if(waveState.status==="partial"||ecmwfState.status==="partial"||ecmwfState.waveFailed||forecastState.jmaFailedOffices.length)return "波 一部取得できていません";
  return "波 取得できていません";
 }
 function waterMissingText(dateStr){
- if(daysBetween(todayStr(),dateStr)>9)return "水温 未発表";
  if(waterState.status==="loading")return "水温 読み込み中";
+ if(waterState.filledThrough&&dateStr>waterState.filledThrough&&waterState.status==="live")return "水温 未発表";
  if(waterState.status==="failed")return waterState.retained?"水温 一部取得できていません":"水温 取得できていません";
+ if(waterState.status==="live")return "水温 未発表";
  return "水温 一部取得できていません";
 }
 function certainty(sp,dateStr){
@@ -2922,8 +2944,8 @@ function certainty(sp,dateStr){
   detail:parts.join("。")+"。暫定の点数です"};
 }
 function certDot(sp,dateStr){
- var tier=dayTier(dateStr);
- if(tier===3)return '<span class="dot dot-tide" role="img" aria-label="潮と水温の目安" title="潮と水温の目安"></span>';
+ var tier=dayTier(dateStr,sp);
+ if(tier===3)return '<span class="dot dot-tide" role="img" aria-label="天気予報なしの目安" title="天気予報なしの目安"></span>';
  var c=certainty(sp,dateStr);
  if(tier===2)return '<span class="dot dot-part" role="img" aria-label="天気は傾向です。近づくと変わります" title="天気は傾向です。近づくと変わります"></span>';
  return '<span class="dot dot-'+c.level+'" role="img" aria-label="'+c.label+'" title="'+c.label+'"></span>'}
@@ -2977,7 +2999,7 @@ function starLabelText(st){
 }
 function peakStarLabel(sp,dateStr){
  var st=peakStar(sp,dateStr);
- if(st<0)return starNameLabel(dateStr)+" ―";
+ if(st<0)return starNameLabel(dateStr,sp)+" ―";
  return starLabelText(st);
 }
 function peakText(sp,dateStr,mark){
@@ -3040,8 +3062,8 @@ function weatherUpdatedLabel(w){
 function signed1(v){return (v>0?"+":"")+ (Math.round(v*10)/10)}
 function pressureInfo(sp,dateStr){
  var base={pts:0,value:"気圧の変化は取得できていません",effect:"データがないため中立にしています",source:"",updated:"―"};
- if(dayTier(dateStr)===3){base.value="天気はまだ発表されていません";base.effect="発表前のため中立にしています";return base}
  var w=weatherFor(sp,dateStr);
+ if(!w){base.value=weatherMissingText(dateStr).replace(/。$/,"");base.effect="データがないため中立にしています";return base}
  if(!w||w.pressure9===null||w.pressure9===undefined||w.pressure21===null||w.pressure21===undefined){
   if(w){base.source=w.source==="ECMWF"?"ECMWF":"MET Norway";base.updated=weatherUpdatedLabel(w)}
   return base;
@@ -3063,7 +3085,6 @@ function moonInfo(sp,dateStr){
  function ov(a,b){return Math.max(0,Math.min(h[1]*60,b)-Math.max(h[0]*60,a))}
  var nightMin=ov(0,sun.sunrise-60)+ov(sun.sunset+60,1440);
  if(nightMin<60){base.effect="夜間は利用時間の外のため、中立にしています";return base}
- if(dayTier(dateStr)===3){base.effect="夜の雲量はまだ分からないため、中立にしています";return base}
  var w=weatherFor(sp,dateStr);
  if(!w||w.cloudNight===null||w.cloudNight===undefined){
   base.effect="夜の雲量が取得できていないため、中立にしています";
@@ -3142,9 +3163,9 @@ function waterDeltaInfo(sp,dateStr){
 }
 /* ---------- judgment ---------- */
 function judge(sp,dateStr){
- var tier=dayTier(dateStr);
+ var tier=dayTier(dateStr,sp);
  var closed=closedReason(sp,dateStr);var range=tideRange(sp,dateStr);
- var w=tier===3?null:weatherFor(sp,dateStr);
+ var w=weatherFor(sp,dateStr);
  if(sp.type==="nofish")return{mark:"×",label:"釣り禁止",score:0,cls:"j-no",tier:tier,cert:certainty(sp,dateStr),range:range,rangeLow:0,rangeHigh:0,isClosed:true,good:[],bad:["この付近は釣り禁止です"],note:"判定の対象外としています。"};
  var catchBonus=0,catchInfo=catchInfoFor(sp,dateStr);if(catchInfo)catchBonus=catchInfo.bonus;
  var cert=certainty(sp,dateStr);var mz=mazumeOverlap(sp,dateStr);
@@ -3179,7 +3200,7 @@ function judge(sp,dateStr){
  /* 基礎点42+潮の大きさ+マヅメ+マヅメと潮の動き+流れ(対象5箇所のみ、平常並みで0点) */
  var tideScore=42+tideSize.pts+mazumePts+mzTide.pts+flowPts;
  var waterPts=0,weatherPts=0,riverPts=0,wavePts=0,rainPts=0;
- var popJudge=tier===3?null:(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
+ var popJudge=(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
  if(w){
    var windNote=w.source==="ECMWF"?"・9時/21時時点":"";
    if(w.wind>=8){weatherPts-=22;B(1,"風が強く、釣りにくく危険です（"+w.dir+"風 最大 約"+Math.round(w.wind)+"m/s"+windNote+"）")}
@@ -3207,13 +3228,13 @@ function judge(sp,dateStr){
    else if(w.precip>=5){rainPts=-6;weatherPts-=6;B(2,"雨が降る可能性があります（雨量 約"+w.precip+"mm）")}
    else G(4,"雨の心配は少なそうです（雨量 約"+w.precip+"mm）");
  }
- var river=dayTier(dateStr)===3?null:riverInfo(sp,dateStr);
+ var river=riverInfo(sp,dateStr);
  if(river){
   riverPts=river.pts;
   weatherPts-=river.pts;
   B(river.eff>=10?1:2,river.river+(river.tier>=2?"の河口で":"の河口に近く")+"、雨の後の濁りが心配です（"+river.parts.join("・")+"、-"+river.pts+"点）");
  }
- var waveJudge=tier===3?null:waveInfo(sp,dateStr);
+ var waveJudge=waveInfo(sp,dateStr);
  if(waveJudge){
   var waveWhen=waveJudge.incomplete?waveJudge.slotLabel.replace("のみ","")+" 約":"最大 約";
   if(waveJudge.value>=2){wavePts=-16;weatherPts-=16;B(1,"波が高く、波をかぶる恐れがあります（"+waveWhen+waveJudge.value+"m・"+waveJudge.source+"）")}
@@ -3253,7 +3274,7 @@ function judge(sp,dateStr){
  if((popJudge!==null&&popJudge!==undefined&&popJudge>=70)||(w&&w.precip!==null&&w.precip!==undefined&&w.precip>=15))
   applyCap(59,"雨が心配なため、判定は△までとしています");
  if(w&&w.wind>=10)applyCap(44,"風が強いため、判定は×までとしています");
- var waveCap=tier===3?null:waveFor(sp,dateStr);
+ var waveCap=waveFor(sp,dateStr);
  if(waveCap!==null&&waveCap>=2)applyCap(44,"波が高いため、判定は×までとしています");
  if(w&&w.thunder){B(1,"雷の予報があります。危険なため見送りです");applyCap(44,"雷の予報があるため、判定は×までとしています",true)}
  if(dateStr===todayStr()){
@@ -3276,7 +3297,9 @@ function judge(sp,dateStr){
   }
  }
  var planScore=Math.max(0,Math.min(100,tideScore+waterPts+waterDelta.pts));
- if(tier===3)score=planScore;
+ var hasForecastData=!!(w||(popJudge!==null&&popJudge!==undefined)||waveJudge||river);
+ /* 天気予報がない日でも、取れている降水確率・波・河口の濁りは目安の点数に入れる。
+    何も取れていない日は潮と水温(なければ時期推定)だけの planScore と一致する。 */
  var rangeLow=score,rangeHigh=score;
  function clampScore(v){return Math.max(0,Math.min(100,v))}
  if(cert.level==="part"&&(cert.missing.length||cert.waveIncomplete||cert.stale.length||cert.waterEstimated)){
@@ -3340,9 +3363,10 @@ function judge(sp,dateStr){
  if(rangeLow>rangeHigh)rangeLow=rangeHigh;
  var mark,label,cls;
  if(tier===3){
-   if(planScore>=63){mark="◎";label="潮・水温はとても良さそうです";cls="j-ex"}
-   else if(planScore>=56){mark="○";label="潮・水温は良さそうです";cls="j-ok"}
-   else{mark="△";label="潮・水温は条件次第です";cls="j-mid"}
+   if(score>=63){mark="◎";label=hasForecastData?"とても良さそうです":"潮・水温はとても良さそうです";cls="j-ex"}
+   else if(score>=56){mark="○";label=hasForecastData?"良さそうです":"潮・水温は良さそうです";cls="j-ok"}
+   else if(hasForecastData&&score<45){mark="×";label="見送り気味です";cls="j-no"}
+   else{mark="△";label=hasForecastData?"条件次第です":"潮・水温は条件次第です";cls="j-mid"}
  }else if(tier===2){
    if(score>=60){mark="○";label="行っても良さそうです";cls="j-ok"}
    else if(score>=45){mark="△";label="条件次第です";cls="j-mid"}
@@ -3359,12 +3383,18 @@ function judge(sp,dateStr){
  var note=tier===1?cert.detail:"";
  if(tier===1&&cert.level==="part"&&score>=75)
   note+=(note?"。":"")+(cert.missing.length?"予報が一部不足しているため、◎にはしていません":cert.waterEstimated?"水温が時期推定のため、◎にはしていません":"予報が最新ではないため、◎にはしていません");
- if(tier===2)note=wtEst!==null?"天気は傾向で、水温は時期推定です。":"天気は傾向です。";
- if(tier===3)note=wtEst!==null?"天気は未発表のため、潮回りと水温（時期推定）で見ています。":"天気は未発表のため、潮回りと水温で見ています。";
+ if(tier===2)note=(w&&w.stale?"天気は前回の予報で":"天気は傾向で")+(wtEst!==null?"、水温は時期推定です。":"す。");
+ if(tier===3){
+   var gotParts=[];
+   if(popJudge!==null&&popJudge!==undefined)gotParts.push("降水確率");
+   if(waveJudge)gotParts.push("波");
+   note=weatherMissingText(dateStr)+(gotParts.length?"取れている"+gotParts.join("・")+"も含め、":"")+
+    (wtEst!==null?"潮回りと水温（時期推定）で見ています。":"潮回りと水温で見ています。");
+ }
  if(w&&w.source==="ECMWF"&&tier!==3)
-  note+=(note?"。":"")+"出発前に雷の予報も確認してください";
+  note+=(note&&note.slice(-1)!=="。"?"。":"")+"出発前に雷の予報も確認してください";
  function top3(list){return list.sort(function(a,b){return a[0]-b[0]}).slice(0,3).map(function(x){return x[1]})}
- return{mark:mark,label:label,score:score,cls:cls,tier:tier,good:top3(good),bad:top3(bad),note:note,cert:cert,range:range,rangeLow:rangeLow,rangeHigh:rangeHigh,tideScore:tideScore,tideSizePts:tideSize.pts,mazumePts:mazumePts,tideTypeName:tideSize.type,flowPts:flowPts,flow:flow,weatherPts:weatherPts,waterPts:waterPts,waterEstimated:wtEst!==null,waterTemp:wt!==null?wt:wtEst,planScore:planScore,mazumeTidePts:mzTide.pts,pressurePts:pressure.pts,moonPts:moon.pts,waterDeltaPts:waterDelta.pts,factors:{pressure:pressure,moon:moon,mazumeTide:mzTide,waterDelta:waterDelta},catchBonus:catchBonus,preCap:preCap,rawTotal:rawTotal,capNotes:capNotes,isClosed:false};
+ return{mark:mark,label:label,score:score,cls:cls,tier:tier,good:top3(good),bad:top3(bad),note:note,cert:cert,range:range,rangeLow:rangeLow,rangeHigh:rangeHigh,tideScore:tideScore,tideSizePts:tideSize.pts,mazumePts:mazumePts,tideTypeName:tideSize.type,flowPts:flowPts,flow:flow,weatherPts:weatherPts,waterPts:waterPts,waterEstimated:wtEst!==null,hasForecastData:hasForecastData,waterTemp:wt!==null?wt:wtEst,planScore:planScore,mazumeTidePts:mzTide.pts,pressurePts:pressure.pts,moonPts:moon.pts,waterDeltaPts:waterDelta.pts,factors:{pressure:pressure,moon:moon,mazumeTide:mzTide,waterDelta:waterDelta},catchBonus:catchBonus,preCap:preCap,rawTotal:rawTotal,capNotes:capNotes,isClosed:false};
 }
 function scoreLabel(j,hideClosed){
  if(j.label==="釣り禁止")return "―";
@@ -3472,13 +3502,13 @@ function miniBar(pct,level){
  return "<span class='minibar'><i class='"+level+"' style='width:"+w+"%'></i></span>";
 }
 function metricsHtml(sp,dateStr){
- var w=dayTier(dateStr)===3?null:weatherFor(sp,dateStr),rows=[];
+ var w=weatherFor(sp,dateStr),rows=[];
  function row(label,html){rows.push("<tr><th>"+label+"</th><td>"+html+"</td></tr>")}
  function waveRow(){
   var wi=waveInfo(sp,dateStr);
   if(wi)row("波","<b>"+wi.value+"m</b>"+(wi.value>=2?" <span class='attn' style='color:var(--bad)'>▲▲</span>":wi.value>=1?" <span class='attn' style='color:var(--warn)'>▲</span>":"")+" <span class='src'>"+wi.source+(wi.incomplete?"・"+wi.slotLabel:"")+"</span>"+
    miniBar(wi.value/3*100,wi.value>=2?"lv-bad":wi.value>=1?"lv-mid":"lv-good"));
-  else if(!w){if(daysBetween(todayStr(),dateStr)<15)row("波",waveMissingText(dateStr))}
+  else if(!w){if(dayTier(dateStr,sp)!==3||waveMissingText(dateStr)!=="波 未発表")row("波",waveMissingText(dateStr))}
   else row("波",waveMissingText(dateStr));
  }
  function waterRow(){
@@ -3496,10 +3526,7 @@ function metricsHtml(sp,dateStr){
   var wp=warningParts(sp,dateStr);
   if(wp.length)row("警報・注意報",wp.join("<br>"));
  }
- if(dayTier(dateStr)===3){
-  row("天気",waterFor(sp,dateStr)===null?"未発表のため、潮回りと水温（時期推定）で見ています":"未発表のため、潮回りと水温で見ています");
-  riverFlowRows();waterRow();
- }else if(!w){
+ if(!w){
   row("天気",weatherMissingText(dateStr).replace(/。$/,""));
   var pop=jmaPopFor(sp,dateStr);
   if(pop!==null)row("降水確率","<b>最大"+pop+"%</b> <span class='src'>気象庁"+(forecastState.jmaStaleOffices.indexOf(JMA_AREA[sp.gauge].office)>=0?"・前回取得":"")+"</span>"+
@@ -3561,8 +3588,8 @@ function dayWord(dateStr){
  return jpDate(dateStr);
 }
 function conclFactors(sp,dateStr){
- var bad=[],good=[],w=dayTier(dateStr)===3?null:weatherFor(sp,dateStr);
- var pop=dayTier(dateStr)===3?null:(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
+ var bad=[],good=[],w=weatherFor(sp,dateStr);
+ var pop=(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
  if(dateStr===todayStr()){
   var wn=warningNames(sp);
   if(wn.length)bad.push([0,wn.join("・")+"が出ていること"]);
@@ -3574,7 +3601,7 @@ function conclFactors(sp,dateStr){
   else good.push([3,"風が弱いこと（最大約"+Math.round(w.wind)+"m/s）"]);
   if(leewardInfo(sp,w)&&w.wind>=4)good.push([2,"風裏で少し楽なこと"]);
  }
- var wave=dayTier(dateStr)===3?null:waveFor(sp,dateStr);
+ var wave=waveFor(sp,dateStr);
  if(wave!==null){
   if(wave>=2)bad.push([1,"波が高いこと（約"+wave+"m）"]);
   else if(wave>=1)bad.push([2,"波が少し高いこと（約"+wave+"m）"]);
@@ -3588,12 +3615,12 @@ function conclFactors(sp,dateStr){
   if(w.precip>=15)bad.push([1,"雨が多いこと（約"+w.precip+"mm）"]);
   else if(w.precip>=5)bad.push([3,"雨の心配があること（約"+w.precip+"mm）"]);
  }
- var river=dayTier(dateStr)===3?null:riverInfo(sp,dateStr);
+ var river=riverInfo(sp,dateStr);
  if(river)bad.push([2,river.river+"の河口"+(river.tier>=2?"":"近く")+"で濁りの心配があること"]);
  var peak=peakStar(sp,dateStr),peakHr=peakHour(sp,dateStr);
- if(peak>=7)good.push([1,starNameLabel(dateStr)+"が「"+starLabel(peak)+"」（"+starName(peak)+"）まで上がる時間帯があること"]);
- else if(peak>=0&&peak<=2)bad.push([3,starNameLabel(dateStr)+"が上がる時間帯がほとんどないこと（最大 "+starLabelText(peak)+"）"]);
- else if(peak>=3&&peak<=4)bad.push([4,starNameLabel(dateStr)+"は最大でも「"+starLabel(peak)+"」（"+starName(peak)+"）にとどまること"]);
+ if(peak>=7)good.push([1,starNameLabel(dateStr,sp)+"が「"+starLabel(peak)+"」（"+starName(peak)+"）まで上がる時間帯があること"]);
+ else if(peak>=0&&peak<=2)bad.push([3,starNameLabel(dateStr,sp)+"が上がる時間帯がほとんどないこと（最大 "+starLabelText(peak)+"）"]);
+ else if(peak>=3&&peak<=4)bad.push([4,starNameLabel(dateStr,sp)+"は最大でも「"+starLabel(peak)+"」（"+starName(peak)+"）にとどまること"]);
  var mz=mazumeOverlap(sp,dateStr);
  if(mz.morning>=60&&mz.evening>=60)good.push([2,"朝夕のマヅメを狙えること"]);
  else if(mz.total>=120)good.push([2,(mz.morning>=mz.evening?"朝":"夕方")+"のマヅメを狙えること"]);
@@ -3619,9 +3646,9 @@ function conclusionSentences(sp,dateStr,j){
  if(closed)return [day+"は休園のため行けません（"+closed+"）。別の日か、別の釣り場を選んでください。"];
  var f=conclFactors(sp,dateStr),sentences=[];
  if(j.tier===3){
-  sentences.push(day+"は、"+(j.waterEstimated?"潮回りと水温（時期推定）では":"潮回りと水温では")+(j.mark==="◎"?"とても良さそうです":j.mark==="○"?"良さそうです":"条件次第です")+"。");
-  if(j.mark!=="△"&&f.peak>=5)sentences.push("狙い目は"+f.peakHr+"時台（潮の活性は"+starLabelText(f.peak)+"）です。");
-  sentences.push("天気は未発表です。");
+   sentences.push(day+"は、"+(j.waterEstimated?"潮回りと水温（時期推定）では":"潮回りと水温では")+(j.mark==="◎"?"とても良さそうです":j.mark==="○"?"良さそうです":j.mark==="×"?"弱そうです":"条件次第です")+"。");
+   if(j.mark!=="△"&&j.mark!=="×"&&f.peak>=5)sentences.push("狙い目は"+f.peakHr+"時台（潮の活性は"+starLabelText(f.peak)+"）です。");
+   sentences.push(weatherMissingText(dateStr));
   return sentences;
  }
  if(j.tier===1&&j.cert.level==="tide"){
@@ -3644,7 +3671,7 @@ function conclusionSentences(sp,dateStr,j){
 }
 function dangerNoteHtml(sp,dateStr,j){
  /* 危険な日は、結果のすぐ近くにも短く注意を出す */
- if(j.isClosed||j.tier===3)return "";
+ if(j.isClosed)return "";
  var parts=[];
  if(dateStr===todayStr()){
   var hard=warningNames(sp).filter(function(n){return n.indexOf("警報")>=0});
@@ -3767,10 +3794,10 @@ function renderDetail(){
   var baseText="基礎<b>"+j.tideScore+"点</b>（土台42・潮"+sgn(j.tideSizePts)+"・マヅメ"+sgn(j.mazumePts)+"・マヅメと潮"+sgn(j.mazumeTidePts)+(j.flow?"・流れ"+sgn(j.flowPts):flowMissing(s,ds)?"・流れ未確認":"")+"）";
   var clampText=j.rawTotal!==j.preCap?" → 0〜100点で<b>"+j.preCap+"点</b>":"";
   var capText=j.capNotes.length?" → 上限<b>"+j.score+"点</b>（安全を考慮）":"";
-  if(j.tier===3){
-   breakdownHtml+="<p class='numline'>内訳："+baseText+"＋水温"+(j.waterEstimated?"（時期推定）":"")+" <b>"+signed(j.waterPts+j.waterDeltaPts)+"</b>＝目安"+j.planScore+"点（天気は含みません）</p>";
-  }
-  else if(j.cert.level==="tide"){
+   if(j.tier===3&&!j.hasForecastData){
+    breakdownHtml+="<p class='numline'>内訳："+baseText+"＋水温"+(j.waterEstimated?"（時期推定）":"")+" <b>"+signed(j.waterPts+j.waterDeltaPts)+"</b>＝目安"+j.planScore+"点（天気は含みません）</p>";
+   }
+   else if(j.cert.level==="tide"||j.tier===3){
    var knownAdj=j.weatherPts+j.waterPts+j.pressurePts+j.moonPts+j.waterDeltaPts;
    breakdownHtml+="<p class='numline'>内訳："+baseText+"＋取得できている雨・波・水温"+(j.waterEstimated?"（時期推定）":"")+"など <b>"+signed(knownAdj)+"</b>"+(j.catchBonus?"＋最近の釣果 <b>+"+j.catchBonus+"点</b>":"")+"＝"+j.rawTotal+"点"+clampText+capText+"。風・気温は含みません。</p>";
   }
@@ -3803,19 +3830,18 @@ function renderDetail(){
 }
 function flowLabel(sp,dateStr){
  var f=flowInfo(sp,dateStr);
- if(f)return f.label+" 平均"+f.mean+"kn・最大"+f.max+"kn（"+f.maxHour+"時・"+f.dir+"）"+(dayTier(dateStr)===3?"":(f.pts>0?"+":"")+f.pts+"点")+"／出典：<a href='"+f.url+"' target='_blank' rel='noopener'>海上保安庁</a>";
- if(flowStation(sp))return dayTier(dateStr)===3?"未確認（収録範囲は2028年1月1日まで）":"未確認（収録範囲は2028年1月1日まで。点数には入れていません）";
+ if(f)return f.label+" 平均"+f.mean+"kn・最大"+f.max+"kn（"+f.maxHour+"時・"+f.dir+"）"+(dayTier(dateStr,sp)===3?"":(f.pts>0?"+":"")+f.pts+"点")+"／出典：<a href='"+f.url+"' target='_blank' rel='noopener'>海上保安庁</a>";
+ if(flowStation(sp))return dayTier(dateStr,sp)===3?"未確認（収録範囲は2028年1月1日まで）":"未確認（収録範囲は2028年1月1日まで。点数には入れていません）";
  return "推算地点が近くにないため、判定に含めていません";
 }
 function starMissingNote(sp,dateStr){
- if(dayTier(dateStr)===3)return "天気は未発表のため、活性は潮とマヅメだけで見ています。";
  var missing=[];
  if(!weatherFor(sp,dateStr))missing.push("風");
  var wi=waveInfo(sp,dateStr);
  if(!wi)missing.push("波");
  else if(wi.incomplete)missing.push("波の一部（"+wi.slotLabel+"）");
  var w=weatherFor(sp,dateStr);
- var pop=dayTier(dateStr)===3?null:(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
+ var pop=(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
  if((pop===null||pop===undefined)&&(!w||w.precip===null||w.precip===undefined))missing.push("雨");
  if(flowMissing(sp,dateStr))missing.push("流れ");
  return missing.length?"取得できていない項目（"+missing.join("・")+"）は活性に含めていません。":"";
@@ -3824,14 +3850,14 @@ function starMissingNote(sp,dateStr){
    判定に使った要素(マヅメ・潮の動き・干満差・風・波・雨・河口の濁り・流れ)から
    短く生成する。星の見方の説明は1行だけ別に残す。 */
 function activityReasonText(sp,dateStr,stars){
- if(sp.type==="nofish")return "この付近は釣り禁止のため、"+starNameLabel(dateStr)+"は表示していません。";
+ if(sp.type==="nofish")return "この付近は釣り禁止のため、"+starNameLabel(dateStr,sp)+"は表示していません。";
  var closed=closedReason(sp,dateStr);
  if(closed)return closed.indexOf("。")>=0?
-  closed+"。"+starNameLabel(dateStr)+"は表示していません。":
-  "この日は"+closed+"のため、"+starNameLabel(dateStr)+"は表示していません。";
+  closed+"。"+starNameLabel(dateStr,sp)+"は表示していません。":
+  "この日は"+closed+"のため、"+starNameLabel(dateStr,sp)+"は表示していません。";
  var valid=[],h;
  for(h=0;h<24;h++)if(stars[h]>=0)valid.push(h);
- if(!valid.length)return "この日は利用できる時間帯がないため、"+starNameLabel(dateStr)+"は表示していません。";
+ if(!valid.length)return "この日は利用できる時間帯がないため、"+starNameLabel(dateStr,sp)+"は表示していません。";
  var peak=0;
  valid.forEach(function(hr){if(stars[hr]>peak)peak=stars[hr]});
  var sun=sunTimes(dateStr,tideGauge(sp)),mz=mazumeOverlap(sp,dateStr);
@@ -3918,7 +3944,7 @@ function activityReasonText(sp,dateStr,stars){
   if(flowN)flowRatio=(flowSum/flowN)/flowSt.median;
  }
  /* 全体を抑える要素(風・波・雨・河口の濁り)。activity と同じ基準で見る */
- var w=dayTier(dateStr)===3?null:weatherFor(sp,dateStr),sup=[];
+ var w=weatherFor(sp,dateStr),sup=[];
  var lee=!!(w&&leewardInfo(sp,w));
  if(w){
   var hwPeak=null;
@@ -3929,10 +3955,10 @@ function activityReasonText(sp,dateStr,stars){
   if(hwPeak!==null&&hwPeak>=8)sup.push({pen:1.6-(lee?0.4:0),text:"強い風（約"+Math.round(hwPeak)+"m/s）"});
   else if(hwPeak!==null&&hwPeak>=6)sup.push({pen:0.9-(lee?0.4:0),text:"少し強い風（約"+Math.round(hwPeak)+"m/s）"});
  }
- var wave=dayTier(dateStr)===3?null:waveFor(sp,dateStr);
+ var wave=waveFor(sp,dateStr);
  if(wave!==null&&wave>=1.5)sup.push({pen:1.6,text:"高い波（約"+(Math.round(wave*10)/10)+"m）"});
  else if(wave!==null&&wave>=1)sup.push({pen:0.8,text:"少し高い波（約"+(Math.round(wave*10)/10)+"m）"});
- var pop=dayTier(dateStr)===3?null:(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
+ var pop=(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
  if(pop!==null&&pop!==undefined){
   if(pop>=70)sup.push({pen:1,text:"雨が降りやすい予報（降水確率"+pop+"%）"});
   else if(pop>=40)sup.push({pen:0.5,text:"雨の心配（降水確率"+pop+"%）"});
@@ -3940,7 +3966,7 @@ function activityReasonText(sp,dateStr,stars){
   if(w.precip>=15)sup.push({pen:1,text:"多い雨（約"+w.precip+"mm）"});
   else if(w.precip>=5)sup.push({pen:0.5,text:"雨の心配（約"+w.precip+"mm）"});
  }
- var river=dayTier(dateStr)===3?null:riverInfo(sp,dateStr);
+ var river=riverInfo(sp,dateStr);
  if(river)sup.push({pen:river.pts*0.08,text:river.river+"の河口"+(river.tier>=2?"":"近く")+"の濁りの心配"});
  sup.sort(function(a,b){return b.pen-a.pen});
  sup=sup.slice(0,3);
@@ -3991,7 +4017,7 @@ function activityReasonText(sp,dateStr,stars){
 }
 function renderTide(){
  var s=spot(),ds=state.date,e=tideExtremes(s,ds),sun=sunTimes(ds,tideGauge(s));
- var starLbl=starNameLabel(ds);
+ var starLbl=starNameLabel(ds,s);
  /* 時間帯別の天気は7日目まで。選んだ日の分だけ取得し、結果は保持する */
  var hourlyInfo=null;
  if(hourlyDiff(ds)>=0&&hourlyDiff(ds)<=6){
@@ -4205,8 +4231,9 @@ function moveHint(s,ds,far){
   hr<=21?"仕事帰り向き":"夜向き";
 }
 function renderBest(){
- /* 2枠の役割を分ける。直近(今日から14日先まで)は天気・風・潮込みの点数で
-    行く日を決める枠、先(15日先から)は潮と水温(なければ時期推定)で休みを取る日を決める枠。
+ /* 2枠の役割を分ける。天気予報がある日は天気・風・潮込みの点数で
+    行く日を決める枠、ない日は潮と水温(なければ時期推定)の目安で休みを取る日を決める枠。
+    更新で予報が入った日は自動で前者へ移る。
     どちらも上位3〜5日だけを厳選して出し、全日一覧は判定欄の30日表示に任せる。
     ◎・○を優先し、3日に満たないときだけ△を足す。×と休園日は入れない。 */
  var s=spot(),all=days30().map(function(ds){return{ds:ds,j:judge(s,ds)}});
@@ -4243,15 +4270,17 @@ function renderBest(){
   if(usedMid)html+="<p class='sec-sub' style='margin-top:8px'>"+poorText+"</p>";
   return html;
  }
+ var nearDays=all.filter(function(x){return x.j.tier!==3});
+ var farDays=all.filter(function(x){return x.j.tier===3});
  document.getElementById("bestBody").innerHTML=
-  block("直近のおすすめ釣行日",
-   "今日から14日先まで（15日目まで）。天気・風・潮込みの上位です。8日目からは「仮」の点数です。",
-   all.slice(0,15),function(x){return x.j.score},function(x){return scoreLabel(x.j)},false,
-   "この期間はおすすめできる日がありません（見送り・休園のみです）。",
-   "◎・○の日が少ないため、△の日も入れています。")+
-  block("潮と水温で選ぶ釣行候補（2〜4週間先・厳選5日）",
-   "天気は近づいてから確認してください。"+(all.slice(15).some(function(x){return x.j.waterEstimated})?"水温は時期推定です。":""),
-   all.slice(15),function(x){return x.j.planScore!==undefined?x.j.planScore:x.j.tideScore},
+   block("直近のおすすめ釣行日",
+    "天気予報がある日の上位です。8日目からは「仮」の点数です。",
+    nearDays,function(x){return x.j.score},function(x){return scoreLabel(x.j)},false,
+    "この期間はおすすめできる日がありません（見送り・休園のみです）。",
+    "◎・○の日が少ないため、△の日も入れています。")+
+   block("潮と水温で選ぶ釣行候補（2〜4週間先・厳選5日）",
+    "天気は近づいてから確認してください。"+(farDays.some(function(x){return x.j.waterEstimated})?"水温は時期推定です。":""),
+    farDays,function(x){return x.j.score},
    function(x){return "目安"+x.j.score+"点・"+tideType(x.ds)+"・干満差"+(x.j.range===null?"―":x.j.range+"cm")},true,
    "この期間は潮と水温の良い日がありません（休園のみです）。",
    "潮と水温の良い日が少ないため、△の日も入れています。");
@@ -4341,7 +4370,7 @@ function renderAreasCompare(){
   var j=top.j;
   var tieNames=(eligible.length?eligible:rel).filter(function(x){return x.j.score===j.score})
    .map(function(x){return esc(x.s.name)});
-  var rankText=dayTier(ds)===3
+  var rankText=j.tier===3
    ?"目安の点数で候補"+(eligible.length||rel.length)+"箇所の中で"+(tieNames.length>1?"同じ目安の1位（"+tieNames.join("・")+"）":"1位")
    :eligible.length
    ?"候補"+eligible.length+"箇所の中で"+(tieNames.length>1?"同点1位（"+tieNames.join("・")+"）":"1位")
@@ -4631,6 +4660,14 @@ function checkForUpdates(mode){
  var nowDay=todayStr(),nowMs=Date.now();
  if(nowDay!==loadedDay){handleDayChange(nowDay);return}
  if(pruneOldData())safeRenderAll();
+ /* 取得が止まったままにならないよう、時間切れを大きく過ぎた取得は世代を進めて取り直す。
+    古い取得が後から終わっても、世代が違うため表示を上書きしない。 */
+ function stuck(name,inFlight,limitMs){return inFlight&&nowMs-(lastAttemptMs[name]||0)>limitMs}
+ if(stuck("forecast",forecastInFlight,2*60*1000)){forecastGen++;forecastInFlight=0;lastAttemptMs.forecast=0}
+ if(stuck("warnings",warningInFlight,2*60*1000)){warningGen++;warningInFlight=0;lastAttemptMs.warnings=0}
+ if(stuck("water",waterInFlight,15*60*1000)){waterRefreshGen++;waterInFlight=0;lastAttemptMs.water=0;wmtsDiscardQueued("water:")}
+ if(stuck("wave",waveInFlight,15*60*1000)){waveRefreshGen++;waveInFlight=0;lastAttemptMs.wave=0;wmtsDiscardQueued("wave:")}
+ if(stuck("ecmwf",ecmwfInFlight,6*60*1000)){ecmwfGen++;ecmwfInFlight=0;ecmwfPending=false;lastAttemptMs.ecmwf=0}
  /* 時間帯別の波・ECMWFは、表示中の日について古くなったら取り直す */
  if(hourlyDiff(state.date)>=0&&hourlyDiff(state.date)<=6){
   ensureHourlyWave(spot(),state.date);
