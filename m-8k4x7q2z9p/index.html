@@ -12,111 +12,178 @@
 <link rel="preconnect" href="https://www.jma.go.jp">
 <title>関西釣り日和ガイド（有料版）</title>
 <style>
-:root{--bg:#eef4f6;--card:#fff;--ink:#12303d;--sub:#4d6575;--line:#d5e2e8;--sea:#0b4f6c;--sea2:#0b6b74;--gold:#a87408;--good:#147a4d;--warn:#8a5a00;--bad:#b3261e;--chip:#e3eef2;--shadow:0 2px 10px rgba(11,79,108,.08)}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1c24;--card:#122b37;--ink:#e8f2f5;--sub:#a7bfc9;--line:#264653;--sea:#7fd1dd;--sea2:#4fb3bf;--gold:#e5b84d;--good:#4cc38a;--warn:#e0a83e;--bad:#ff8a80;--chip:#1a3a49;--shadow:none}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;font-size:16px;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-html.large{font-size:18.5px}
-body.large{font-size:18.5px}
+:root{--bg:#e8f0f2;--card:#fff;--ink:#12303d;--sub:#4d6575;--line:#d3e0e6;--sea:#0b4f6c;--sea2:#0b6b74;--gold:#a87408;--good:#147a4d;--warn:#8a5a00;--bad:#b3261e;--chip:#e3eef2;--track:#dde8ec;--shadow:0 1px 6px rgba(11,79,108,.08);--nav-h:58px}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1c24;--card:#122b37;--ink:#e8f2f5;--sub:#a7bfc9;--line:#264653;--sea:#7fd1dd;--sea2:#4fb3bf;--gold:#e5b84d;--good:#4cc38a;--warn:#e0a83e;--bad:#ff8a80;--chip:#1a3a49;--track:#1e3d4c;--shadow:none}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;font-size:16px;line-height:1.6;padding-bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html.large,body.large{font-size:18.5px}
 button{font:inherit;color:inherit}
 a{color:var(--sea2)}
-.hero{background:linear-gradient(160deg,#083a52,#0e7c86);color:#fff;padding:14px 16px 12px}
+:focus-visible{outline:3px solid var(--sea2);outline-offset:2px;border-radius:6px}
+/* ---------- hero (compact) ---------- */
+.hero{background:linear-gradient(160deg,#083a52,#0e7c86);color:#fff;padding:12px 14px 10px}
 .hero-in{max-width:980px;margin:auto}
-.hero h1{margin:0;font-size:1.25rem;letter-spacing:.02em;display:inline}
-.paid-badge{display:inline-block;margin-left:8px;border:1px solid #ffd97a;color:#ffd97a;border-radius:999px;padding:0 10px;font-size:.8rem;font-weight:800;vertical-align:2px}
-.hero p{display:inline;margin:0 0 0 10px;opacity:.92;font-size:.88rem;white-space:nowrap}
-.hero .meta{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;opacity:.92}
+.hero h1{margin:0;font-size:1.18rem;letter-spacing:.02em;display:inline}
+.paid-badge{display:inline-block;margin-left:8px;border:1px solid #ffd97a;color:#ffd97a;border-radius:999px;padding:0 10px;font-size:.78rem;font-weight:800;vertical-align:2px}
+.hero p{display:inline;margin:0 0 0 8px;opacity:.92;font-size:.85rem;white-space:nowrap}
+.hero .meta{margin-top:4px;font-size:.78rem;line-height:1.5;opacity:.94}
+.hero .meta span{display:block}
+/* ---------- sticky controls: one slim row ---------- */
 .sticky{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-.sticky-in{max-width:980px;margin:auto;padding:7px 12px}
-nav.menu{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-nav.menu a{text-decoration:none;color:var(--sea);background:var(--chip);border-radius:999px;padding:3px 11px;font-size:.86rem;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
-.btn{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:3px 13px;font-weight:700;cursor:pointer;min-height:44px}
-.controls{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:end;margin-top:8px;font-size:.84rem;color:var(--sub)}
-.controls label{display:flex;flex-direction:column;gap:2px;font-weight:700}
-.controls select,.controls input[type=date],.controls input[type=search]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:44px;max-width:100%}
-.sticky-legend{display:flex;flex-wrap:wrap;gap:1px 10px;font-size:.8rem;color:var(--sub);margin-top:6px;line-height:1.5}
-.sticky-legend b{font-size:.92rem}
-main{max-width:980px;margin:auto;padding:12px 12px 32px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:0 0 10px;padding:14px;scroll-margin-top:calc(var(--sticky-h,210px) + 8px)}
-.card h2{margin:0 0 4px;font-size:1.05rem}
-.card h3{margin:14px 0 6px;font-size:.98rem}
+.sticky-in{max-width:980px;margin:auto;padding:6px 10px 8px}
+.controls{display:grid;grid-template-columns:.88fr 1.42fr 1.03fr;gap:7px}
+.controls label{display:flex;flex-direction:column;gap:1px;font-size:.72rem;font-weight:800;color:var(--sub);min-width:0}
+.controls select,.searchrow input[type=search]{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:0 5px;min-height:46px;width:100%;min-width:0;text-overflow:ellipsis}
+.btn{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:0 14px;font-weight:700;cursor:pointer;min-height:44px;white-space:nowrap}
+/* ---------- bottom nav (mobile) / top nav (desktop) ---------- */
+nav.menu{position:fixed;left:0;right:0;bottom:0;max-width:100%;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(11,79,108,.14);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+nav.menu a,nav.menu .more-btn{display:flex;align-items:center;justify-content:center;min-height:var(--nav-h);padding:4px 2px;text-decoration:none;color:var(--sub);font-size:.82rem;font-weight:800;min-width:0;background:none;border:0;cursor:pointer;text-align:center;line-height:1.25}
+nav.menu a.on{color:var(--sea2);box-shadow:inset 0 3px 0 var(--sea2)}
+nav.menu a.extra{display:none}
+nav.menu.open{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:6px}
+nav.menu.open a.extra{display:flex}
+nav.menu.open a,nav.menu.open .more-btn{min-height:52px;font-size:.92rem}
+/* ---------- layout ---------- */
+main{max-width:980px;margin:auto;padding:10px 10px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin:0 0 10px;padding:14px 12px;scroll-margin-top:calc(var(--sticky-h,76px) + 8px)}
+.card h2{margin:0 0 8px;font-size:1.08rem;color:var(--sea);padding-bottom:6px;border-bottom:2px solid var(--chip)}
+.card h3{margin:16px 0 6px;font-size:.98rem}
 .sec-sub{color:var(--sub);font-size:.86rem;margin:0 0 10px}
 .note{color:var(--sub);font-size:.88rem}
+.quickrow{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px}
+.legend-details{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.legend-details[open]{border-radius:16px}
+.legend-details summary{cursor:pointer;font-weight:800;color:var(--sea);min-height:44px;display:flex;align-items:center;padding:0 14px;list-style:none}
+.legend-details summary::-webkit-details-marker{display:none}
+.legend-details summary::after{content:"▾";margin-left:auto;color:var(--sub)}
+.legend-details[open] summary::after{content:"▴"}
+.sticky-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem;color:var(--sub);padding:2px 14px 12px;line-height:1.6}
+.sticky-legend b{font-size:.95rem}
+/* ---------- judgment colors ---------- */
 .j-ex{color:var(--good)}.j-ok{color:var(--sea2)}.j-mid{color:var(--warn)}.j-no{color:var(--bad)}.j-closed{color:#54707e}.star-text-mid{color:#54707e}
 @media(prefers-color-scheme:dark){.j-closed{color:#9db4bd}.star-text-mid{color:#9db4bd}}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-left:5px}
 .dot-full{background:var(--good)}.dot-part{background:var(--gold)}.dot-tide{background:#9db4bd}
-.daybox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
-.concl{display:flex;gap:14px;align-items:center}
-.concl-mark{font-size:3.6rem;font-weight:900;line-height:1;flex:none}
-.concl-spot{font-size:1.22rem;font-weight:900;line-height:1.3}
-.concl-spot span{font-size:.86rem;color:var(--sub);font-weight:700}
-.concl-label{font-size:1.05rem;font-weight:800}
-.concl-meta{color:var(--sub);font-size:.9rem}
+/* ---------- conclusion / detail ---------- */
+.daybox{border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.concl{display:flex;gap:12px;align-items:center}
+.concl-mark{flex:none;width:74px;height:74px;border-radius:18px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:2.7rem;font-weight:900;line-height:1}
+.concl-spot{font-size:1.24rem;font-weight:900;line-height:1.3}
+.concl-spot span{font-size:.85rem;color:var(--sub);font-weight:700}
+.concl-label{font-size:1.05rem;font-weight:800;line-height:1.4}
+.concl-meta{color:var(--sub);font-size:.9rem;line-height:1.55}
 ul.top-reasons{list-style:none;margin:10px 0 0;padding:0}
-ul.top-reasons li{padding:5px 0;border-top:1px dashed var(--line)}
+ul.top-reasons li{padding:6px 0;border-top:1px dashed var(--line)}
 ul.top-reasons .sign{font-weight:900;margin-right:8px}
-.numline{color:var(--sub);font-size:.92rem;margin:8px 0 0}
+.numline{color:var(--sub);font-size:.92rem;margin:10px 0 0;line-height:1.65}
 .numline b{color:var(--ink)}
-.rowbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;cursor:pointer;min-height:56px;border-radius:8px}
+/* score graph */
+.scorebar{display:block;position:relative;height:12px;background:var(--track);border-radius:999px;margin:12px 0 2px;overflow:hidden}
+.scorebar .range{position:absolute;top:0;bottom:0;background:var(--sea2);opacity:.28;border-radius:999px}
+.scorebar .range.only{opacity:.5}
+.scorebar .range.j-ex{background:var(--good)}.scorebar .range.j-ok{background:var(--sea2)}
+.scorebar .range.j-mid{background:var(--gold)}.scorebar .range.j-no{background:var(--bad)}
+.scorebar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--sea2)}
+.scorebar .fill.j-ex{background:var(--good)}.scorebar .fill.j-ok{background:var(--sea2)}
+.scorebar .fill.j-mid{background:var(--gold)}.scorebar .fill.j-no{background:var(--bad)}
+.scorebar .fill.j-closed{background:#9db4bd}
+.score-scale{display:flex;justify-content:space-between;color:var(--sub);font-size:.72rem;margin-top:1px}
+.scorebar.compact{height:7px;margin:6px 0 0}
+/* metric table */
+table.metric{width:100%;border-collapse:collapse;margin:12px 0 2px;font-size:.95rem}
+table.metric th,table.metric td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:top}
+table.metric th{width:6.4em;color:var(--sub);font-weight:800;white-space:nowrap}
+table.metric td b{font-size:1.05rem}
+table.metric .src{color:var(--sub);font-size:.8rem}
+.minibar{display:block;height:6px;background:var(--track);border-radius:999px;margin-top:5px;overflow:hidden;max-width:340px}
+.minibar i{display:block;height:100%;border-radius:999px;background:var(--sea2)}
+.minibar i.lv-good{background:var(--good)}.minibar i.lv-mid{background:var(--gold)}.minibar i.lv-bad{background:var(--bad)}
+/* ---------- ranking rows ---------- */
+.rowbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 4px;cursor:pointer;min-height:58px;border-radius:10px}
 .rowbtn:last-child{border-bottom:0}
-.rowbtn.on{background:var(--chip);box-shadow:inset 0 0 0 1px var(--sea2)}
-.row-rank{flex:none;width:4.4em;color:var(--sub);font-weight:800;font-size:.86rem}
-.row-name{flex:1;min-width:0;font-weight:800}
+.rowbtn.on{background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--sea2)}
+.row-rank{flex:none;width:3.9em;color:var(--sub);font-weight:800;font-size:.86rem}
+.row-name{flex:1;min-width:0;font-weight:800;line-height:1.45}
 .row-name small{display:block;color:var(--sub);font-weight:600;font-size:.82rem}
-.row-mark{flex:0 1 auto;text-align:center;min-width:0;max-width:9em;overflow-wrap:anywhere;font-size:.84rem;color:var(--sub)}
-.row-mark b{display:block;font-size:1.25rem;line-height:1.25}
-.bad-badge{font-size:.75rem;color:var(--bad);font-weight:800;border:1px solid var(--bad);border-radius:999px;padding:0 7px;white-space:nowrap}
-.alertbox{border:1px solid var(--bad);border-radius:10px;padding:9px 11px;margin:0 0 10px;font-weight:700}
-.stalebox{border:1px solid var(--warn);border-radius:10px;padding:9px 11px;margin:0 0 10px}
-.warn-badge{font-size:.75rem;color:var(--warn);font-weight:800;border:1px solid var(--warn);border-radius:999px;padding:0 7px;white-space:nowrap}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:5px 8px;cursor:pointer;font-size:.84rem;font-weight:700;min-height:44px}
+.row-mark{flex:0 1 auto;text-align:center;min-width:4.6em;max-width:7.6em;overflow-wrap:anywhere;font-size:.82rem;color:var(--sub);line-height:1.4}
+.row-mark b{display:block;font-size:1.3rem;line-height:1.25}
+.bad-badge{font-size:.74rem;color:var(--bad);font-weight:800;border:1px solid var(--bad);border-radius:999px;padding:0 7px;white-space:nowrap}
+.warn-badge{font-size:.74rem;color:var(--warn);font-weight:800;border:1px solid var(--warn);border-radius:999px;padding:0 7px;white-space:nowrap}
+.alertbox{border:1.5px solid var(--bad);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:700}
+.stalebox{border:1.5px solid var(--warn);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+/* ---------- 30-day calendar grid ---------- */
+.daygrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.daycell{min-width:0;border:1.5px solid var(--line);background:var(--chip);border-radius:12px;padding:6px 2px 5px;cursor:pointer;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.3}
+.daycell .dc-date{font-weight:800;font-size:.9rem}
+.daycell .dc-date .sat{color:#2563eb}.daycell .dc-date .sun{color:var(--bad)}
+.daycell .dc-mark{font-size:1.25rem;font-weight:900;line-height:1.2}
+.daycell .dc-score{font-size:.6rem;letter-spacing:-.02em;max-width:100%;color:var(--sub);font-weight:700;white-space:nowrap}
+.daycell.t-ex{background:rgba(20,122,77,.14)}.daycell.t-ok{background:rgba(11,107,116,.13)}
+.daycell.t-mid{background:rgba(168,116,8,.15)}.daycell.t-no{background:rgba(179,38,30,.11)}
+.daycell.t-closed{background:var(--track);opacity:.75}
+.daycell.on{border-color:var(--sea2);box-shadow:inset 0 0 0 2px var(--sea2);background:var(--card)}
+/* ---------- chips / spot picker ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--chip);border-radius:12px;padding:6px 10px;cursor:pointer;font-size:.9rem;font-weight:700;min-height:46px}
 .chip.on{box-shadow:inset 0 0 0 2px var(--sea2)}
-.chip .cm{font-size:1rem}
-.area-btns{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
-.spot-btns{display:flex;flex-wrap:wrap;gap:5px}
-table.tbl{width:100%;border-collapse:collapse;font-size:.88rem;table-layout:fixed}
-table.tbl th,table.tbl td{border-bottom:1px solid var(--line);padding:6px 2px;text-align:center;vertical-align:top;overflow-wrap:anywhere}
-table.tbl th:first-child,table.tbl td:first-child{text-align:left;color:var(--sub);font-weight:700;white-space:normal;overflow-wrap:anywhere;width:4.4em}
-.tbl-wrap{overflow-x:visible}
+.chip .cm{font-size:1.05rem}
+#bestBody .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#bestBody .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.35;padding:7px 2px}
+#bestBody .chip .rc-score{font-size:.72rem;color:var(--sub);font-weight:700}
+.area-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.area-btns .chip{padding:6px 2px}
+.spot-btns{display:grid;grid-template-columns:1fr;gap:6px}
+.spot-btns .chip{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:54px;padding:8px 12px;background:var(--card)}
+.spot-btns .chip.on{background:var(--chip)}
+.searchrow label{display:flex;flex-direction:column;gap:2px;font-size:.78rem;font-weight:800;color:var(--sub)}
+/* ---------- tide ---------- */
+dl.fac{display:grid;grid-template-columns:7.2em 1fr;margin:8px 0;font-size:.94rem}
+dl.fac dt{color:var(--sub);font-weight:800;padding:7px 6px 7px 0;border-bottom:1px solid var(--line)}
+dl.fac dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
 svg.tide{width:100%;height:auto;display:block}
-.stars{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:74px;margin-top:6px}
-.star-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-.star-bar{width:100%;background:var(--sea2);border-radius:3px 3px 0 0;min-height:2px}
-.star-bar.off{background:var(--line)}
-.star-bar.sb-ex{background:var(--good)}
-.star-bar.sb-ok{background:var(--sea2)}
-.star-bar.sb-mid{background:#9db4bd}
-.star-bar.sb-weak{background:var(--gold)}
-.star-bar.sb-bad{background:var(--bad)}
-.star-num{font-size:.72rem;color:var(--sub);line-height:1.2}
-.star-num.sb-ex{color:var(--good);font-weight:900}
-.star-num.sb-ok{color:var(--sea2);font-weight:900}
-.star-num.sb-mid{color:#728c98;font-weight:900}
-.star-num.sb-weak{color:var(--warn);font-weight:900}
-.star-num.sb-bad{color:var(--bad);font-weight:900}
-.star-legend{display:flex;flex-wrap:wrap;gap:4px 8px;margin:6px 0 2px;font-size:.84rem}
-.star-legend span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--chip);font-weight:700;white-space:nowrap}
+.star-legend{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px;font-size:.82rem}
+.star-legend span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--chip);font-weight:700;white-space:nowrap}
 .star-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .sw-ex{background:var(--good)}.sw-ok{background:var(--sea2)}.sw-mid{background:#9db4bd}.sw-weak{background:var(--gold)}.sw-bad{background:var(--bad)}
-.axis{display:flex;justify-content:space-between;color:var(--sub);font-size:.72rem;margin-top:2px}
-dl.fac{display:grid;grid-template-columns:5.5em 1fr;gap:4px 10px;margin:8px 0;font-size:.92rem}
-dl.fac dt{color:var(--sub);font-weight:800}
-dl.fac dd{margin:0}
+.starheat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:8px}
+.starheat .sh{border-radius:10px;padding:6px 1px 5px;text-align:center;line-height:1.3;background:var(--track)}
+.starheat .sh .sh-h{display:block;font-size:.72rem;color:var(--sub);font-weight:700}
+.starheat .sh .sh-s{display:block;font-size:1rem;font-weight:900}
+.starheat .sh.sb-ex{background:rgba(20,122,77,.22)}.starheat .sh.sb-ok{background:rgba(11,107,116,.2)}
+.starheat .sh.sb-mid{background:rgba(120,140,150,.24)}.starheat .sh.sb-weak{background:rgba(168,116,8,.24)}
+.starheat .sh.sb-bad{background:rgba(179,38,30,.18)}
+.starheat .sh.off{opacity:.55}
+.star-num.sb-ex{color:var(--good)}.star-num.sb-ok{color:var(--sea2)}
+.star-num.sb-mid{color:#728c98}.star-num.sb-weak{color:var(--warn)}.star-num.sb-bad{color:var(--bad)}
+table.tbl{width:100%;border-collapse:collapse;font-size:.96rem}
+table.tbl th,table.tbl td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+table.tbl thead th{color:var(--sub);font-size:.84rem;border-bottom:2px solid var(--line)}
+table.tbl tbody tr:nth-child(even){background:var(--chip)}
+.tbl-wrap{overflow-x:visible}
 ul.terms{margin:0;padding-left:1.2em}
-ul.terms li{margin:4px 0}
-footer{color:var(--sub);font-size:.85rem;padding:0 4px}
-@media(max-width:640px){
- .card{padding:12px}
- .concl-mark{font-size:3rem}
- .row-mark{max-width:7em}
- .row-rank{width:3.9em}
- table.tbl{font-size:.74rem}
- table.tbl th,table.tbl td{padding:6px 1px}
- table.tbl th:first-child,table.tbl td:first-child{width:3.9em;font-size:.72rem;line-height:1.35}
- .controls label{flex:1 1 42%}
- .controls select,.controls input{width:100%}
+ul.terms li{margin:5px 0}
+footer{color:var(--sub);font-size:.86rem;padding:0 4px}
+/* ---------- wider screens ---------- */
+@media(min-width:640px){
+ .hero .meta span{display:inline;margin-right:14px}
+ .daygrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .starheat{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .spot-btns{grid-template-columns:1fr 1fr}
+ #bestBody .chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+ main{padding:14px 14px 32px}
+ .card{padding:16px}
+}
+@media(min-width:900px){
+ body{padding-bottom:0}
+ nav.menu{position:static;max-width:980px;margin:10px auto 0;padding:0 14px;background:none;border:0;box-shadow:none;display:flex;flex-wrap:wrap;gap:6px}
+ nav.menu a,nav.menu a.extra{display:inline-flex;min-height:44px;padding:4px 16px;background:var(--chip);border-radius:999px;color:var(--sea);font-size:.9rem}
+ nav.menu a.on{box-shadow:inset 0 0 0 2px var(--sea2)}
+ nav.menu .more-btn{display:none}
+ .daygrid{grid-template-columns:repeat(10,minmax(0,1fr))}
+ .starheat{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .area-btns{grid-template-columns:repeat(7,1fr)}
+ #bestBody .chips{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -127,27 +194,33 @@ footer{color:var(--sub);font-size:.85rem;padding:0 4px}
 </div></header>
 
 <div class="sticky"><div class="sticky-in">
-<nav class="menu" aria-label="固定メニュー">
-<a href="#sec-summary">結論</a><a href="#sec-recommend">おすすめ</a><a href="#sec-detail">判定</a><a href="#sec-tide">潮見表</a><a href="#sec-best">良い日</a><a href="#sec-spots">釣り場</a><a href="#sec-catch">釣果</a><a href="#sec-facility">施設</a><a href="#sec-areas">エリア比較</a><a href="#sec-terms">出典</a>
-<button class="btn" id="fontBtn" type="button" aria-pressed="false" style="margin-left:auto">文字：標準</button>
-</nav>
 <div class="controls">
 <label>エリア<select id="areaSel"></select></label>
 <label>釣り場<select id="spotSel"></select></label>
-<label>日付<input type="date" id="dateInput"></label>
-<button class="btn" id="todayBtn" type="button">今日へ</button>
+<label>日付<select id="dateInput"></select></label>
 </div>
-<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-ok">◇</b>天気予報なしでは良さそう</span><span><b class="j-mid">◐</b>天気予報なしでは条件次第</span><span><b class="j-no">▽</b>天気予報なしでは弱い</span><span><b class="j-mid">注</b>立入禁止区域あり</span><span><b class="j-closed">休</b>休園日</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回</span><span><span class="dot dot-tide"></span>天気予報なし</span></div>
 </div></div>
 
+<nav class="menu" id="mainNav" aria-label="メニュー">
+<a class="primary" href="#sec-summary">結論</a><a class="primary" href="#sec-recommend">おすすめ</a><a class="primary" href="#sec-detail">判定</a><a class="primary" href="#sec-tide">潮見表</a><a class="extra" href="#sec-best">良い日</a><a class="extra" href="#sec-spots">釣り場</a><a class="extra" href="#sec-catch">釣果</a><a class="extra" href="#sec-facility">施設</a><a class="extra" href="#sec-areas">エリア比較</a><a class="extra" href="#sec-terms">出典</a>
+<button class="more-btn" id="menuMore" type="button" aria-expanded="false">その他</button>
+</nav>
+
 <main>
+<div class="quickrow">
+<details class="legend-details"><summary>判定の見方</summary>
+<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-ok">◇</b>天気予報なしでは良さそう</span><span><b class="j-mid">◐</b>天気予報なしでは条件次第</span><span><b class="j-no">▽</b>天気予報なしでは弱い</span><span><b class="j-mid">注</b>立入禁止区域あり</span><span><b class="j-closed">休</b>休園日</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回</span><span><span class="dot dot-tide"></span>天気予報なし</span></div>
+</details>
+<button class="btn" id="todayBtn" type="button">今日へ</button>
+<button class="btn" id="fontBtn" type="button" aria-pressed="false">文字：標準</button>
+</div>
 <section class="card" id="sec-summary"><h2>結論</h2><div id="summaryBody"></div></section>
 <section class="card" id="sec-recommend"><h2 id="recommendTitle">今日・明日のおすすめ</h2><div id="recommendBody"></div></section>
-<section class="card" id="sec-detail"><h2 id="detailTitle">判定・理由</h2><div class="chips" id="dayChips"></div><div id="detailBody" style="margin-top:10px"></div></section>
+<section class="card" id="sec-detail"><h2 id="detailTitle">判定・理由</h2><div class="daygrid" id="dayChips" aria-label="30日分の判定"></div><div id="detailBody" style="margin-top:10px"></div></section>
 <section class="card" id="sec-tide"><h2>潮見表</h2><div id="tideBody"></div></section>
 <section class="card" id="sec-best"><h2>良い日の順位（30日）</h2><p class="sec-sub">天気予報がある日と、天気予報がない日を分けています。</p><div id="bestBody"></div></section>
 <section class="card" id="sec-spots"><h2>釣り場を選ぶ</h2><p class="sec-sub">魚種でも探せます。</p>
-<div class="controls" style="margin:0 0 4px"><label style="flex:1">検索<input type="search" id="spotSearch" placeholder="釣り場名・魚種・エリア"></label></div>
+<div class="searchrow"><label>検索<input type="search" id="spotSearch" placeholder="釣り場名・魚種・エリア"></label></div>
 <div class="area-btns" id="areaBtns"></div><div class="spot-btns" id="spotBtns"></div>
 <p class="note" id="spotFish"></p></section>
 <section class="card" id="sec-catch"><h2>最近の釣果</h2><div id="catchBody"></div></section>
@@ -2345,46 +2418,76 @@ function warningParts(sp,dateStr){
  if(warningState.status==="loading")return ["警報・注意報を確認しています"];
  return [];
 }
-function numbersLine(sp,dateStr){
- var w=weatherFor(sp,dateStr);
- if(!w){
-  var tideParts=[weatherMissingText(dateStr).replace(/。$/,"")];
-  var pop=jmaPopFor(sp,dateStr);
-  if(pop!==null)tideParts.push("降水確率 <b>最大"+pop+"%</b>（気象庁"+(forecastState.jmaStaleOffices.indexOf(JMA_AREA[sp.gauge].office)>=0?"・前回取得":"")+"）");
-  else if(jmaFailedFor(sp)&&daysBetween(todayStr(),dateStr)<=6)tideParts.push("降水確率 取得できていません");
-  var tw=waveInfo(sp,dateStr),twt=waterFor(sp,dateStr);
-  if(tw)tideParts.push("波 <b>"+tw.value+"m</b>（"+tw.source+(tw.incomplete?"・"+tw.slotLabel:"")+"）");
-  else if(daysBetween(todayStr(),dateStr)<15)tideParts.push(waveMissingText(dateStr));
-  if(riverInfo(sp,dateStr))tideParts.push("<b>河口の濁り注意</b>");
-  var flowTide=flowInfo(sp,dateStr);
-  if(flowTide)tideParts.push("流れ <b>平均"+flowTide.mean+"kn</b>");
-  if(twt!==null)tideParts.push("水温 <b>"+twt.toFixed(1)+"℃</b>（Copernicus"+(waterStaleFor(sp,dateStr)?"・前回取得":"")+"）");
-  else if(daysBetween(todayStr(),dateStr)<=9)tideParts.push(waterMissingText(dateStr));
-  tideParts=tideParts.concat(warningParts(sp,dateStr));
-  return "<p class='numline'>"+tideParts.join(" ・ ")+"</p>";
- }
- var leeTag=(leewardInfo(sp,w)&&w.wind>=4)?"・風裏":"";
- var parts=["<b>"+w.short+"</b>"+(w.source==="ECMWF"?"（ECMWF）":"")+(w.stale?"（前回の予報）":""),
-  "風 <b>"+w.dir+" 最大"+Math.round(w.wind)+"m/s"+(w.source==="ECMWF"?"（9・21時）":"")+leeTag+"</b>"];
- var waveNum=waveInfo(sp,dateStr);
- parts.push(waveNum?"波 <b>"+waveNum.value+"m</b>（"+waveNum.source+(waveNum.incomplete?"・"+waveNum.slotLabel:"")+"）":waveMissingText(dateStr));
- var pop2=w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr);
- if(pop2!==null&&pop2!==undefined)parts.push("降水確率 <b>最大"+pop2+"%</b>"+((w.rainStale||forecastState.jmaStaleOffices.indexOf(JMA_AREA[sp.gauge].office)>=0)?"（前回取得）":""));
- if(w.precip!==null&&w.precip!==undefined&&(pop2===null||pop2===undefined||w.source==="ECMWF"))parts.push("雨量 <b>"+w.precip+"mm</b>");
- if((pop2===null||pop2===undefined)&&(w.precip===null||w.precip===undefined))parts.push("雨 未確認");
- else if((pop2===null||pop2===undefined)&&w.source!=="ECMWF"&&jmaFailedFor(sp))parts.push("降水確率 取得できていません");
- if(riverInfo(sp,dateStr))parts.push("<b>河口の濁り注意</b>");
- var flowNum=flowInfo(sp,dateStr);
- if(flowNum)parts.push("流れ <b>平均"+flowNum.mean+"kn</b>");
- parts.push("気温 <b>"+Math.round(w.tmax)+"/"+Math.round(w.tmin)+"℃</b>");
- var wt=waterFor(sp,dateStr);
- parts.push(wt!==null?"水温 <b>"+wt.toFixed(1)+"℃</b>（Copernicus"+(waterStaleFor(sp,dateStr)?"・前回取得":"")+"）":waterMissingText(dateStr));
- if(w.thunder)parts.push("<b>雷の予報あり</b>");
- else if(w.source==="ECMWF")parts.push("雷の情報なし");
- parts=parts.concat(warningParts(sp,dateStr));
- return "<p class='numline'>"+parts.join(" ・ ")+"</p>";
-}
 /* ---------- render (有料版: 結論/おすすめ/30日判定/潮見表/ベストデイ全日/26箇所/釣果/施設/エリア比較) ---------- */
+/* ---------- 表・グラフ表示(スマホ優先。数値・文言は従来の numbersLine と同一) ---------- */
+function scoreBarHtml(j,scale){
+ if(!j||j.isClosed||j.label==="釣り禁止")return "";
+ /* 天気予報なしの日は単一の点数を示さず、幅の帯だけを示す */
+ var tideOnly=j.cert&&j.cert.level==="tide";
+ var range=(j.rangeHigh>j.rangeLow)?
+  "<span class='range "+j.cls+(tideOnly?" only":"")+"' style='left:"+j.rangeLow+"%;width:"+(j.rangeHigh-j.rangeLow)+"%'></span>":"";
+ var html="<span class='scorebar"+(scale?"":" compact")+"' role='img' aria-label='"+esc(scoreLabel(j))+"'>"+range+
+  (tideOnly?"":"<span class='fill "+j.cls+"' style='width:"+j.score+"%'></span>")+"</span>";
+ if(scale)html+="<span class='score-scale'><span>0点</span><span>100点</span></span>";
+ return html;
+}
+function miniBar(pct,level){
+ var w=Math.max(0,Math.min(100,pct));
+ return "<span class='minibar'><i class='"+level+"' style='width:"+w+"%'></i></span>";
+}
+function metricsHtml(sp,dateStr){
+ var w=weatherFor(sp,dateStr),rows=[];
+ function row(label,html){rows.push("<tr><th>"+label+"</th><td>"+html+"</td></tr>")}
+ function waveRow(){
+  var wi=waveInfo(sp,dateStr);
+  if(wi)row("波","<b>"+wi.value+"m</b> <span class='src'>"+wi.source+(wi.incomplete?"・"+wi.slotLabel:"")+"</span>"+
+   miniBar(wi.value/3*100,wi.value>=2?"lv-bad":wi.value>=1?"lv-mid":"lv-good"));
+  else if(!w){if(daysBetween(todayStr(),dateStr)<15)row("波",waveMissingText(dateStr))}
+  else row("波",waveMissingText(dateStr));
+ }
+ function waterRow(){
+  var wt=waterFor(sp,dateStr);
+  if(wt!==null)row("水温","<b>"+wt.toFixed(1)+"℃</b> <span class='src'>Copernicus"+(waterStaleFor(sp,dateStr)?"・前回取得":"")+"</span>");
+  else if(!w){if(daysBetween(todayStr(),dateStr)<=9)row("水温",waterMissingText(dateStr))}
+  else row("水温",waterMissingText(dateStr));
+ }
+ function riverFlowRows(){
+  if(riverInfo(sp,dateStr))row("河口","<b>濁り注意</b>");
+  var f=flowInfo(sp,dateStr);
+  if(f)row("流れ","<b>平均"+f.mean+"kn</b>");
+ }
+ function warningRow(){
+  var wp=warningParts(sp,dateStr);
+  if(wp.length)row("警報・注意報",wp.join("<br>"));
+ }
+ if(!w){
+  row("天気",weatherMissingText(dateStr).replace(/。$/,""));
+  var pop=jmaPopFor(sp,dateStr);
+  if(pop!==null)row("降水確率","<b>最大"+pop+"%</b> <span class='src'>気象庁"+(forecastState.jmaStaleOffices.indexOf(JMA_AREA[sp.gauge].office)>=0?"・前回取得":"")+"</span>"+
+   miniBar(pop,pop>=70?"lv-bad":pop>=40?"lv-mid":"lv-good"));
+  else if(jmaFailedFor(sp)&&daysBetween(todayStr(),dateStr)<=6)row("降水確率","取得できていません");
+  waveRow();riverFlowRows();waterRow();warningRow();
+ }else{
+  row("天気","<b>"+w.short+"</b>"+(w.source==="ECMWF"?" <span class='src'>ECMWF</span>":"")+(w.stale?" <span class='src'>前回の予報</span>":""));
+  var leeTag=(leewardInfo(sp,w)&&w.wind>=4)?"・風裏":"";
+  row("風","<b>"+w.dir+" 最大"+Math.round(w.wind)+"m/s"+(w.source==="ECMWF"?"（9・21時）":"")+leeTag+"</b>"+
+   miniBar(w.wind/15*100,w.wind>=8?"lv-bad":w.wind>=6?"lv-mid":"lv-good"));
+  waveRow();
+  var pop2=w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr);
+  if(pop2!==null&&pop2!==undefined)row("降水確率","<b>最大"+pop2+"%</b>"+((w.rainStale||forecastState.jmaStaleOffices.indexOf(JMA_AREA[sp.gauge].office)>=0)?" <span class='src'>前回取得</span>":"")+
+   miniBar(pop2,pop2>=70?"lv-bad":pop2>=40?"lv-mid":"lv-good"));
+  if(w.precip!==null&&w.precip!==undefined&&(pop2===null||pop2===undefined||w.source==="ECMWF"))row("雨量","<b>"+w.precip+"mm</b>");
+  if((pop2===null||pop2===undefined)&&(w.precip===null||w.precip===undefined))row("雨","未確認");
+  else if((pop2===null||pop2===undefined)&&w.source!=="ECMWF"&&jmaFailedFor(sp))row("降水確率","取得できていません");
+  riverFlowRows();
+  row("気温","<b>"+Math.round(w.tmax)+"/"+Math.round(w.tmin)+"℃</b>");
+  waterRow();
+  if(w.thunder)row("雷","<b>雷の予報あり</b>");
+  else if(w.source==="ECMWF")row("雷","雷の情報なし");
+  warningRow();
+ }
+ return "<table class='metric'><tbody>"+rows.join("")+"</tbody></table>";
+}
 function rankedForDay(dateStr){
  var all=SPOTS.map(function(s){return{s:s,j:judge(s,dateStr),ds:dateStr}});
  var eligible=all.filter(function(x){return isEligible(x.s,x.j)})
@@ -2415,7 +2518,7 @@ function conclHtml(x,dateStr,eligibleCount,ties,allBad){
   "<div class='concl-spot'>"+esc(s.name)+" <span>"+s.area+"・"+jpDate(dateStr)+"</span></div>"+
   "<div class='concl-label "+j.cls+"'>"+j.label+" <span style='color:var(--sub);font-size:.9rem'>"+scoreLabel(j,true)+"</span>"+certDot(s,dateStr)+"</div>"+
   "<div class='concl-meta'>"+timePhrase(s,dateStr,false)+" ・ "+peakText(s,dateStr,j.mark)+" ・ "+extremesLabel(s,dateStr)+"</div>"+
-  "</div></div>";
+  "</div></div>"+scoreBarHtml(j,true);
  if(allBad)html+="<p class='numline'><strong>候補となる釣り場がありません。</strong>表示しているのは、その中で最も点数の高い1箇所"+(ties.length>1?"（同点は"+ties.map(function(t){return esc(t.s.name)}).join("・")+"の"+ties.length+"箇所で、並び順に優劣はありません）":"")+"ですが、おすすめではありません。</p>";
  else html+="<p class='numline'>候補"+eligibleCount+"箇所の中で<b>"+(ties.length>1?"同点1位（"+ties.length+"箇所）":"1位")+"</b>です。"+(ties.length>1?"同点は"+ties.map(function(t){return esc(t.s.name)}).join("・")+"です。並び順に優劣はありません。":"")+"</p>";
  html+=reasonsHtml(j);
@@ -2450,7 +2553,7 @@ function recommendBlock(title,dateStr,r){
   var j=x.j;
   return "<button type='button' class='rowbtn' data-pick='"+x.s.id+"' data-date='"+dateStr+"'>"+
    "<span class='row-rank'>"+rankLabel(full,i,useRelative)+"</span>"+
-   "<span class='row-name'>"+esc(x.s.name)+" <small style='display:inline'>"+x.s.area+"</small></span>"+
+   "<span class='row-name'>"+esc(x.s.name)+" <small style='display:inline'>"+x.s.area+"</small>"+scoreBarHtml(j,false)+"</span>"+
    "<span class='row-mark'><b class='"+j.cls+"'>"+j.mark+"</b>"+j.label+"<br>"+scoreLabel(j,true)+certDot(x.s,dateStr)+"</span></button>";
  }).join("");
  return html;
@@ -2465,10 +2568,16 @@ function renderRecommend(){
 }
 function renderDayChips(){
  var s=spot();
+ var tint={"j-ex":"t-ex","j-ok":"t-ok","j-mid":"t-mid","j-no":"t-no","j-closed":"t-closed"};
  document.getElementById("dayChips").innerHTML=days30().map(function(ds){
-  var j=judge(s,ds),d=parse(ds);
-  return "<button type='button' class='chip"+(ds===state.date?" on":"")+"' data-day='"+ds+"' aria-pressed='"+(ds===state.date)+"'>"+
-   (d.getMonth()+1)+"/"+d.getDate()+" "+"日月火水木金土"[d.getDay()]+" <span class='cm "+j.cls+"'>"+j.mark+"</span></button>";
+  var j=judge(s,ds),d=parse(ds),wd="日月火水木金土"[d.getDay()];
+  var wdCls=d.getDay()===0?"sun":d.getDay()===6?"sat":"";
+  var sc=j.isClosed?"":j.cert.level==="tide"?"目安"+j.rangeLow+"〜"+j.rangeHigh+"点":
+   (j.cert.level==="part"?"暫定":"")+j.score+"点";
+  return "<button type='button' class='daycell "+(tint[j.cls]||"")+(ds===state.date?" on":"")+"' data-day='"+ds+"' aria-pressed='"+(ds===state.date)+"' aria-label='"+jpDate(ds)+" "+j.label+" "+scoreLabel(j)+"'>"+
+   "<span class='dc-date'>"+(d.getMonth()+1)+"/"+d.getDate()+" <span class='"+wdCls+"'>"+wd+"</span></span>"+
+   "<span class='dc-mark "+j.cls+"'>"+j.mark+"</span>"+
+   "<span class='dc-score'>"+sc+"</span></button>";
  }).join("");
 }
 function renderDetail(){
@@ -2482,9 +2591,9 @@ function renderDetail(){
   "<div class='concl-label "+j.cls+"' style='font-size:1.2rem'>"+esc(s.name)+"・"+jpDate(ds)+" "+j.label+"</div>"+
   "<div class='concl-meta'>"+metaParts.join(" ・ ")+"</div>"+
   "<div class='concl-meta'>"+tideType(ds)+" ・ 干満差 約"+j.range+"cm ・ "+extremesLabel(s,ds)+"</div>"+
-  "</div></div>";
+  "</div></div>"+scoreBarHtml(j,true);
  if(j.isClosed)html+="<p class='numline'>"+(j.label==="釣り禁止"?"この付近は釣り禁止のため、天気や点数は判定していません。":"休園日のため、天気や点数は判定していません。開園日に改めて確認してください。")+"</p>";
- else html+=numbersLine(s,ds);
+ else html+=metricsHtml(s,ds);
  if(!j.isClosed){
   function signed(v){return (v>0?"+":"")+v+"点"}
   var baseText="基礎点 <b>"+j.tideScore+"点</b>（土台42点・潮の大きさ "+signed(j.tideSizePts)+"・マヅメ "+signed(j.mazumePts)+(j.flow?"・流れ "+signed(j.flowPts):"")+"）";
@@ -2531,28 +2640,34 @@ function renderTide(){
   "<dt>満潮</dt><dd>"+lab(e.highs)+"</dd><dt>干潮</dt><dd>"+lab(e.lows)+"</dd>"+
   "<dt>日の出・日の入</dt><dd>日の出 約"+fmtTime(sun.sunrise)+"・日の入 約"+fmtTime(sun.sunset)+"</dd>"+
   "<dt>潮の流れ</dt><dd>"+flowLabel(s,ds)+"</dd></dl>";
- /* 潮位グラフ(SVG) */
- var W=720,H=190,padL=36,padR=10,padT=14,padB=24;
+ /* 潮位グラフ(SVG): スマホ幅で読めるよう座標系を小さくし、日の出・日の入も示す */
+ var W=380,H=232,padL=40,padR=8,padT=30,padB=26;
  var vals=[];for(var m=0;m<=1440;m+=20)vals.push([m,tideLevelRaw(s,ds,m/60)]);
  var mx=Math.max.apply(null,vals.map(function(v){return v[1]}));
  var mn=Math.min.apply(null,vals.map(function(v){return v[1]}));
  var span=Math.max(20,mx-mn);mx+=span*0.15;mn-=span*0.15;
  function X(min){return padL+(W-padL-padR)*min/1440}
  function Y(v){return padT+(H-padT-padB)*(1-(v-mn)/(mx-mn))}
+ function clampX(x){return Math.max(42,Math.min(W-42,x))}
  var pts=vals.map(function(v){return X(v[0]).toFixed(1)+","+Y(v[1]).toFixed(1)}).join(" ");
  var svg="<svg class='tide' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='潮位グラフ'>";
  [mx-span*0.15,(mx+mn)/2,mn+span*0.15].forEach(function(v){
   svg+="<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' stroke='var(--line)'/>"+
-   "<text x='2' y='"+(Y(v)+4)+"' font-size='11' fill='var(--sub)'>"+Math.round(v)+"</text>";
+   "<text x='"+(padL-5)+"' y='"+(Y(v)+4)+"' font-size='11' text-anchor='end' fill='var(--sub)'>"+Math.round(v)+"</text>";
  });
- svg+="<text x='2' y='"+(H-6)+"' font-size='11' fill='var(--sub)'>cm</text>";
- e.highs.forEach(function(x){svg+="<circle cx='"+X(x[0])+"' cy='"+Y(x[1])+"' r='4' fill='var(--sea2)'/><text x='"+X(x[0])+"' y='"+(Y(x[1])-8)+"' font-size='11' text-anchor='middle' fill='var(--ink)'>満潮 "+fmtTime(x[0])+"</text>"});
- e.lows.forEach(function(x){svg+="<circle cx='"+X(x[0])+"' cy='"+Y(x[1])+"' r='4' fill='var(--gold)'/><text x='"+X(x[0])+"' y='"+(Y(x[1])+16)+"' font-size='11' text-anchor='middle' fill='var(--ink)'>干潮 "+fmtTime(x[0])+"</text>"});
+ svg+="<text x='"+(padL-5)+"' y='"+(H-8)+"' font-size='11' text-anchor='end' fill='var(--sub)'>cm</text>";
+ svg+="<polygon points='"+padL+","+(H-padB)+" "+pts+" "+(W-padR)+","+(H-padB)+"' fill='var(--sea2)' opacity='0.13'/>";
+ [[sun.sunrise,"日の出"],[sun.sunset,"日の入"]].forEach(function(x){
+  svg+="<line x1='"+X(x[0])+"' x2='"+X(x[0])+"' y1='"+padT+"' y2='"+(H-padB)+"' stroke='var(--gold)' stroke-dasharray='4 3'/>"+
+   "<text x='"+clampX(X(x[0]))+"' y='14' font-size='11' font-weight='700' text-anchor='middle' fill='var(--gold)'>"+x[1]+" "+fmtTime(x[0])+"</text>";
+ });
+ e.highs.forEach(function(x){svg+="<circle cx='"+X(x[0])+"' cy='"+Y(x[1])+"' r='4.5' fill='var(--sea2)'/><text x='"+clampX(X(x[0]))+"' y='"+(Y(x[1])-9)+"' font-size='11.5' font-weight='700' text-anchor='middle' fill='var(--ink)'>満潮 "+fmtTime(x[0])+"</text>"});
+ e.lows.forEach(function(x){svg+="<circle cx='"+X(x[0])+"' cy='"+Y(x[1])+"' r='4.5' fill='var(--gold)'/><text x='"+clampX(X(x[0]))+"' y='"+(Y(x[1])+17)+"' font-size='11.5' font-weight='700' text-anchor='middle' fill='var(--ink)'>干潮 "+fmtTime(x[0])+"</text>"});
  svg+="<polyline points='"+pts+"' fill='none' stroke='var(--sea2)' stroke-width='2.5'/>";
- for(var hr=0;hr<=24;hr+=3)svg+="<text x='"+X(hr*60)+"' y='"+(H-6)+"' font-size='11' text-anchor='middle' fill='var(--sub)'>"+hr+"時</text>";
+ for(var hr=0;hr<=24;hr+=3)svg+="<text x='"+Math.min(X(hr*60),W-16)+"' y='"+(H-8)+"' font-size='10.5' text-anchor='middle' fill='var(--sub)'>"+hr+"時</text>";
  svg+="</svg>";
  html+="<h3>潮位グラフ</h3>"+svg;
- /* 活性★ 1時間ごと */
+ /* 活性★ 1時間ごと(ヒートマップ表) */
  html+="<h3>活性★（1時間ごと）</h3>"+
   "<div class='star-legend' aria-label='活性★の目安'>"+
   "<span><i class='sw sw-ex'></i>★5以上 とても良い</span>"+
@@ -2561,25 +2676,26 @@ function renderTide(){
   "<span><i class='sw sw-weak'></i>★1〜2 弱い</span>"+
   "<span><i class='sw sw-bad'></i>★なし 悪い</span></div>"+
   "<p class='note' style='margin:4px 0 0'>★4以上が狙い目です。―は利用時間外または休園日です。</p>"+
-  "<div class='stars'>";
+  "<div class='starheat'>";
  for(var h2=0;h2<24;h2++){
   var st=starOf(s,ds,h2);
-  html+="<div class='star-col'"+(st>=0?" title='"+h2+"時台 "+starName(st)+"（"+starLabel(st)+"）'":"")+"><span class='star-num "+starBandCls(st)+"'>"+(st<0?"―":st)+"</span><div class='star-bar "+(st>=0?starBandCls(st):"off")+"' style='height:"+(st>0?Math.min(st,5)/5*52:st===0?4:2)+"px'></div></div>";
+  html+="<div class='sh "+(st>=0?starBandCls(st):"off")+"'"+(st>=0?" title='"+h2+"時台 "+starName(st)+"（"+starLabel(st)+"）'":"")+">"+
+   "<span class='sh-h'>"+h2+"時</span><span class='sh-s star-num "+starBandCls(st)+"'>"+(st<0?"―":starName(st))+"</span></div>";
  }
- html+="</div><div class='axis'><span>0時</span><span>3時</span><span>6時</span><span>9時</span><span>12時</span><span>15時</span><span>18時</span><span>21時</span></div>"+
+ html+="</div>"+
   "<p class='note'>★には潮・マヅメ（日の出 約"+fmtTime(sun.sunrise)+"・日の入 約"+fmtTime(sun.sunset)+"の前後1時間）・風・波・雨・河口の濁り・流れ（5箇所のみ）を反映しています。"+starMissingNote(s,ds)+"</p>";
- /* 3時間ごとの表 */
- html+="<h3>3時間ごとの表</h3><div class='tbl-wrap'><table class='tbl'><thead><tr><th>時刻</th>";
- for(var h3=0;h3<=24;h3+=3)html+="<th>"+h3+"時</th>";
- html+="</tr></thead><tbody><tr><td>潮位（cm）</td>";
- for(var h4=0;h4<=24;h4+=3)html+="<td>"+tideLevel(s,ds,h4)+"</td>";
- html+="</tr><tr><td>活性★（最大）</td>";
- for(var h5=0;h5<=24;h5+=3){
-  if(h5===24){html+="<td>―</td>";continue}
-  var best=-1;for(var k=0;k<3;k++)best=Math.max(best,starOf(s,ds,h5+k));
-  html+="<td>"+(best<0?"―":"<b class='"+starTextCls(best)+"'>"+starName(best)+"</b>")+"</td>";
+ /* 3時間ごとの表(縦型) */
+ html+="<h3>3時間ごとの表</h3><div class='tbl-wrap'><table class='tbl'><thead><tr><th>時刻</th><th>潮位（cm）</th><th>活性★（最大）</th></tr></thead><tbody>";
+ for(var h3=0;h3<=24;h3+=3){
+  var starCell;
+  if(h3===24)starCell="―";
+  else{
+   var best=-1;for(var k=0;k<3;k++)best=Math.max(best,starOf(s,ds,h3+k));
+   starCell=best<0?"―":"<b class='"+starTextCls(best)+"'>"+starName(best)+"</b>";
+  }
+  html+="<tr><td>"+h3+"時</td><td>"+tideLevel(s,ds,h3)+"</td><td>"+starCell+"</td></tr>";
  }
- html+="</tr></tbody></table></div>"+
+ html+="</tbody></table></div>"+
   "<p class='note'>表の★は3時間内の最大値です。潮位は目安です。</p>";
  document.getElementById("tideBody").innerHTML=html;
 }
@@ -2623,7 +2739,7 @@ function renderBest(){
    return "<button type='button' class='rowbtn' data-day='"+x.ds+"'>"+
     "<span class='row-rank'>"+rankLabel(list,i,false)+"</span>"+
     "<span class='row-name'>"+jpDate(x.ds)+" <span class='"+j.cls+"'>"+j.mark+" "+j.label+"</span>"+
-    "<small>"+peakText(s,x.ds,j.mark)+" ・ "+extremesLabel(s,x.ds)+"</small></span>"+
+    "<small>"+peakText(s,x.ds,j.mark)+" ・ "+extremesLabel(s,x.ds)+"</small>"+scoreBarHtml(j,false)+"</span>"+
     "<span class='row-mark'><b>"+scoreLabel(j)+"</b></span></button>";
   }).join("");
   var rest=list.slice(shown.length).concat(closed);
@@ -2637,7 +2753,7 @@ function renderBest(){
     rest.map(function(x){
      var sl=scoreLabel(x.j);
      var tie=!x.j.isClosed&&sl&&restScoreCounts[sl]>1?"・同点":"";
-     return "<button type='button' class='chip' data-day='"+x.ds+"'>"+jpDate(x.ds)+" <span class='cm "+x.j.cls+"'>"+x.j.mark+"</span>"+(sl?" "+sl+tie:"")+"</button>";
+     return "<button type='button' class='chip' data-day='"+x.ds+"' aria-label='"+jpDate(x.ds)+" "+x.j.label+" "+sl+"'><span>"+jpDate(x.ds)+" <span class='cm "+x.j.cls+"'>"+x.j.mark+"</span></span>"+(sl?"<span class='rc-score'>"+sl+tie+"</span>":"")+"</button>";
     }).join("")+"</div>";
   }
   return html;
@@ -2742,7 +2858,7 @@ function renderAreasCompare(){
    :"見送り（点数の高い順"+(tieNames.length>1?"・同点は"+tieNames.join("・"):"")+"）";
   return "<button type='button' class='rowbtn' data-pick='"+top.s.id+"'>"+
    "<span class='row-rank'>"+a+"</span>"+
-   "<span class='row-name'>"+esc(top.s.name)+"<small>"+rankText+" ・ "+timePhrase(top.s,ds,false)+"</small></span>"+
+   "<span class='row-name'>"+esc(top.s.name)+"<small>"+rankText+" ・ "+timePhrase(top.s,ds,false)+"</small>"+scoreBarHtml(j,false)+"</span>"+
    "<span class='row-mark'><b class='"+j.cls+"'>"+j.mark+"</b>"+j.label+"<br>"+scoreLabel(j,true)+certDot(top.s,ds)+"</span></button>";
  }).join("");
 }
@@ -2751,8 +2867,12 @@ function renderControls(){
  areaSel.innerHTML=AREAS.map(function(a){return "<option value='"+a+"'"+(a===spot().area?" selected":"")+">"+a+"</option>"}).join("");
  spotSel.innerHTML=SPOTS.filter(function(s){return s.area===spot().area})
   .map(function(s){return "<option value='"+s.id+"'"+(s.id===state.spotId?" selected":"")+">"+esc(s.name)+"</option>"}).join("");
- var days=days30();
- dateInput.min=days[0];dateInput.max=days[29];dateInput.value=state.date;
+ var days=days30(),curSpot=spot();
+ dateInput.innerHTML=days.map(function(ds){
+  var dd=parse(ds);
+  return "<option value='"+ds+"'"+(ds===state.date?" selected":"")+">"+(dd.getMonth()+1)+"/"+dd.getDate()+"（"+"日月火水木金土"[dd.getDay()]+"）"+judge(curSpot,ds).mark+"</option>";
+ }).join("");
+ dateInput.value=state.date;
  var lastFc=forecastLastDate(),lastWave=waveLastDate(),lastWater=waterLastDate();
  var fcQual="";
  if(lastFc&&forecastState.status!=="loading"&&ecmwfState.status!=="loading"){
@@ -2803,14 +2923,14 @@ function renderAll(){
    state.spotId=b.getAttribute("data-pick");
    if(b.getAttribute("data-date"))state.date=b.getAttribute("data-date");
    renderAll();
-   document.getElementById("sec-detail").scrollIntoView({behavior:"smooth"});
+   document.getElementById("sec-detail").scrollIntoView({behavior:"auto"});
   };
  });
  document.querySelectorAll("[data-day]").forEach(function(b){
   b.onclick=function(){
    state.date=b.getAttribute("data-day");
    renderAll();
-   document.getElementById("sec-detail").scrollIntoView({behavior:"smooth"});
+   document.getElementById("sec-detail").scrollIntoView({behavior:"auto"});
   };
  });
  bindAreaBtns();
@@ -2848,7 +2968,7 @@ document.getElementById("spotSearch").addEventListener("input",function(){
  state.search=this.value;renderSpots();bindAreaBtns();
  document.querySelectorAll("#spotBtns [data-pick]").forEach(function(b){
   b.onclick=function(){state.spotId=b.getAttribute("data-pick");renderAll();
-   document.getElementById("sec-detail").scrollIntoView({behavior:"smooth"})};
+   document.getElementById("sec-detail").scrollIntoView({behavior:"auto"})};
  });
 });
 document.getElementById("fontBtn").addEventListener("click",function(){
@@ -2857,6 +2977,35 @@ document.getElementById("fontBtn").addEventListener("click",function(){
  this.textContent=state.large?"文字：大":"文字：標準";this.setAttribute("aria-pressed",String(state.large));
  updateStickyHeight();
 });
+/* スマホの下部メニュー: 「その他」で全項目を開く。現在位置も示す。 */
+(function(){
+ var nav=document.getElementById("mainNav"),more=document.getElementById("menuMore");
+ if(!nav||!more)return;
+ more.addEventListener("click",function(){
+  var open=nav.classList.toggle("open");
+  more.textContent=open?"閉じる":"その他";
+  more.setAttribute("aria-expanded",String(open));
+ });
+ var links=Array.prototype.slice.call(nav.querySelectorAll("a"));
+ links.forEach(function(a){
+  a.addEventListener("click",function(){
+   nav.classList.remove("open");more.textContent="その他";more.setAttribute("aria-expanded","false");
+  });
+ });
+ if("IntersectionObserver" in window){
+  var byId={};
+  links.forEach(function(a){byId[a.getAttribute("href").slice(1)]=a});
+  var obs=new IntersectionObserver(function(entries){
+   entries.forEach(function(en){
+    if(!en.isIntersecting)return;
+    links.forEach(function(a){a.classList.toggle("on",a===byId[en.target.id])});
+   });
+  },{rootMargin:"-25% 0px -65% 0px"});
+  Object.keys(byId).forEach(function(id){
+   var el=document.getElementById(id);if(el)obs.observe(el);
+  });
+ }
+})();
 window.addEventListener("resize",updateStickyHeight);
 renderAll();
 refreshForecast();
