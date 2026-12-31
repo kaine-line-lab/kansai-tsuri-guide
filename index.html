@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://api.met.no">
 <link rel="preconnect" href="https://wmts.marine.copernicus.eu">
 <link rel="preconnect" href="https://www.jma.go.jp">
-<title>関西釣り日和ガイド（有料版）</title>
+<title>関西釣り日和ガイド</title>
 <style>
 :root{--bg:#e2edf1;--card:#fff;--ink:#0d2a38;--sub:#385263;--line:#a9c2cf;--sea:#083f59;--sea2:#075f68;--gold:#7d5700;--good:#0d6b41;--warn:#734a00;--bad:#a51f18;--chip:#d7e7ee;--track:#c9dbe3;--shadow:0 1px 6px rgba(11,79,108,.12);--nav-h:62px}
 @media(prefers-color-scheme:dark){:root{--bg:#08161e;--card:#102833;--ink:#f2f8fa;--sub:#c3d8e1;--line:#416272;--sea:#8fe0ec;--sea2:#63c7d2;--gold:#f0c35c;--good:#5fd69b;--warn:#f0b84a;--bad:#ffa198;--chip:#1c3d4d;--track:#264857;--shadow:none}}
@@ -24,7 +24,7 @@ body.small .note,body.small .sec-sub,body.small footer{font-size:13.5px}
 body.small .sticky-legend,body.small .star-legend,body.small .hourly-legend,body.small .row-name small,body.small .row-mark{font-size:13px}
 body.small .hero p{font-size:13.5px}
 body.small .hero .meta,body.small .paid-badge,body.small .move-hint,body.small .htime small{font-size:12.5px}
-body.small .bad-badge,body.small .warn-badge,body.small .ok-badge{font-size:12px}
+body.small .bad-badge,body.small .warn-badge,body.small .ok-badge,body.small .fish-catch{font-size:12px}
 body.small .controls label,body.small .controls .field,body.small #bestBody .chip .rc-score{font-size:11.5px}
 body.small .controls select{font-size:15px}
 body.small #dateBtn{font-size:14.5px}
@@ -135,6 +135,9 @@ main{max-width:980px;margin:auto;padding:10px 10px 28px}
 .fishbox{margin:10px 0 0;padding:10px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);display:grid;gap:4px}
 .fishbox p{margin:0;line-height:1.65}
 .fishbox b{color:var(--sea)}
+/* 直近釣果のある魚だけ前に出し、名前と短い札で強調する。釣果のない魚も後ろに残す */
+.fish-hit{font-weight:900;color:var(--good)}
+.fish-catch{display:inline-block;border:1.5px solid var(--good);background:rgba(13,107,65,.14);color:var(--good);border-radius:999px;padding:0 8px;font-size:.84em;font-weight:900;white-space:nowrap;line-height:1.5;vertical-align:1px}
 .catch-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px;line-height:1.55}
 .catch-badge{border-radius:999px;padding:2px 11px;font-weight:900;white-space:nowrap}
 .catch-badge.fresh{background:rgba(13,107,65,.16);color:var(--good);border:1.5px solid var(--good)}
@@ -346,7 +349,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 </head>
 <body class="small">
 <header class="hero"><div class="hero-in">
-<h1>関西釣り日和ガイド</h1><span class="paid-badge">有料版</span><p>7エリア・26箇所</p>
+<h1>関西釣り日和ガイド</h1><span class="paid-badge">全開放中</span><p>7エリア・26箇所</p>
 <div class="meta"><span id="updateMeta">天気予報を読み込んでいます…</span><span id="rangeMeta"></span></div>
 </div></header>
 
@@ -2106,16 +2109,25 @@ function ensureHourlyEcmwf(ds,force){
  }
  tryBase(0);
 }
-/* 風向きの翻訳は、海岸線の向きが確認できる釣り場(SHELTER_FROM登録済み)だけ。
-   陸側から吹く風は「風裏」、海側から吹く風は「向かい風」。横風と、
-   向きが確認できない釣り場は方角だけを表示する。 */
+/* 風向きの翻訳は、海岸線の向きが確認できる釣り場だけ。
+   SHELTER_FROM登録済みは、陸側から吹く風が「風裏」、海側から吹く風が「向かい風」。
+   PARTIAL_SHELTERの6か所は範囲が広く向きが複数あるため、代表的な釣り座の向きに
+   近い風だけ「一部区画のみ風裏」とし、反対側の区画では風裏になる場合もあるため
+   「向かい風」とは言わない。横風は方角だけを表示する。 */
 function windFaceLabel(sp,dirDeg){
  if(dirDeg===null||dirDeg===undefined)return "";
  var center=SHELTER_FROM[sp.id];
- if(center===undefined)return "";
- var diff=Math.abs(((dirDeg-center+540)%360)-180);
- if(diff<=45)return "風裏";
- if(diff>=135)return "向かい風";
+ if(center!==undefined){
+  var diff=Math.abs(((dirDeg-center+540)%360)-180);
+  if(diff<=45)return "風裏";
+  if(diff>=135)return "向かい風";
+  return "";
+ }
+ var partial=PARTIAL_SHELTER[sp.id];
+ if(partial){
+  var pdiff=Math.abs(((dirDeg-partial.from+540)%360)-180);
+  if(pdiff<=30)return "一部区画のみ風裏";
+ }
  return "";
 }
 function windBand(wind){
@@ -2289,7 +2301,7 @@ function hourlyHtml(sp,ds,info){
  if(info.missingWave>0&&!(waveEntry&&waveEntry.status==="loading"))
   notes.push("「波 データなし」は取得できていない意味で、波がないことではありません。");
  if(info.missingWind>0)notes.push("「―」は取得できていない時間帯です。");
- if(SHELTER_FROM[sp.id]===undefined)notes.push("風向きは方角だけを表示しています。");
+ if(SHELTER_FROM[sp.id]===undefined&&!PARTIAL_SHELTER[sp.id])notes.push("風向きは方角だけを表示しています。");
  notes.push("候補は風・雨・波・潮・活性「釣れやすい」以上がそろう時間帯です。波が分からない時間帯は含めません。");
  html+="<p class='note'>"+notes.join("")+"</p>";
  var needRetry=(waveEntry&&(waveEntry.status==="failed"||waveEntry.status==="partial"))||
@@ -2318,7 +2330,14 @@ var state={spotId:loadLastSpotId(),date:null,fontSize:"small",breakdownOpen:fals
    どちらでも緩めない(家族・初心者向けは上限をさらに厳しくするだけ)。 */
 function isFamily(){return state.mode==="family"}
 function modeName(){return isFamily()?"家族・初心者向け":"釣果重視"}
-function catchBonusPts(){return isFamily()?2:6}
+/* 釣果の加点は釣果日からの日数で段階的に減らす(判定日基準)。
+   3日以内:釣果重視+6/家族+2、4〜7日:+4/+1、8〜14日:+2/+0.5、15日以上:0 */
+function catchBonusPts(age){
+ if(age<=3)return isFamily()?2:6;
+ if(age<=7)return isFamily()?1:4;
+ if(age<=14)return isFamily()?0.5:2;
+ return 0;
+}
 function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function todayStr(){return new Date().toLocaleString("sv-SE",{timeZone:"Asia/Tokyo"}).slice(0,10)}
 function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
@@ -2802,17 +2821,44 @@ function mazumeOverlap(sp,dateStr){
    親水護岸)=南風、大阪湾東岸の西向き海岸(陸が東: コスモ・舞洲・南港・貝塚・マリーナシティ
    西岸・下津)=東風、淡路島東岸の翼港(陸が西)=西風、
    西〜北西向きのとっとパーク小島・和歌山北港(陸が東〜南東)=東南東の風。
-   向き・範囲が確認できない場所(淀川河口・岸和田一文字・
-   岡田浦漁港・雑賀崎漁港・関西空港周辺・岩屋漁港)は登録せず、風裏プラスは付けない。 */
+   加点は風4〜5m/sで+3点、6〜7m/sで+6点、8m/s以上で+8点(±45度以内)。 */
 var SHELTER_FROM={cosmo:90,maishima:90,nanko:90,portisland:180,rokko:0,suma:0,sumabeach:0,
  kobeairport:180,azure:0,hiraiso:0,ashiyahama:0,amagasaki:0,mukogawa:0,
  okura:0,kaizuka:90,totto:112,"waka-kitako":112,marinacity:90,shimotsu:90,tsubasa:270};
+/* 一部区画のみ風裏: 範囲が広く向きが複数ある6か所は、代表的な釣り座の向きが
+   確認できる範囲だけ条件付きで反映する。全体が風裏とは言えないため、
+   角度は±30度以内に狭め、加点も控えめにする(風4〜5m/sで+2点、6〜7m/sで+3点、
+   8m/s以上で+4点)。表示は「一部区画のみ風裏」とし、区画名も添える。
+   安全の上限(強風・高波・雷・警報など)は風裏でも緩めない。
+   淀川河口=河口の海側(西)を向く区画は陸が東、岸和田一文字=沖向き(外側)は
+   泉南の海岸と同じく陸が東南東、関西空港周辺=マーブルビーチ側は陸が東南東、
+   岡田浦漁港=外海向きは陸が東南東、雑賀崎漁港=外海向きは陸が東、
+   岩屋漁港=明石海峡向き(北東向き)は陸が南西。確認できない向きは加点しない。 */
+var PARTIAL_SHELTER={
+ yodogawa:{from:90,zone:"河口の海側を向く一部区画"},
+ "kishiwada-ichimonji":{from:112,zone:"沖向き（外側）の一部区画"},
+ "kansai-airport":{from:112,zone:"マーブルビーチ側の一部区画"},
+ okadaura:{from:112,zone:"外海向きの一部区画"},
+ saikazaki:{from:90,zone:"外海向きの一部区画"},
+ iwaya:{from:225,zone:"明石海峡向きの一部区画"}};
 function leewardInfo(sp,w){
  if(!w||w.dirDeg===null||w.dirDeg===undefined)return null;
  var center=SHELTER_FROM[sp.id];
- if(center===undefined)return null;
- var diff=Math.abs(((w.dirDeg-center+540)%360)-180);
- return diff<=45?{diff:Math.round(diff)}:null;
+ if(center!==undefined){
+  var diff=Math.abs(((w.dirDeg-center+540)%360)-180);
+  return diff<=45?{diff:Math.round(diff),partial:false}:null;
+ }
+ var partial=PARTIAL_SHELTER[sp.id];
+ if(partial){
+  var pdiff=Math.abs(((w.dirDeg-partial.from+540)%360)-180);
+  return pdiff<=30?{diff:Math.round(pdiff),partial:true,zone:partial.zone}:null;
+ }
+ return null;
+}
+function leewardPts(lee,wind){
+ if(!lee||wind<4)return 0;
+ if(lee.partial)return wind>=8?4:wind>=6?3:2;
+ return wind>=8?8:wind>=6?6:3;
 }
 /* 河口の真水・濁り: 河口そのもの(tier2)と河口近く(tier1)で、根拠のある場所だけ登録する。
    tier2: 淀川河口(そのもの)・武庫川一文字(武庫川河口の沖一文字)。
@@ -2849,6 +2895,33 @@ function riverInfo(sp,dateStr){
  else pts=info.tier>=2?4:3;
  return{tier:info.tier,river:info.river,eff:Math.round(eff*10)/10,pts:pts,parts:parts};
 }
+/* 活性への水温の補正: 1日を通したベース補正として控えめに入れる
+   (素点0.25で★約0.5)。帯は判定点数の水温と同じで、水温が取れて
+   いない日は判定と同じ時期推定を緩やかに換算する。 */
+function activityWaterAdj(sp,dateStr){
+ var wt=waterFor(sp,dateStr);
+ if(wt===null)return seasonWaterPts(waterEstimateFor(sp,dateStr))*0.05;
+ if(wt>=28)return -0.2;
+ if(wt>=20)return 0.3;
+ if(wt>=15)return 0.2;
+ if(wt>=12)return 0;
+ if(wt>=10)return -0.2;
+ return -0.4;
+}
+/* 活性への天気の補正: 日中の光量として、曇りを少しだけ上げる。
+   雨・雪・雷は降水確率・雨量で既に減点しているため重ねない。
+   時間ごとの天気があればそれを、無ければ1日の天気で見る。 */
+function activityCloudAdj(w,hour){
+ if(!w)return 0;
+ var sym=null;
+ if(w.hourly&&w.hourly[hour]&&w.hourly[hour].symbol&&w.hourly[hour].symbol!=="―")
+  sym=w.hourly[hour].symbol;
+ else sym=w.short;
+ if(!sym||/雨|雪|みぞれ|雷/.test(sym))return 0;
+ if(sym==="曇り")return 0.25;
+ if(sym.indexOf("曇")>=0||sym==="霧")return 0.1;
+ return 0;
+}
 /* 活性★(1時間ごと・★0〜10)と狙い目。目安は starLabel 参照 */
 function activity(sp,dateStr,hour){
  var h=hours(sp,dateStr);if(hour<h[0]||hour>=h[1])return 0;
@@ -2862,14 +2935,18 @@ function activity(sp,dateStr,hour){
  var mid=hour*60+30;
  if(mid<sun.sunrise-60||mid>sun.sunset+60)s+=0.7;
  s+=Math.min(1.6,move/14);
+ s+=activityWaterAdj(sp,dateStr);
  var w=weatherFor(sp,dateStr);
+ /* 曇りの補正はマヅメと夜を除く日中だけ(光量の分) */
+ s+=activityCloudAdj(w,hour)*slotOverlap([sun.sunrise+60,sun.sunset-60]);
  if(w){
   var hw=(w.hourlyWind&&w.hourlyWind[hour]!==null&&w.hourlyWind[hour]!==undefined)?w.hourlyWind[hour]:w.wind;
   if(hw>=8)s-=1.6;else if(hw>=6)s-=0.9;
-  if(hw>=6&&leewardInfo(sp,w))s+=0.4; /* 風裏では足場付近の波が立ちにくい分だけ緩める */
+  var leeAct=leewardInfo(sp,w);
+  if(hw>=6&&leeAct)s+=leeAct.partial?0.2:0.4; /* 風裏では足場付近の波が立ちにくい分だけ緩める(一部区画のみは半分) */
  }
   /* 天気予報が取れていない日でも、取れている波・降水確率・河口の濁りは★に反映する。
-     何も取れていない日だけ、潮とマヅメで見る(潮の活性★)。 */
+     何も取れていない日は、潮・マヅメ・水温の時期推定で見る(潮の活性★)。 */
   var waveAct=waveFor(sp,dateStr);
  if(waveAct!==null){if(waveAct>=1.5)s-=1.6;else if(waveAct>=1)s-=0.8}
  var popAct=(w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr));
@@ -3051,22 +3128,28 @@ function extremesLabel(sp,dateStr){
  return "満潮 "+lab(e.highs)+" ・ 干潮 "+lab(e.lows);
 }
 
-/* ---------- 直近釣果の反映(釣果日から7日まで。判定日ごとに計算) ---------- */
+/* ---------- 直近釣果の反映(釣果日から14日まで段階的に減点。判定日ごとに計算) ---------- */
 var CATCH_CHECKED="2027-01-01";
 var FACILITY_CHECKED="2026-12-31";
 var FISH_CHECKED="2026-12-31";
-var CATCH_MAX_AGE_DAYS=7;
+var CATCH_MAX_AGE_DAYS=14;
 function catchInfoFor(sp,dateStr){
  var c=CATCHES[sp.id];if(!c)return null;
  var age=daysBetween(c.latest,dateStr||todayStr());
- if(age<0||age>CATCH_MAX_AGE_DAYS)return null; /* 8日以上は判定に入れない（既知だが古い釣果として分けて表示） */
- return{latest:c.latest,text:c.text,age:age,bonus:catchBonusPts(),kind:c.kind,source:c.source,url:c.url};
+ if(age<0||age>CATCH_MAX_AGE_DAYS)return null; /* 15日以上は判定に入れない（既知だが古い釣果として分けて表示） */
+ return{latest:c.latest,text:c.text,age:age,bonus:catchBonusPts(age),kind:c.kind,source:c.source,url:c.url};
 }
 function catchRecordFor(sp,dateStr){
  var c=CATCHES[sp.id];if(!c)return null;
  var age=daysBetween(c.latest,dateStr||todayStr());
  if(age<0)return null;
- return{latest:c.latest,text:c.text,age:age,bonus:age<=CATCH_MAX_AGE_DAYS?catchBonusPts():0,kind:c.kind,source:c.source,url:c.url,fresh:age<=CATCH_MAX_AGE_DAYS};
+ return{latest:c.latest,text:c.text,age:age,bonus:catchBonusPts(age),kind:c.kind,source:c.source,url:c.url,fresh:age<=7};
+}
+function catchBracketLabel(age){
+ if(age<=3)return "3日以内";
+ if(age<=7)return "4〜7日";
+ if(age<=14)return "8〜14日";
+ return "15日以上";
 }
 function catchAgeLabel(info){
  if(info.age<=0)return "今日の釣果";
@@ -3260,9 +3343,11 @@ function judge(sp,dateStr){
    else{weatherPts+=6;G(1,"風が弱く、釣りやすいです（"+w.dir+"風 最大 約"+Math.round(w.wind)+"m/s"+windNote+"）")}
    var lee=leewardInfo(sp,w);
    if(lee&&w.wind>=4){
-    var leePts=w.wind>=8?8:w.wind>=6?6:3;
+    var leePts=leewardPts(lee,w.wind);
     weatherPts+=leePts;
-    G(2,w.dir+"風の風裏で、少し楽です（+"+leePts+"点）");
+    G(2,lee.partial?
+     w.dir+"風は"+lee.zone+"のみ風裏（+"+leePts+"点）":
+     w.dir+"風の風裏で、少し楽です（+"+leePts+"点）");
    }
    if(w.tmax!==null&&w.tmax!==undefined){
      if(w.tmax<=6)B(4,"かなり寒いです（最高 約"+Math.round(w.tmax)+"℃・最低 約"+Math.round(w.tmin)+"℃）");
@@ -3396,11 +3481,11 @@ function judge(sp,dateStr){
  }
  if(cert.level==="tide"){
   /* 取れている降水確率・波・水温は点数に入っているため、幅は不足分だけ広げる。
-     風-22〜+6(風裏のある場所は最良+9)、不足する雨-12〜0、波-16〜+4、
+     風-22〜+6(風裏のある場所は最良+9、一部区画のみ風裏の場所は最良+8)、不足する雨-12〜0、波-16〜+4、
      水温は時期推定で補うため-3〜+2。 */
   var rn2=RIVER_NEAR[sp.id];
   var riverExtra=rn2?Math.max(0,(rn2.tier>=2?10:7)-riverPts):0;
-  var windBest=SHELTER_FROM[sp.id]!==undefined?9:6;
+  var windBest=SHELTER_FROM[sp.id]!==undefined?9:PARTIAL_SHELTER[sp.id]?8:6;
   var lowDelta=-22-riverExtra,highDelta=windBest;
   if(cert.missing.indexOf("雨")>=0)lowDelta-=12;
   if(cert.missing.indexOf("波")>=0){lowDelta-=16;highDelta+=4}
@@ -3597,7 +3682,8 @@ function metricsHtml(sp,dateStr){
   waveRow();riverFlowRows();waterRow();warningRow();
  }else{
   row("天気",weatherIcon(w.short,w.thunder,w.precip)+"<b>"+w.short+"</b>"+(w.source==="ECMWF"?" <span class='src'>ECMWF</span>":"")+(w.stale?" <span class='src'>前回の予報</span>":""));
-  var leeTag=(leewardInfo(sp,w)&&w.wind>=4)?"・風裏":"";
+  var leeMetric=leewardInfo(sp,w);
+  var leeTag=(leeMetric&&w.wind>=4)?(leeMetric.partial?"・一部区画のみ風裏":"・風裏"):"";
   row("風","<b>"+windArrow(w.dirDeg)+w.dir+" 最大"+Math.round(w.wind)+"m/s"+(w.wind>=6?" ▲":"")+(w.source==="ECMWF"?"（9・21時）":"")+leeTag+"</b>"+
    miniBar(w.wind/15*100,w.wind>=8?"lv-bad":w.wind>=6?"lv-mid":"lv-good"));
   waveRow();
@@ -3676,7 +3762,8 @@ function conclFactors(sp,dateStr){
   else if(w.wind>=6)bad.push([2,"風が少し強いこと（最大約"+Math.round(w.wind)+"m/s）"]);
   else if(w.wind>=4&&isFamily())bad.push([2,"風があること（最大約"+Math.round(w.wind)+"m/s）"]);
   else good.push([3,"風が弱いこと（最大約"+Math.round(w.wind)+"m/s）"]);
-  if(leewardInfo(sp,w)&&w.wind>=4)good.push([2,"風裏で少し楽なこと"]);
+  var leeConcl=leewardInfo(sp,w);
+  if(leeConcl&&w.wind>=4)good.push([2,leeConcl.partial?"一部区画のみ風裏で少し楽なこと":"風裏で少し楽なこと"]);
  }
  var wave=waveFor(sp,dateStr);
  if(wave!==null){
@@ -3713,7 +3800,7 @@ function conclFactors(sp,dateStr){
   else if(ez.pts<0)bad.push([2,"家族・初心者には少し不向きな点があること（"+ez.bad.join("・")+"）"]);
  }else{
   var ci=catchInfoFor(sp,dateStr);
-  if(ci)good.push([2,"最近の釣果が確認できていること（"+jpDate(ci.latest)+"）"]);
+  if(ci)good.push([ci.age<=3?2:ci.age<=7?3:5,"最近の釣果が確認できていること（"+jpDate(ci.latest)+"）"]);
  }
  var wt=waterFor(sp,dateStr);
  var wtEst=wt===null?waterEstimateFor(sp,dateStr):null;
@@ -3799,6 +3886,32 @@ function seasonalFish(sp,dateStr){
  });
  return out;
 }
+/* 狙える魚は月別の魚を残し、直近釣果(14日以内、公式・釣具店のみ)に名前がある魚だけ前に出す。
+   釣果が上がっていない魚も消さず、後ろにそのまま残す。釣果にあっても月別の魚にない魚は加えない */
+function orderedSeasonalFish(sp,dateStr){
+ var fish=seasonalFish(sp,dateStr),info=catchInfoFor(sp,dateStr);
+ var hits=info?fish.filter(function(name){return info.text.indexOf(name)>=0}):[];
+ if(!hits.length)return{fish:fish,hits:hits};
+ return{fish:hits.concat(fish.filter(function(name){return hits.indexOf(name)<0})),hits:hits};
+}
+function fishListHtml(ordered,limit){
+ var shown=limit?ordered.fish.slice(0,limit):ordered.fish.slice();
+ if(!shown.length)return "この時期に目安として出せる魚は確認できていません";
+ var hitShown=shown.filter(function(name){return ordered.hits.indexOf(name)>=0});
+ var rest=shown.slice(hitShown.length);
+ var html=hitShown.length?"<span class='fish-hit'>"+esc(hitShown.join("、"))+"</span> <span class='fish-catch'>直近釣果あり</span>":"";
+ if(rest.length)html+=(html?"、":"")+esc(rest.join("、"));
+ if(limit&&ordered.fish.length>limit)html+=" ほか";
+ return html;
+}
+function fishListText(ordered,limit){
+ var shown=ordered.fish.slice(0,limit);
+ var hitShown=shown.filter(function(name){return ordered.hits.indexOf(name)>=0});
+ var rest=shown.slice(hitShown.length);
+ var text=hitShown.length?hitShown.join("、")+"（直近釣果あり）":"";
+ if(rest.length)text+=(text?"、":"")+rest.join("、");
+ return text;
+}
 var FISH_METHODS=[
  [/アジ|イワシ|サバ|コノシロ|サッパ|サヨリ/,"サビキ釣り"],
  [/ブリ|ハマチ|メジロ|ツバス|サゴシ|サワラ|タチウオ|カマス/,"ショアジギング・ノマセ釣り"],
@@ -3813,7 +3926,7 @@ var FISH_METHODS=[
 ];
 function fishMethodHtml(sp,dateStr,j){
  var fish=seasonalFish(sp,dateStr),month=+dateStr.slice(5,7);
- var shown=fish.length?fish.slice(0,5).join("、")+(fish.length>5?" ほか":""):"この時期に目安として出せる魚は確認できていません";
+ var orderedFish=orderedSeasonalFish(sp,dateStr);
  var methods=[];
  fish.forEach(function(name){
   FISH_METHODS.forEach(function(rule){
@@ -3836,7 +3949,7 @@ function fishMethodHtml(sp,dateStr,j){
   else if(peak>=0)tie=starNameLabel(dateStr,sp)+"は低め（最大 "+starLabelText(peak)+"）のため、短めが良さそうです。";
   else tie="時間帯は下の潮見表で確認してください。";
  }
- var fishLine="<p><b>狙える魚</b>（"+month+"月の時期の目安）　"+esc(shown)+"</p>";
+ var fishLine="<p><b>狙える魚</b>（"+month+"月の時期の目安）　"+fishListHtml(orderedFish,5)+"</p>";
  var methodLine=methods.length?"<p><b>向く釣り方</b>"+(isFamily()?"（簡単な順の目安）":"")+"　"+esc(methods.join("／"))+"。"+esc(tie)+"</p>":"";
  var extraLine;
  if(isFamily()){
@@ -3874,8 +3987,9 @@ function conclusionAltText(sp,dateStr,j,r){
   var top=others[0];
   if(selfEligible&&j.score>=top.j.score)return "";
   var w=weatherFor(top.s,dateStr);
-  var lee=!!(w&&leewardInfo(top.s,w)&&w.wind>=4);
-  var name=(lee?"風裏の":"")+top.s.name;
+  var leeAlt=w?leewardInfo(top.s,w):null;
+  var lee=!!(leeAlt&&w.wind>=4);
+  var name=(lee?(leeAlt.partial?"一部区画のみ風裏の":"風裏の"):"")+top.s.name;
   var peak=peakStar(top.s,dateStr),hr=peakHour(top.s,dateStr);
   var timeText=peak>=5?"。狙い目は"+hr+"時台です":"";
   if(j.tier===3||top.j.tier===3)
@@ -3894,7 +4008,7 @@ function conclusionAltText(sp,dateStr,j,r){
 function modeRowSub(s,ds){
  if(isFamily())return "設備の目安："+easeText(s);
  var info=catchRecordFor(s,ds);
- var fish=seasonalFish(s,ds).slice(0,3).join("、");
+ var fish=fishListText(orderedSeasonalFish(s,ds),3);
  return (info?"最近の釣果 "+jpDate(info.latest)+"（"+catchAgeLabel(info)+"）":"最近の釣果は未確認")+
   (fish?"・狙える魚 "+fish:"");
 }
@@ -4027,7 +4141,7 @@ function renderDetail(){
     factorRow("水温の差",j.factors.waterDelta)+
     "</tbody></table>";
   }
- if(breakdownHtml)html+="<details class='breakdown-details' id='breakdownDetails'"+(state.breakdownOpen?" open":"")+"><summary>判定の内訳を見る（有料版）</summary>"+breakdownHtml+"</details>";
+ if(breakdownHtml)html+="<details class='breakdown-details' id='breakdownDetails'"+(state.breakdownOpen?" open":"")+"><summary>判定の内訳を見る</summary>"+breakdownHtml+"</details>";
   /* 理由は数値表と4要素の点数に一本化し、言い換えのリストは出さない */
  if(j.note)html+="<p class='note' style='margin:8px 0 0'>"+esc(j.note)+"</p>";
  html+=basisLineHtml(s,ds,j);
@@ -4042,7 +4156,7 @@ function flowLabel(sp,dateStr){
 }
 function starMissingNote(sp,dateStr){
  var missing=[];
- if(!weatherFor(sp,dateStr))missing.push("風");
+ if(!weatherFor(sp,dateStr))missing.push("風・天気");
  var wi=waveInfo(sp,dateStr);
  if(!wi)missing.push("波");
  else if(wi.incomplete)missing.push("波の一部（"+wi.slotLabel+"）");
@@ -4151,15 +4265,16 @@ function activityReasonText(sp,dateStr,stars){
  }
  /* 全体を抑える要素(風・波・雨・河口の濁り)。activity と同じ基準で見る */
  var w=weatherFor(sp,dateStr),sup=[];
- var lee=!!(w&&leewardInfo(sp,w));
+ var leeInfo=w?leewardInfo(sp,w):null;
+ var leeRelief=leeInfo?(leeInfo.partial?0.2:0.4):0;
  if(w){
   var hwPeak=null;
   bandHours.forEach(function(hr){
    var hw=(w.hourlyWind&&w.hourlyWind[hr]!==null&&w.hourlyWind[hr]!==undefined)?w.hourlyWind[hr]:w.wind;
    if(hw!==null&&hw!==undefined&&(hwPeak===null||hw>hwPeak))hwPeak=hw;
   });
-  if(hwPeak!==null&&hwPeak>=8)sup.push({pen:1.6-(lee?0.4:0),text:"強い風（約"+Math.round(hwPeak)+"m/s）"});
-  else if(hwPeak!==null&&hwPeak>=6)sup.push({pen:0.9-(lee?0.4:0),text:"少し強い風（約"+Math.round(hwPeak)+"m/s）"});
+  if(hwPeak!==null&&hwPeak>=8)sup.push({pen:1.6-leeRelief,text:"強い風（約"+Math.round(hwPeak)+"m/s）"});
+  else if(hwPeak!==null&&hwPeak>=6)sup.push({pen:0.9-leeRelief,text:"少し強い風（約"+Math.round(hwPeak)+"m/s）"});
  }
  var wave=waveFor(sp,dateStr);
  if(wave!==null&&wave>=1.5)sup.push({pen:1.6,text:"高い波（約"+(Math.round(wave*10)/10)+"m）"});
@@ -4504,7 +4619,7 @@ function renderCatch(){
  if(checkedAge>7)html+="<div class='stalebox'><strong>釣果情報が古くなっています</strong>（確認から"+checkedAge+"日）。出典元で最新情報を確認してください。</div>";
  if(info){
   html+="<p class='catch-head'>"+
-   "<span class='catch-badge "+(info.fresh?"fresh":"old")+"'>"+(info.fresh?"7日以内・点数に+"+catchBonusPts()+"点（"+modeName()+"）":"7日より古い・点数には反映なし")+"</span>"+
+   "<span class='catch-badge "+(info.fresh?"fresh":"old")+"'>"+(info.bonus>0?catchBracketLabel(info.age)+"・点数に+"+info.bonus+"点（"+modeName()+"）":"15日以上・点数には反映なし")+"</span>"+
    "<span class='catch-when'>"+jpDate(info.latest)+"（"+catchAgeLabel(info)+"）</span>"+
    "<span>出典："+esc(info.kind)+" <a href='"+info.url+"' target='_blank' rel='noopener'>"+esc(info.source)+"</a></span></p>"+
    "<dl class='fac'><dt>釣果</dt><dd>"+esc(info.text.replace(/^\d{4}-\d{2}-\d{2}\s*/,""))+"</dd></dl>";
@@ -4542,7 +4657,7 @@ function facilityDetail(s,ds){
  function badge(label){
   return un.indexOf(label)>=0?" <span class='warn-badge'>未確認</span>":" <span class='ok-badge'>確認済み</span>";
  }
- var fish=seasonalFish(s,ds),month=+ds.slice(5,7);
+ var fish=orderedSeasonalFish(s,ds),month=+ds.slice(5,7);
  var ez=facilityEase(s);
  return "<h3 style='margin-top:0'>"+esc(s.name)+"（"+s.area+"）</h3>"+
   "<dl class='fac'>"+
@@ -4553,7 +4668,7 @@ function facilityDetail(s,ds){
   "<dt>注意</dt><dd>"+esc(s.note)+"</dd>"+
   (s.official?"<dt>公式サイト</dt><dd><a href='"+s.official.url+"' target='_blank' rel='noopener'>"+esc(s.official.label)+"</a></dd>":"")+
   "<dt>潮位</dt><dd>気象庁・"+tideGauge(s)+"（推算値）"+(s.tideNote?"。"+esc(s.tideNote):"")+"</dd>"+
-  "<dt>狙える魚</dt><dd>"+(fish.length?esc(fish.join("、")):"この時期に目安として出せる魚は確認できていません")+"（"+month+"月の時期の目安）</dd></dl>";
+  "<dt>狙える魚</dt><dd>"+fishListHtml(fish)+"（"+month+"月の時期の目安）</dd></dl>";
 }
 function renderFacility(){
  var ds=state.date,s=spot();
