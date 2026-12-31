@@ -26,7 +26,7 @@ body.small .bad-badge,body.small .warn-badge{font-size:12px}
 body.small .controls label,body.small .controls .field,body.small .score-scale,body.small .starheat .sh .sh-h,body.small .starheat .sh .sh-n,body.small #bestBody .chip .rc-score{font-size:11.5px}
 body.small .controls select{font-size:15px}
 body.small #dateBtn{font-size:14px}
-body.small .date-option{font-size:16px}
+body.small .date-option{font-size:15.2px}
 body.small .btn,body.small .chip{font-size:14.5px}
 body.small nav.menu a,body.small nav.menu .more-btn{font-size:13px}
 body.small .daycell .dc-tide{font-size:10.5px}
@@ -54,20 +54,37 @@ a{color:var(--sea2)}
 .controls{display:grid;grid-template-columns:.88fr 1.42fr 1.03fr;gap:7px}
 .controls label,.controls .field{display:flex;flex-direction:column;gap:1px;font-size:.72rem;font-weight:800;color:var(--sub);min-width:0}
 .controls select{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:0 5px;min-height:46px;width:100%;min-width:0;text-overflow:ellipsis}
-/* 日付欄は天気アイコンを中に入れるため、通常の選択欄ではなくボタンと一覧で作る。
-   見た目と高さは隣の選択欄に合わせ、予報のない日はアイコンの場所を空欄にする */
+/* 日付選択は無料版と同じ1行表示: ボタンは「日付 曜日 天気 記号 潮回り」、
+   一覧は「日付（曜日） 潮回り 天気 記号・点数」。選択中は枠と✓で示す。
+   予報のない日は天気アイコンの場所を空欄にする */
 .date-select{position:relative;display:block;min-width:0}
-#dateBtn{display:flex;align-items:center;gap:4px;width:100%;min-width:0;min-height:46px;padding:0 6px;font:inherit;font-size:.95rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;cursor:pointer;text-align:left}
-.date-icon{display:inline-flex;width:17px;height:17px;flex:none}
-.date-icon .wic{width:17px;height:17px;margin:0;stroke-width:2.2}
-.date-btn-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.date-caret{flex:none;color:var(--sub);font-size:.72rem}
-.date-list{position:absolute;top:calc(100% + 4px);right:0;z-index:80;display:block;width:min(240px,calc(100vw - 20px));max-height:min(54vh,400px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(11,79,108,.22);padding:4px}
+#dateBtn{display:flex;align-items:center;justify-content:space-between;gap:2px;width:100%;min-width:0;min-height:46px;padding:0 6px;font:inherit;font-size:.9rem;font-weight:400;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;cursor:pointer;text-align:left}
+.date-btn-main{display:flex;align-items:center;gap:2px;min-width:0;white-space:nowrap}
+.date-btn-main .db-date{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.date-btn-main .wic{width:16px;height:16px;margin:0;stroke-width:2.2;flex:none}
+.date-btn-main .db-mark{font-weight:900;flex:none}
+.date-btn-main .db-tide{font-weight:800;font-size:.82rem;flex:none}
+.date-caret{flex:none;color:var(--sub);font-size:.8rem}
+.date-list{position:absolute;top:calc(100% + 4px);right:0;z-index:80;display:block;width:min(330px,calc(100vw - 20px));max-height:min(54vh,400px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(11,79,108,.22);padding:6px}
 .date-list[hidden]{display:none}
-.date-option{display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:1rem;font-weight:700;color:var(--ink);line-height:1.35;white-space:nowrap}
+.date-option{display:grid;grid-template-columns:18px minmax(0,1fr) auto 24px auto;align-items:center;gap:7px;min-height:46px;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:.95rem;color:var(--ink);line-height:1.35;white-space:nowrap}
 .date-option:hover,.date-option:focus{background:var(--chip);outline:none}
 .date-option[aria-selected="true"]{background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--sea2)}
-.date-option-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.date-option .do-check{color:var(--sea2);font-weight:900;text-align:center}
+.date-option .do-date{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.date-option[aria-selected="true"] .do-date{font-weight:700}
+.date-option .do-wd-sat{color:#2563eb}.date-option .do-wd-sun{color:var(--bad)}
+@media(prefers-color-scheme:dark){.date-option .do-wd-sat{color:#7db4ff}}
+.date-option .do-tide{font-weight:800;font-size:.85rem}
+.date-option .do-wx{display:flex;align-items:center;justify-content:center;width:24px;height:24px}
+.date-option .do-wx .wic{width:21px;height:21px;margin:0;stroke-width:2}
+.date-option .do-judge{font-weight:800;text-align:right}
+/* 日付選択の中だけ、潮回りの色を無料版にそろえる */
+#dateBtn .tt-dai,.date-option .tt-dai{color:var(--sea2)}
+#dateBtn .tt-chu,.date-option .tt-chu{color:var(--sea)}
+#dateBtn .tt-sho,.date-option .tt-sho{color:var(--warn)}
+#dateBtn .tt-naga,.date-option .tt-naga{color:var(--sub)}
+#dateBtn .tt-waka,.date-option .tt-waka{color:var(--good)}
 .btn{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:0 14px;font-weight:700;cursor:pointer;min-height:44px;white-space:nowrap}
 /* ---------- bottom nav (mobile) / top nav (desktop) ---------- */
 nav.menu{position:fixed;left:0;right:0;bottom:0;max-width:100%;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(11,79,108,.14);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -273,14 +290,10 @@ table.tbl tbody tr:nth-child(even){background:var(--chip)}
 ul.terms{margin:0;padding-left:1.2em}
 ul.terms li{margin:5px 0}
 footer{color:var(--sub);font-size:.86rem;padding:0 4px}
-/* スマホの日付欄は潮回りを正式名(中潮など)まで見せるため、幅を少し広げて
-   日付と「判定・潮回り」の2段にする。高さは隣の選択欄と同じ46pxに収める */
+/* スマホは無料版と同じ列幅にして、日付欄を1行に収める */
 @media(max-width:639px){
- .controls{grid-template-columns:.82fr 1.28fr 1.23fr}
+ .controls{grid-template-columns:.82fr 1.08fr 1.43fr}
  .controls select{font-size:.95rem}
- #dateBtn{font-size:.86rem;padding:0 5px;gap:3px}
- .date-btn-text{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
- .date-btn-text .date-main,.date-btn-text .date-sub{display:block;white-space:nowrap}
  /* スマホでは時間帯チップを少しだけ詰めて、風チップが1行に収まりやすくする */
  .hchip{font-size:.82rem;padding:2px 8px}
 }
@@ -316,7 +329,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <div class="controls">
 <label>エリア<select id="areaSel"></select></label>
 <label>釣り場<select id="spotSel"></select></label>
-<div class="field"><span>日付</span><span class="date-select"><button type="button" id="dateBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="dateList"><span class="date-icon" id="dateBtnIcon" aria-hidden="true"></span><span class="date-btn-text" id="dateBtnText"></span><span class="date-caret" aria-hidden="true">▾</span></button><span class="date-list" id="dateList" role="listbox" aria-label="日付" hidden></span></span></div>
+<div class="field"><span>日付</span><span class="date-select"><button type="button" id="dateBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="dateList"><span class="date-btn-main" id="dateBtnMain"></span><span class="date-caret" aria-hidden="true">▾</span></button><span class="date-list" id="dateList" role="listbox" aria-label="日付" hidden></span></span></div>
 </div>
 </div></div>
 
@@ -4282,20 +4295,26 @@ function renderAreasCompare(){
    "<span class='row-mark'><b class='"+j.cls+"'>"+j.mark+"</b>"+j.label+"<br>"+scoreLabel(j,true)+certDot(top.s,ds)+"</span></button>";
  }).join("");
 }
-/* 日付欄と開いた一覧の表示。天気はその日の代表的な天気を単色SVGで出し、
-   予報が取れていない日は空欄にする(推測で付けない) */
-function dateTextHtml(curSpot,ds){
- var j=judge(curSpot,ds);
- return "<span class='date-main'>"+jpDate(ds)+"</span><span class='date-sub'><span class='"+j.cls+"'>"+j.mark+"</span>・<span class='"+tideCls(ds)+"'>"+tideType(ds)+"</span></span>";
-}
+/* 日付欄と開いた一覧の表示(無料版と同じ1行)。天気はその日の代表的な天気を
+   単色SVGで出し、予報が取れていない日は空欄にする(推測で付けない)。
+   点数の正式な言い方(暫定の幅など)は読み上げと選択後の画面で示す */
 function dateIconHtml(curSpot,ds){
  var w=weatherFor(curSpot,ds);
  return w?weatherIcon(w.short,w.thunder,null):"";
 }
-function dateAriaLabel(curSpot,ds){
+function dateJudgeText(j){
+ if(j.isClosed)return j.mark;
+ if(j.tier===3)return j.mark+" 潮の目安";
+ if(j.tier===2)return j.mark+" 仮"+j.score+"点";
+ if(j.cert.level==="tide")return j.mark+" 目安"+j.rangeLow+"〜"+j.rangeHigh+"点";
+ if(j.cert.level==="part")return j.mark+" 暫定"+j.score+"点";
+ return j.mark+" "+j.score+"点";
+}
+function dateAriaLabel(curSpot,ds,j){
  var w=weatherFor(curSpot,ds);
  var icon=w?weatherIcon(w.short,w.thunder,null):"";
- return jpDate(ds)+(icon?" 天気 "+w.short:"")+" "+judge(curSpot,ds).mark+"・"+tideType(ds);
+ var sc=scoreLabel(j);
+ return jpDate(ds)+" "+tideType(ds)+(icon?" 天気 "+w.short:"")+" "+j.label+(sc?" "+sc:"");
 }
 function renderControls(){
  var areaSel=document.getElementById("areaSel"),spotSel=document.getElementById("spotSel");
@@ -4306,13 +4325,22 @@ function renderControls(){
  /* 日付欄の中に選んだ日の天気アイコンを入れ、開いた一覧の各日にも同じように出す */
  var dateBtn=document.getElementById("dateBtn"),dateList=document.getElementById("dateList");
  var dateListWasOpen=!dateList.hidden;
- document.getElementById("dateBtnIcon").innerHTML=dateIconHtml(curSpot,state.date);
- document.getElementById("dateBtnText").innerHTML=dateTextHtml(curSpot,state.date);
- dateBtn.setAttribute("aria-label","日付 "+dateAriaLabel(curSpot,state.date));
+ var selD=parse(state.date),selJ=judge(curSpot,state.date);
+ document.getElementById("dateBtnMain").innerHTML=
+  "<span class='db-date'>"+(selD.getMonth()+1)+"/"+selD.getDate()+" "+"日月火水木金土"[selD.getDay()]+"</span>"+
+  dateIconHtml(curSpot,state.date)+
+  "<span class='db-mark "+selJ.cls+"'>"+selJ.mark+"</span>"+
+  "<span class='db-tide "+tideCls(state.date)+"'>"+tideType(state.date)+"</span>";
+ dateBtn.setAttribute("aria-label","日付 "+dateAriaLabel(curSpot,state.date,selJ));
  dateList.innerHTML=days.map(function(ds){
-  return "<span class='date-option' role='option' tabindex='-1' data-date-option='"+ds+"' aria-selected='"+(ds===state.date)+"' aria-label='"+dateAriaLabel(curSpot,ds)+"'>"+
-   "<span class='date-icon' aria-hidden='true'>"+dateIconHtml(curSpot,ds)+"</span>"+
-   "<span class='date-option-text' aria-hidden='true'>"+dateTextHtml(curSpot,ds)+"</span></span>";
+  var dd=parse(ds),j=judge(curSpot,ds);
+  var wdCls=dd.getDay()===0?" class='do-wd-sun'":dd.getDay()===6?" class='do-wd-sat'":"";
+  return "<span class='date-option' role='option' tabindex='-1' data-date-option='"+ds+"' aria-selected='"+(ds===state.date)+"' aria-label='"+dateAriaLabel(curSpot,ds,j)+"'>"+
+   "<span class='do-check' aria-hidden='true'>"+(ds===state.date?"✓":"")+"</span>"+
+   "<span class='do-date' aria-hidden='true'>"+(dd.getMonth()+1)+"/"+dd.getDate()+"（<span"+wdCls+">"+"日月火水木金土"[dd.getDay()]+"</span>）</span>"+
+   "<span class='do-tide "+tideCls(ds)+"' aria-hidden='true'>"+tideType(ds)+"</span>"+
+   "<span class='do-wx' aria-hidden='true'>"+dateIconHtml(curSpot,ds)+"</span>"+
+   "<span class='do-judge "+j.cls+"' aria-hidden='true'>"+dateJudgeText(j)+"</span></span>";
  }).join("");
  dateList.hidden=!dateListWasOpen;
  dateBtn.setAttribute("aria-expanded",String(dateListWasOpen));
