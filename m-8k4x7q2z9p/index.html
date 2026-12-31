@@ -2646,11 +2646,13 @@ function renderTide(){
   "<dt>満潮</dt><dd>"+lab(e.highs)+"</dd><dt>干潮</dt><dd>"+lab(e.lows)+"</dd>"+
   "<dt>日の出・日の入</dt><dd>日の出 約"+fmtTime(sun.sunrise)+"・日の入 約"+fmtTime(sun.sunset)+"</dd>"+
   "<dt>潮の流れ</dt><dd>"+flowLabel(s,ds)+"</dd></dl>";
- /* 潮位グラフ(SVG): 濃い青の背景に、1時間ごとの活性★を星の数だけ
-    下から縦に積み上げて敷き詰め、その上に潮位曲線を重ねる。
-    星は半透明で曲線の後ろに置き、積み上がりの高さで活性が分かる(0は星なし) */
- var W=380,H=300,padL=40,padR=8,padT=32,padB=30;
- var plotBottom=H-padB,plotH=plotBottom-padT,starStep=17;
+ /* 潮位グラフ(SVG): レイアウト・色・背景は従来どおり(カード色の背景に
+    時間ごとの★の色分けを薄く敷き、青緑の潮位曲線)。
+    星の表示だけ、曲線の背景に1時間ごとの活性★を星の数だけ
+    下から縦に積み上げる。星は半透明で曲線の後ろに置き、
+    積み上がりの高さで活性が分かる(0は星なし) */
+ var W=380,H=292,padL=40,padR=8,padT=32,padB=30;
+ var plotBottom=H-padB,plotH=plotBottom-padT,starStep=16.5;
  var vals=[];for(var m=0;m<=1440;m+=20)vals.push([m,tideLevelRaw(s,ds,m/60)]);
  var mx=Math.max.apply(null,vals.map(function(v){return v[1]}));
  var mn=Math.min.apply(null,vals.map(function(v){return v[1]}));
@@ -2660,34 +2662,39 @@ function renderTide(){
  function clampX(x){return Math.max(42,Math.min(W-42,x))}
  var pts=vals.map(function(v){return X(v[0]).toFixed(1)+","+Y(v[1]).toFixed(1)}).join(" ");
  var stars=[];for(var sh=0;sh<24;sh++)stars.push(starOf(s,ds,sh));
- function starFill(st){ /* 狙い目(★7以上)は淡い金、それ以外は淡い水色 */
-  if(st>=7)return"#ffe9a8";return"#dceef7";
+ function starFill(st){ /* 従来の★の色分け(凡例・ヒートマップと同じ) */
+  if(st>=9)return"var(--good)";if(st>=7)return"var(--sea2)";
+  if(st>=5)return"#728c98";if(st>=3)return"var(--gold)";return"var(--bad)";
  }
- function starOpacity(st){ /* 活性が高いほど星を濃くする */
-  if(st>=9)return"0.72";if(st>=7)return"0.58";if(st>=5)return"0.46";
-  if(st>=3)return"0.4";return"0.34";
+ function bandFill(st){ /* 背景の薄い色分けも従来どおり */
+  if(st<0)return"rgba(120,140,150,.16)";
+  if(st>=9)return"rgba(20,122,77,.16)";if(st>=7)return"rgba(11,107,116,.15)";
+  if(st>=5)return"rgba(120,140,150,.17)";if(st>=3)return"rgba(168,116,8,.17)";
+  return"rgba(179,38,30,.13)"; /* ★1〜2と0(星なし) */
+ }
+ function starOpacity(st){ /* 半透明。活性が高いほど少し濃くする */
+  if(st>=7)return"0.55";if(st>=3)return"0.45";return"0.4";
  }
  var hourW=(W-padL-padR)/24;
  var svg="<svg class='tide' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='潮位グラフ。曲線の背景に1時間ごとの活性★（0は星なし、最大★10）を下から縦に積んで表示しています'>"+
-  "<defs><linearGradient id='tideBg' x1='0' y1='0' x2='0' y2='1'>"+
-  "<stop offset='0' stop-color='#0d5578'/><stop offset='1' stop-color='#06344f'/></linearGradient>"+
-  "<clipPath id='tideClip'><rect x='"+padL+"' y='"+padT+"' width='"+(W-padL-padR)+"' height='"+plotH+"' rx='8'/></clipPath></defs>"+
-  "<rect x='"+padL+"' y='"+padT+"' width='"+(W-padL-padR)+"' height='"+plotH+"' rx='8' fill='url(#tideBg)'/>";
+  "<defs><clipPath id='tideClip'><rect x='"+padL+"' y='"+padT+"' width='"+(W-padL-padR)+"' height='"+plotH+"'/></clipPath></defs>";
  svg+="<g clip-path='url(#tideClip)'>";
- for(var bh=0;bh<24;bh++){ /* 利用時間外・休園日の時間帯は暗くする */
-  if(stars[bh]<0)svg+="<rect x='"+X(bh*60).toFixed(1)+"' y='"+padT+"' width='"+hourW.toFixed(1)+"' height='"+plotH+"' fill='rgba(2,22,34,.55)'/>";
+ for(var bh=0;bh<24;bh++){ /* 時間ごとの背景色(★の色分け) */
+  svg+="<rect x='"+(X(bh*60)+0.5).toFixed(1)+"' y='"+padT+"' width='"+(hourW-1).toFixed(1)+"' height='"+plotH+"' fill='"+bandFill(stars[bh])+"'/>";
  }
+ /* 曲線の下の薄い塗り(従来どおり)。星はこの上に半透明で積む */
+ svg+="<polygon points='"+pts+" "+X(1440).toFixed(1)+","+plotBottom+" "+X(0).toFixed(1)+","+plotBottom+"' fill='var(--sea2)' opacity='0.1'/>";
  for(var lh=0;lh<24;lh++){ /* 活性★を下から縦に積み上げる */
   var lst=stars[lh],cx=(X(lh*60)+hourW/2).toFixed(1);
   if(lst<0){
-   svg+="<text x='"+cx+"' y='"+(plotBottom-6)+"' font-size='12' font-weight='700' text-anchor='middle' fill='#ffffff' opacity='0.8'>―</text>";
+   svg+="<text x='"+cx+"' y='"+(plotBottom-6)+"' font-size='12' font-weight='700' text-anchor='middle' fill='var(--sub)'>―</text>";
   }else if(lst===0){ /* 星なし: ★は積まず0だけ表示 */
-   svg+="<text x='"+cx+"' y='"+(plotBottom-6)+"' font-size='10.5' font-weight='800' text-anchor='middle' fill='#ffffff' opacity='0.75'>0</text>";
+   svg+="<text x='"+cx+"' y='"+(plotBottom-6)+"' font-size='10.5' font-weight='800' text-anchor='middle' fill='var(--bad)'>0</text>";
   }else{
    for(var si=0;si<lst;si++){
-    svg+="<text x='"+cx+"' y='"+(plotBottom-4-si*starStep).toFixed(1)+"' font-size='15.5' text-anchor='middle' fill='"+starFill(lst)+"' opacity='"+starOpacity(lst)+"'>★</text>";
+    svg+="<text x='"+cx+"' y='"+(plotBottom-4-si*starStep).toFixed(1)+"' font-size='15' text-anchor='middle' fill='"+starFill(lst)+"' opacity='"+starOpacity(lst)+"'>★</text>";
    }
-   svg+="<text x='"+cx+"' y='"+(plotBottom-18-(lst-1)*starStep).toFixed(1)+"' font-size='9.5' font-weight='800' text-anchor='middle' fill='#ffffff' stroke='#06344f' stroke-width='2.5' paint-order='stroke'>"+lst+"</text>";
+   svg+="<text x='"+cx+"' y='"+(plotBottom-17-(lst-1)*starStep).toFixed(1)+"' font-size='9.5' font-weight='800' text-anchor='middle' fill='var(--ink)' stroke='var(--card)' stroke-width='2.5' paint-order='stroke'>"+lst+"</text>";
   }
  }
  for(var th=0;th<24;th++){ /* 時間ごとの説明(ホバー用) */
@@ -2696,31 +2703,26 @@ function renderTide(){
  }
  svg+="</g>";
  [mx-span*0.15,(mx+mn)/2,mn+span*0.15].forEach(function(v){
-  svg+="<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+Y(v).toFixed(1)+"' y2='"+Y(v).toFixed(1)+"' stroke='rgba(255,255,255,.3)' stroke-dasharray='4 4'/>"+
+  svg+="<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+Y(v).toFixed(1)+"' y2='"+Y(v).toFixed(1)+"' stroke='var(--line)' stroke-dasharray='4 4'/>"+
    "<text x='"+(padL-5)+"' y='"+(Y(v)+4).toFixed(1)+"' font-size='11' text-anchor='end' fill='var(--sub)'>"+Math.round(v)+"</text>";
  });
- for(var gh=3;gh<24;gh+=3){
-  svg+="<line x1='"+X(gh*60).toFixed(1)+"' x2='"+X(gh*60).toFixed(1)+"' y1='"+padT+"' y2='"+plotBottom+"' stroke='rgba(255,255,255,.16)' stroke-dasharray='3 4'/>";
- }
  svg+="<text x='"+(padL-5)+"' y='16' font-size='11' text-anchor='end' fill='var(--sub)'>cm</text>";
  /* ★7ライン: この点線より上まで積み上がった時間が狙い目 */
  var guideY=plotBottom-4-5.5*starStep;
- svg+="<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+guideY.toFixed(1)+"' y2='"+guideY.toFixed(1)+"' stroke='#ffd97a' stroke-width='1.2' stroke-dasharray='5 3' opacity='0.85'/>"+
-  "<text x='"+(padL+5)+"' y='"+(guideY-4).toFixed(1)+"' font-size='9.5' font-weight='800' fill='#ffd97a' stroke='#06344f' stroke-width='2.5' paint-order='stroke'>★7</text>";
+ svg+="<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+guideY.toFixed(1)+"' y2='"+guideY.toFixed(1)+"' stroke='var(--sea2)' stroke-width='1.2' stroke-dasharray='5 3' opacity='0.8'/>"+
+  "<text x='"+(padL-5)+"' y='"+(guideY+3.5).toFixed(1)+"' font-size='10' font-weight='800' text-anchor='end' fill='var(--sea2)'>★7</text>";
  [[sun.sunrise,"日の出"],[sun.sunset,"日の入"]].forEach(function(x){
   svg+="<line x1='"+X(x[0]).toFixed(1)+"' x2='"+X(x[0]).toFixed(1)+"' y1='"+padT+"' y2='"+plotBottom+"' stroke='var(--gold)' stroke-dasharray='4 3'/>"+
    "<text x='"+clampX(X(x[0]))+"' y='14' font-size='11' font-weight='700' text-anchor='middle' fill='var(--gold)'>"+x[1]+" "+fmtTime(x[0])+"</text>";
  });
- /* 潮位曲線は星の上に重ねる(暗い縁取りで星と重なっても読めるように) */
- svg+="<polyline points='"+pts+"' fill='none' stroke='rgba(3,30,45,.45)' stroke-width='5.5' stroke-linejoin='round' stroke-linecap='round'/>"+
-  "<polyline points='"+pts+"' fill='none' stroke='#ffe45c' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>";
- e.highs.forEach(function(x){svg+="<circle cx='"+X(x[0]).toFixed(1)+"' cy='"+Y(x[1]).toFixed(1)+"' r='4.5' fill='#ffffff' stroke='#06344f' stroke-width='1.5'/><text x='"+clampX(X(x[0]))+"' y='"+(Y(x[1])-9).toFixed(1)+"' font-size='11.5' font-weight='700' text-anchor='middle' fill='#ffffff' stroke='#06344f' stroke-width='3' paint-order='stroke'>満潮 "+fmtTime(x[0])+"</text>"});
- e.lows.forEach(function(x){svg+="<circle cx='"+X(x[0]).toFixed(1)+"' cy='"+Y(x[1]).toFixed(1)+"' r='4.5' fill='#ffd97a' stroke='#06344f' stroke-width='1.5'/><text x='"+clampX(X(x[0]))+"' y='"+(Y(x[1])+17).toFixed(1)+"' font-size='11.5' font-weight='700' text-anchor='middle' fill='#ffffff' stroke='#06344f' stroke-width='3' paint-order='stroke'>干潮 "+fmtTime(x[0])+"</text>"});
- svg+="<rect x='"+padL+"' y='"+padT+"' width='"+(W-padL-padR)+"' height='"+plotH+"' rx='8' fill='none' stroke='var(--line)'/>";
+ /* 潮位曲線は星の上に重ねる(従来どおり青緑) */
+ svg+="<polyline points='"+pts+"' fill='none' stroke='var(--sea2)' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>";
+ e.highs.forEach(function(x){svg+="<circle cx='"+X(x[0]).toFixed(1)+"' cy='"+Y(x[1]).toFixed(1)+"' r='4.5' fill='var(--sea2)'/><text x='"+clampX(X(x[0]))+"' y='"+(Y(x[1])-9).toFixed(1)+"' font-size='11.5' font-weight='700' text-anchor='middle' fill='var(--ink)' stroke='var(--card)' stroke-width='3' paint-order='stroke'>満潮 "+fmtTime(x[0])+"</text>"});
+ e.lows.forEach(function(x){svg+="<circle cx='"+X(x[0]).toFixed(1)+"' cy='"+Y(x[1]).toFixed(1)+"' r='4.5' fill='var(--gold)'/><text x='"+clampX(X(x[0]))+"' y='"+(Y(x[1])+17).toFixed(1)+"' font-size='11.5' font-weight='700' text-anchor='middle' fill='var(--ink)' stroke='var(--card)' stroke-width='3' paint-order='stroke'>干潮 "+fmtTime(x[0])+"</text>"});
  for(var hr=0;hr<=24;hr+=3)svg+="<text x='"+Math.min(X(hr*60),W-16).toFixed(1)+"' y='"+(H-8)+"' font-size='10.5' text-anchor='middle' fill='var(--sub)'>"+hr+"時</text>";
  svg+="</svg>";
  html+="<h3>潮位グラフと活性★</h3>"+svg+
-  "<p class='note' style='margin:2px 0 0'>潮位曲線の背景に、その時間の活性★（0〜★10）の数だけ星を下から縦に積んでいます。積み上がりが高いほど活性が高く、点線（★7ライン）より上まで積み上がった★7以上が狙い目です。星の上の数字は★の数で、0は星なし、―は利用時間外・休園日です。</p>";
+  "<p class='note' style='margin:2px 0 0'>潮位曲線の背景に、その時間の活性★（0〜★10）の数だけ星を下から縦に積んでいます。積み上がりが高いほど活性が高く、点線（★7ライン）より上まで積み上がった★7以上が狙い目です。星の上の数字は★の数で、0は星なし、―は利用時間外・休園日です。背景の色も同じ★を表しています。</p>";
  /* 活性★ 1時間ごと(ヒートマップ表) */
  html+="<h3>活性★（1時間ごと・0〜★10）</h3>"+
   "<div class='star-legend' aria-label='活性★の目安'>"+
