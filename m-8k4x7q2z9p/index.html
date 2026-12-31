@@ -73,6 +73,8 @@ main{max-width:980px;margin:auto;padding:10px 10px 28px}
 .concl-spot span{font-size:.85rem;color:var(--sub);font-weight:700}
 .concl-label{font-size:1.05rem;font-weight:800;line-height:1.4}
 .concl-meta{color:var(--sub);font-size:.9rem;line-height:1.55}
+.concl-text{margin:10px 0 0;font-size:1.02rem;line-height:1.7}
+.concl-alt{margin:6px 0 0;color:var(--sub);font-size:.92rem;line-height:1.6}
 ul.top-reasons{list-style:none;margin:10px 0 0;padding:0}
 ul.top-reasons li{padding:6px 0;border-top:1px dashed var(--line)}
 ul.top-reasons .sign{font-weight:900;margin-right:8px}
@@ -196,7 +198,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 </div></div>
 
 <nav class="menu" id="mainNav" aria-label="メニュー">
-<a class="primary" href="#sec-summary">結論</a><a class="primary" href="#sec-recommend">おすすめ</a><a class="primary" href="#sec-detail">判定</a><a class="primary" href="#sec-tide">潮見表</a><a class="extra" href="#sec-best">良い日</a><a class="extra" href="#sec-catch">釣果</a><a class="extra" href="#sec-facility">施設</a><a class="extra" href="#sec-areas">エリア比較</a><a class="extra" href="#sec-terms">出典</a>
+<a class="primary" href="#sec-summary">行く？やめる？</a><a class="primary" href="#sec-recommend">おすすめ</a><a class="primary" href="#sec-detail">判定</a><a class="primary" href="#sec-tide">潮見表</a><a class="extra" href="#sec-best">良い日</a><a class="extra" href="#sec-catch">釣果</a><a class="extra" href="#sec-facility">施設</a><a class="extra" href="#sec-areas">エリア比較</a><a class="extra" href="#sec-terms">出典</a>
 <button class="more-btn" id="menuMore" type="button" aria-expanded="false">その他</button>
 </nav>
 
@@ -208,7 +210,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <button class="btn" id="todayBtn" type="button">今日へ</button>
 <button class="btn" id="fontBtn" type="button" aria-pressed="false">文字：標準</button>
 </div>
-<section class="card" id="sec-summary"><h2>結論</h2><div id="summaryBody"></div></section>
+<section class="card" id="sec-summary"><h2>行く？やめる？</h2><div id="summaryBody"></div></section>
 <section class="card" id="sec-recommend"><h2 id="recommendTitle">今日・明日のおすすめ</h2><div id="recommendBody"></div></section>
 <section class="card" id="sec-detail"><h2 id="detailTitle">判定・理由</h2><div class="daygrid" id="dayChips" aria-label="30日分の判定"></div><div id="detailBody" style="margin-top:10px"></div></section>
 <section class="card" id="sec-tide"><h2>潮見表</h2><div id="tideBody"></div></section>
@@ -2722,32 +2724,134 @@ function topWithTies(list,n){
  while(end<list.length&&list[end].j.score===cut)end++;
  return list.slice(0,end);
 }
-function conclHtml(x,dateStr,eligibleCount,ties,allBad){
- var s=x.s,j=x.j;
- var html="<div class='daybox'><div class='concl'><div class='concl-mark "+j.cls+"'>"+j.mark+"</div><div>"+
-  "<div class='concl-spot'>"+esc(s.name)+" <span>"+s.area+"・"+jpDate(dateStr)+"</span></div>"+
-  "<div class='concl-label "+j.cls+"'>"+j.label+" <span style='color:var(--sub);font-size:.9rem'>"+scoreLabel(j,true)+"</span>"+certDot(s,dateStr)+"</div>"+
-  "<div class='concl-meta'>"+timePhrase(s,dateStr,false)+" ・ "+peakText(s,dateStr,j.mark)+" ・ "+extremesLabel(s,dateStr)+"</div>"+
-  "</div></div>"+scoreBarHtml(j,true);
- if(allBad)html+="<p class='numline'><strong>候補となる釣り場がありません。</strong>表示しているのは、その中で最も点数の高い1箇所"+(ties.length>1?"（同点は"+ties.map(function(t){return esc(t.s.name)}).join("・")+"の"+ties.length+"箇所で、並び順に優劣はありません）":"")+"ですが、おすすめではありません。</p>";
- else html+="<p class='numline'>候補"+eligibleCount+"箇所の中で<b>"+(ties.length>1?"同点1位（"+ties.length+"箇所）":"1位")+"</b>です。"+(ties.length>1?"同点は"+ties.map(function(t){return esc(t.s.name)}).join("・")+"です。並び順に優劣はありません。":"")+"</p>";
- html+=reasonsHtml(j);
- var info=catchInfoFor(s,dateStr);
- if(info)html+="<p class='note' style='margin:8px 0 0'>最近の釣果："+esc(info.text.replace(/^\d{4}-\d{2}-\d{2}\s*/,""))+"（出典：<a href='"+info.url+"' target='_blank' rel='noopener'>"+esc(info.source)+"</a>）</p>";
- return html+"</div>";
+/* 結論は、選んだ釣り場について「行動・理由・狙い目」を3文程度で言い切る。
+   他の候補は後ろに1行だけ添える。利用時間・満潮干潮などの数値の羅列や、
+   判定欄と重なる理由の一覧はここには出さない。 */
+function dayWord(dateStr){
+ var diff=daysBetween(todayStr(),dateStr);
+ if(diff===0)return "今日";
+ if(diff===1)return "明日";
+ return jpDate(dateStr);
+}
+function conclFactors(sp,dateStr){
+ var bad=[],good=[],w=weatherFor(sp,dateStr);
+ var pop=w&&w.rain!==null&&w.rain!==undefined?w.rain:jmaPopFor(sp,dateStr);
+ if(dateStr===todayStr()){
+  var wn=warningNames(sp);
+  if(wn.length)bad.push([0,wn.join("・")+"が出ていること"]);
+ }
+ if(w&&w.thunder)bad.push([0,"雷の予報があること"]);
+ if(w){
+  if(w.wind>=8)bad.push([1,"風が強いこと（最大約"+Math.round(w.wind)+"m/s）"]);
+  else if(w.wind>=6)bad.push([2,"風が少し強いこと（最大約"+Math.round(w.wind)+"m/s）"]);
+  else good.push([3,"風が弱いこと（最大約"+Math.round(w.wind)+"m/s）"]);
+  if(leewardInfo(sp,w)&&w.wind>=4)good.push([2,"風裏で少し楽なこと"]);
+ }
+ var wave=waveFor(sp,dateStr);
+ if(wave!==null){
+  if(wave>=2)bad.push([1,"波が高いこと（約"+wave+"m）"]);
+  else if(wave>=1)bad.push([2,"波が少し高いこと（約"+wave+"m）"]);
+  else good.push([4,"波が穏やかなこと"]);
+ }
+ if(pop!==null&&pop!==undefined){
+  if(pop>=70)bad.push([1,"雨が降りやすいこと（降水確率 最大"+pop+"%）"]);
+  else if(pop>=40)bad.push([3,"雨の心配があること（降水確率 最大"+pop+"%）"]);
+  else good.push([4,"雨の心配が少ないこと（降水確率 最大"+pop+"%）"]);
+ }else if(w&&w.precip!==null&&w.precip!==undefined){
+  if(w.precip>=15)bad.push([1,"雨が多いこと（約"+w.precip+"mm）"]);
+  else if(w.precip>=5)bad.push([3,"雨の心配があること（約"+w.precip+"mm）"]);
+ }
+ var river=riverInfo(sp,dateStr);
+ if(river)bad.push([2,river.river+"の河口"+(river.tier>=2?"":"近く")+"で濁りの心配があること"]);
+ var peak=peakStar(sp,dateStr),peakHr=peakHour(sp,dateStr);
+ if(peak>=7)good.push([1,"活性★"+peak+"まで上がる時間帯があること"]);
+ else if(peak>=0&&peak<=2)bad.push([3,"活性★が上がる時間帯がほとんどないこと（最大★"+peak+"）"]);
+ else if(peak>=3&&peak<=4)bad.push([4,"活性★は最大でも★"+peak+"にとどまること"]);
+ var mz=mazumeOverlap(sp,dateStr);
+ if(mz.morning>=60&&mz.evening>=60)good.push([2,"朝夕のマヅメを狙えること"]);
+ else if(mz.total>=120)good.push([2,(mz.morning>=mz.evening?"朝":"夕方")+"のマヅメを狙えること"]);
+ else if(mz.total<60)bad.push([4,"利用時間内にマヅメがあまり入らないこと"]);
+ var ts=tideSizeInfo(sp,dateStr);
+ if(ts.type==="大潮"||ts.type==="中潮")good.push([5,"潮が大きいこと（"+ts.type+"）"]);
+ else if(ts.type==="小潮"||ts.type==="長潮")bad.push([5,"潮が小さいこと（"+ts.type+"）"]);
+ var wt=waterFor(sp,dateStr);
+ if(wt!==null&&wt<12)bad.push([6,"水温が低いこと（約"+wt.toFixed(1)+"℃）"]);
+ else if(wt!==null&&wt>=15&&wt<28)good.push([6,"水温が約"+wt.toFixed(1)+"℃で良さそうなこと"]);
+ function pick(list){return list.sort(function(a,b){return a[0]-b[0]}).slice(0,2).map(function(x){return x[1]})}
+ return{bad:pick(bad),good:pick(good),peak:peak,peakHr:peakHr};
+}
+function conclusionSentences(sp,dateStr,j){
+ var day=dayWord(dateStr);
+ if(sp.type==="nofish")
+  return ["ここは釣り禁止のため、行くことはできません。","別の釣り場を選んでください。"];
+ var closed=closedReason(sp,dateStr);
+ if(closed)
+  return [day+"は休園のため行けません（"+closed+"）。","別の日か、別の釣り場を選んでください。"];
+ var f=conclFactors(sp,dateStr),sentences=[];
+ if(j.cert.level==="tide"){
+  if(j.mark==="◇")sentences.push(day+"は天気予報がまだないため、決めるのは予報が出てからが良さそうです。");
+  else if(j.mark==="◐")sentences.push(day+"は天気予報がまだなく、潮だけでは条件次第の目安です。");
+  else sentences.push(day+"は天気予報がまだなく、潮だけでも弱めの目安です。見送り寄りで考えてください。");
+  var tideFactors=j.mark==="▽"?f.bad:f.good;
+  if(tideFactors.length)sentences.push("理由は、"+tideFactors.join("と")+"です。");
+  if(j.mark!=="▽"&&f.peak>=5)
+   sentences.push("行く前提なら、狙い目は"+f.peakHr+"時台（★"+f.peak+"）です。");
+  return sentences;
+ }
+ if(j.mark==="◎")sentences.push(day+"は行くのがおすすめです。");
+ else if(j.mark==="○")sentences.push(day+"は行っても良さそうです。");
+ else if(j.mark==="△")sentences.push(day+"は条件次第です。無理のない範囲でどうぞ。");
+ else sentences.push(day+"は見送りが無難です。");
+ if(j.mark==="◎"||j.mark==="○"){
+  if(f.good.length)sentences.push("理由は、"+f.good.join("と")+"です。");
+  var caution=f.bad.length?f.bad[0].replace(/こと$/,"")+"点にはご注意ください。":"";
+  if(f.peak>=5&&caution)
+   sentences.push("狙い目は"+f.peakHr+"時台（★"+f.peak+"）ですが、"+caution);
+  else if(f.peak>=5)sentences.push("狙い目は"+f.peakHr+"時台（★"+f.peak+"）です。");
+  else if(caution)sentences.push("ただし、"+caution);
+ }else{
+  if(f.bad.length)sentences.push("理由は、"+f.bad.join("と")+"です。");
+  else if(f.good.length)sentences.push("理由は、"+f.good.join("と")+"ですが、決め手には欠けます。");
+  else sentences.push("条件がそろっていない日です。");
+  if(j.mark==="△"&&f.peak>=3)
+   sentences.push("行くなら"+f.peakHr+"時台を中心に、短めが良さそうです。");
+ }
+ return sentences;
+}
+function conclusionAltText(sp,dateStr,j,r){
+ var selfEligible=isEligible(sp,j);
+ var others=r.eligible.filter(function(x){return x.s.id!==sp.id});
+ if(others.length){
+  var top=others[0];
+  if(selfEligible&&j.score>=top.j.score){
+   var ties=others.filter(function(x){return x.j.score===j.score});
+   return ties.length?"同じ点数の候補は"+ties.map(function(x){return x.s.name}).join("・")+"です。":"";
+  }
+  var w=weatherFor(top.s,dateStr);
+  var lee=!!(w&&leewardInfo(top.s,w)&&w.wind>=4);
+  var name=(lee?"風裏の":"")+top.s.name;
+  var peak=peakStar(top.s,dateStr),hr=peakHour(top.s,dateStr);
+  var timeText=peak>=5?"。狙い目は"+hr+"時台です":"";
+  if(j.cert.level==="tide"||top.j.cert.level==="tide")
+   return "ほかの候補では、潮の目安で"+name+"（"+top.s.area+"）が上です。";
+  if(!selfEligible)
+   return "行くなら、"+name+"（"+top.s.area+"・"+top.j.score+"点）の方が"+
+    (top.j.mark==="△"?"まだ":"")+"良さそうです"+timeText+"。";
+  return "ほかの候補では、"+name+"（"+top.s.area+"・"+top.j.score+"点）が一番です"+timeText+"。";
+ }
+ return selfEligible?"":"ほかの釣り場も、おすすめできる所はありません。";
 }
 function renderSummary(){
- var ds=state.date,r=rankedForDay(ds);
- var box=document.getElementById("summaryBody");
- if(r.eligible.length){
-  var ties=r.eligible.filter(function(x){return x.j.score===r.eligible[0].j.score});
-  box.innerHTML=conclHtml(r.eligible[0],ds,r.eligible.length,ties,false);
- }else if(r.relative.length){
-  var rties=r.relative.filter(function(x){return x.j.score===r.relative[0].j.score});
-  box.innerHTML=conclHtml(r.relative[0],ds,0,rties,true);
- }else{
-  box.innerHTML="<div class='daybox'><p style='margin:0'><strong>対象となる釣り場がありません。</strong></p></div>";
- }
+ var ds=state.date,s=spot(),j=judge(s,ds),r=rankedForDay(ds);
+ var alt=conclusionAltText(s,ds,j,r);
+ var html="<div class='daybox'><div class='concl'><div class='concl-mark "+j.cls+"'>"+j.mark+"</div><div>"+
+  "<div class='concl-spot'>"+esc(s.name)+" <span>"+s.area+"・"+jpDate(ds)+"</span></div>"+
+  "<div class='concl-label "+j.cls+"'>"+j.label+
+  (j.isClosed?"":" <span style='color:var(--sub);font-size:.9rem'>"+scoreLabel(j,true)+"</span>"+certDot(s,ds))+
+  "</div></div></div>"+scoreBarHtml(j,true)+
+  "<p class='concl-text'>"+esc(conclusionSentences(s,ds,j).join(""))+"</p>"+
+  (alt?"<p class='concl-alt'>"+esc(alt)+"</p>":"")+"</div>";
+ document.getElementById("summaryBody").innerHTML=html;
 }
 function recommendBlock(title,dateStr,r){
  r=r||rankedForDay(dateStr);
