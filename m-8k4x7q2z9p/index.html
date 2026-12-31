@@ -18,6 +18,25 @@
 html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;font-size:16px;line-height:1.6;padding-bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 html.large,body.large{font-size:18.5px}
+html.small,body.small{font-size:14.5px}
+/* 文字「小」は本文中心。本文の下限は14.5pxとし、もともと小さい補助文字・操作部は標準時より小さくしない */
+body.small .note,body.small .sec-sub,body.small footer,body.small .sticky-legend,body.small .star-legend,body.small .hourly-legend,body.small .row-name small,body.small .row-mark{font-size:13px}
+body.small .hero .meta,body.small .paid-badge,body.small .move-hint,body.small .htime small{font-size:12.5px}
+body.small .bad-badge,body.small .warn-badge{font-size:12px}
+body.small .controls label,body.small .controls .field,body.small .score-scale,body.small .starheat .sh .sh-h,body.small .starheat .sh .sh-n,body.small #bestBody .chip .rc-score{font-size:11.5px}
+body.small .controls select{font-size:15px}
+body.small #dateBtn{font-size:14px}
+body.small .date-option{font-size:16px}
+body.small .btn,body.small .chip{font-size:14.5px}
+body.small nav.menu a,body.small nav.menu .more-btn{font-size:13px}
+body.small .daycell .dc-tide{font-size:10.5px}
+body.small .daycell .dc-score{font-size:9.6px}
+body.small .daycell .dc-sub.long .dc-score{font-size:8.6px}
+body.small .daycell .dc-sub.long .dc-tide{font-size:9.3px}
+body.small .hchip{font-size:13.5px}
+body.small table.metric .src,body.small table.tbl .src,body.small .starheat .sh .sh-s{font-size:12.8px}
+/* 選択中の文字サイズは、文字そのものと✓、枠で示す(色だけに頼らない) */
+#fontBtn{border-color:var(--sea2);box-shadow:inset 0 0 0 1.5px var(--sea2);font-weight:800}
 button{font:inherit;color:inherit}
 a{color:var(--sea2)}
 :focus-visible{outline:3px solid var(--sea2);outline-offset:2px;border-radius:6px}
@@ -298,7 +317,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>今日〜7日目は点数、8〜15日目は「仮」の点数、16〜30日目は潮の目安です</span><span>天気は予報です。空欄は予報なし</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回／天気は傾向</span><span><span class="dot dot-tide"></span>潮の目安</span></div>
 </details>
 <button class="btn" id="todayBtn" type="button">今日へ</button>
-<button class="btn" id="fontBtn" type="button" aria-pressed="false">文字：標準</button>
+<button class="btn" id="fontBtn" type="button" aria-label="文字サイズ：標準。タップすると大に切り替わります">文字：標準 ✓</button>
 </div>
 <section class="card" id="sec-summary"><h2>行く？やめる？</h2><div id="summaryBody"></div></section>
 <section class="card" id="sec-recommend"><h2 id="recommendTitle">今日・明日のおすすめ</h2><div id="recommendBody"></div></section>
@@ -2187,7 +2206,7 @@ function loadLastSpotId(){
 function saveLastSpotId(){
  try{window.localStorage.setItem(LAST_SPOT_KEY,state.spotId)}catch(e){}
 }
-var state={spotId:loadLastSpotId(),date:null,large:false};
+var state={spotId:loadLastSpotId(),date:null,fontSize:"standard"};
 function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function todayStr(){return new Date().toLocaleString("sv-SE",{timeZone:"Asia/Tokyo"}).slice(0,10)}
 function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
@@ -4415,9 +4434,15 @@ document.getElementById("todayBtn").addEventListener("click",function(){
  state.date=todayStr();renderAll();
 });
 document.getElementById("fontBtn").addEventListener("click",function(){
- state.large=!state.large;document.body.classList.toggle("large",state.large);
- document.documentElement.classList.toggle("large",state.large);
- this.textContent=state.large?"文字：大":"文字：標準";this.setAttribute("aria-pressed",String(state.large));
+ var order=["small","standard","large"],labels={small:"小",standard:"標準",large:"大"};
+ var next=order[(order.indexOf(state.fontSize)+1)%order.length];
+ state.fontSize=next;
+ document.body.classList.toggle("small",next==="small");
+ document.body.classList.toggle("large",next==="large");
+ document.documentElement.classList.toggle("small",next==="small");
+ document.documentElement.classList.toggle("large",next==="large");
+ this.textContent="文字："+labels[next]+" ✓";
+ this.setAttribute("aria-label","文字サイズ："+labels[next]+"。タップすると"+labels[order[(order.indexOf(next)+1)%order.length]]+"に切り替わります");
  updateStickyHeight();
 });
 /* スマホの下部メニュー: 「その他」で全項目を開く。現在位置も示す。 */
