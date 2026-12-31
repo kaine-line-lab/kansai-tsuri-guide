@@ -111,7 +111,7 @@ main{max-width:980px;margin:auto;padding:10px 10px 28px}
 .sticky-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem;color:var(--sub);padding:2px 14px 12px;line-height:1.6}
 .sticky-legend b{font-size:.95rem}
 /* ---------- judgment colors ---------- */
-.j-ex{color:var(--good)}.j-ok{color:var(--sea2)}.j-mid{color:var(--warn)}.j-no{color:var(--bad)}.j-closed{color:#54707e}.star-text-low{color:#54707e}.star-text-none{color:var(--sub)}
+.j-ex{color:var(--good)}.j-ok{color:var(--sea2)}.j-mid{color:var(--warn)}.j-no{color:var(--bad)}.j-closed{color:#54707e}.star-text-low{color:#54707e}
 @media(prefers-color-scheme:dark){.j-closed{color:#9db4bd}.star-text-low{color:#9db4bd}}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-left:5px}
 .dot-full{background:var(--good)}.dot-part{background:var(--gold)}.dot-tide{background:#9db4bd}
@@ -223,7 +223,7 @@ svg.tide{width:100%;height:auto;display:block}
 .star-legend{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px;font-size:.82rem}
 .star-legend span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--chip);font-weight:700;white-space:nowrap}
 .star-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.sw-ex{background:#0e8a94}.sw-ok{background:#3da35d}.sw-mid{background:#e3a008}.sw-low{background:#8a9ba3}.sw-none{background:transparent;box-shadow:inset 0 0 0 1.5px #8a9ba3}
+.sw-ex{background:#0e8a94}.sw-ok{background:#3da35d}.sw-mid{background:#e3a008}.sw-low{background:#8a9ba3}
 .starheat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
 .starheat .sh{border-radius:10px;padding:6px 1px 5px;text-align:center;line-height:1.3;background:var(--track)}
 .starheat .sh .sh-h{display:block;font-size:.72rem;color:var(--sub);font-weight:700}
@@ -232,10 +232,9 @@ svg.tide{width:100%;height:auto;display:block}
 table.tbl .src{color:var(--sub);font-size:.82rem;font-weight:700}
 .starheat .sh.sb-ex{background:rgba(11,107,116,.2)}.starheat .sh.sb-ok{background:rgba(20,122,77,.22)}
 .starheat .sh.sb-mid{background:rgba(168,116,8,.24)}.starheat .sh.sb-low{background:rgba(120,140,150,.26)}
-.starheat .sh.sb-none{background:rgba(120,140,150,.08);box-shadow:inset 0 0 0 1px var(--line)}
 .starheat .sh.off{opacity:.55}
 .star-num.sb-ex{color:var(--sea2)}.star-num.sb-ok{color:var(--good)}
-.star-num.sb-mid{color:var(--warn)}.star-num.sb-low{color:#54707e}.star-num.sb-none{color:var(--sub)}
+.star-num.sb-mid{color:var(--warn)}.star-num.sb-low{color:#54707e}
 @media(prefers-color-scheme:dark){.star-num.sb-low{color:#9db4bd}}
 .starheat .sh.candidate{box-shadow:inset 0 0 0 2px var(--good)}
 /* ---------- 時間帯別の天気(潮見表と同じ時間軸) ---------- */
@@ -2816,7 +2815,7 @@ function riverInfo(sp,dateStr){
  else pts=info.tier>=2?4:3;
  return{tier:info.tier,river:info.river,eff:Math.round(eff*10)/10,pts:pts,parts:parts};
 }
-/* 活性★(1時間ごと・0〜★10、0は星なし)と狙い目。目安は starLabel 参照 */
+/* 活性★(1時間ごと・★0〜10)と狙い目。目安は starLabel 参照 */
 function activity(sp,dateStr,hour){
  var h=hours(sp,dateStr);if(hour<h[0]||hour>=h[1])return 0;
  var lv0=tideLevel(sp,dateStr,hour),lv1=tideLevel(sp,dateStr,hour+1);
@@ -2950,47 +2949,44 @@ function certDot(sp,dateStr){
  if(tier===2)return '<span class="dot dot-part" role="img" aria-label="天気は傾向です。近づくと変わります" title="天気は傾向です。近づくと変わります"></span>';
  return '<span class="dot dot-'+c.level+'" role="img" aria-label="'+c.label+'" title="'+c.label+'"></span>'}
 
-/* 戻り値: -1=利用時間外・休園・釣り不可(表示は「―」) / 0=星なし / 1〜10=★の数 */
+/* 戻り値: -1=利用時間外・休園・釣り不可(表示は「―」) / 0〜10=★の数 */
 function starOf(sp,dateStr,hour){
  var h=hours(sp,dateStr);
  if(sp.type==="nofish"||closedReason(sp,dateStr)||hour<h[0]||hour>=h[1])return -1;
  /* activity の素点(おおむね0〜5)を2倍して0〜★10に換算する。
-    素点0.25未満は0(星なし)。★7以上(素点3.25以上)が狙い目、
+    素点0.25未満は★0。★7以上(素点3.25以上)が狙い目、
     ★10(素点4.75以上)はマヅメと潮の動き(流れのある場所は流れも)が
     そろった時間だけに出る厳しめの上限。 */
  return Math.max(0,Math.min(10,Math.round(activity(sp,dateStr,hour)*2)));
 }
 function peakStar(sp,dateStr){return starOf(sp,dateStr,peakHour(sp,dateStr))}
-/* 活性★の目安(4段階。0は星なしの別枠):
+/* 活性★の目安(4段階):
    ★9〜10=ピークタイム / ★7〜8=釣れやすい / ★5〜6=普通 /
-   ★1〜4=きびしめ / 0=星なし */
+   ★0〜4=きびしめ */
 function starLabel(st){
  if(st>=9)return"ピークタイム";
  if(st>=7)return"釣れやすい";
  if(st>=5)return"普通";
- if(st>=1)return"きびしめ";
- if(st===0)return"星なし";
+ if(st>=0)return"きびしめ";
  return"";
 }
 function starBandCls(st){
  if(st>=9)return"sb-ex";
  if(st>=7)return"sb-ok";
  if(st>=5)return"sb-mid";
- if(st>=1)return"sb-low";
- if(st===0)return"sb-none"; /* 0は星なしの別枠 */
+ if(st>=0)return"sb-low";
  return"";
 }
 function starTextCls(st){
  if(st>=9)return"j-ok";
  if(st>=7)return"j-ex";
  if(st>=5)return"j-mid";
- if(st>=1)return"star-text-low";
- if(st===0)return"star-text-none"; /* 0は星なしの別枠 */
+ if(st>=0)return"star-text-low";
  return"";
 }
 function starName(st){
  if(st<0)return"―";
- return"★"+st+"/10"; /* 0も星なしの別枠として★0/10と併記する */
+ return"★"+st+"/10";
 }
 /* 表示はラベル中心。星は★8/10の数値併記だけにする */
 function starLabelText(st){
@@ -4011,7 +4007,7 @@ function activityReasonText(sp,dateStr,stars){
  }
  /* 狙い目の時間帯だけを短く言う。風・波・マヅメなどの理由は判定欄に一本化する。 */
  var bandText=bands.map(bandLabel).join("と");
- if(peak===0)return "活性が上がる時間帯はありません（星なし・★0/10）。";
+ if(peak===0)return "活性が上がる時間帯はありません（"+starLabelText(peak)+"）。";
  if(peak<=4)return "最も高いのは"+bandText+"で、最大は"+starLabelText(peak)+"です。";
  return "狙い目は"+bandText+"です（最大 "+starLabelText(peak)+"）。";
 }
@@ -4045,7 +4041,7 @@ function renderTide(){
  }else{
  /* 潮位グラフ(SVG): 無料版のグラフにそろえる(カード色の背景に
     時間ごとの★の色分けを敷き、1時間に1本、4段階の色の棒で活性を示す。
-    0は星なしの別枠で、底に小さな輪郭だけ)。潮位曲線だけは棒の前面に
+    ★0はきびしめの色で、底に小さな棒だけ)。潮位曲線だけは棒の前面に
     出して読みやすくし、時刻・満潮・干潮などの文字も前面に置いて
     カード色の縁取りで読みやすくする */
  var W=380,H=292,padL=40,padR=8,padT=32,padB=30;
@@ -4061,17 +4057,16 @@ function renderTide(){
  var stars=[];for(var sh=0;sh<24;sh++)stars.push(starOf(s,ds,sh));
  function starFill(st){ /* ★の色分け(無料版・凡例と同じ4段階) */
   if(st>=9)return"#0e8a94";if(st>=7)return"#3da35d";
-  if(st>=5)return"#e3a008";return"#8a9ba3"; /* ★1〜4 きびしめ */
+  if(st>=5)return"#e3a008";return"#8a9ba3"; /* ★0〜4 きびしめ */
  }
  function bandFill(st){ /* 背景の色分けも無料版と同じ4段階 */
   if(st<0)return"rgba(120,140,150,.16)";
-  if(st===0)return"rgba(120,140,150,.06)"; /* 0は星なしの別枠 */
   if(st>=9)return"rgba(14,138,148,.16)";if(st>=7)return"rgba(61,163,93,.15)";
   if(st>=5)return"rgba(227,160,8,.17)";
-  return"rgba(138,155,163,.18)"; /* ★1〜4 きびしめ */
+  return"rgba(138,155,163,.18)"; /* ★0〜4 きびしめ */
  }
  var hourW=(W-padL-padR)/24;
- var svg="<svg class='tide' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='潮位グラフ。1時間ごとの"+starLbl+"を4段階の色の棒で表示しています（ピークタイム、釣れやすい、普通、きびしめ。0は星なし）'>"+
+ var svg="<svg class='tide' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='潮位グラフ。1時間ごとの"+starLbl+"を4段階の色の棒で表示しています（ピークタイム、釣れやすい、普通、きびしめ）'>"+
   "<defs><clipPath id='tideClip'><rect x='"+padL+"' y='"+padT+"' width='"+(W-padL-padR)+"' height='"+plotH+"'/></clipPath></defs>";
  svg+="<g clip-path='url(#tideClip)'>";
  for(var bh=0;bh<24;bh++){ /* 時間ごとの背景色(★の色分け) */
@@ -4082,8 +4077,8 @@ function renderTide(){
  for(var bb=0;bb<24;bb++){ /* 活性の棒。潮位曲線だけはこの前面に重ねる */
   var bcx=(X(bb*60)+hourW/2).toFixed(1);
   if(stars[bb]<0)continue; /* -1=時間外は棒なし(―は前面で表示) */
-  if(stars[bb]===0){ /* 0は星なしの別枠: 棒を立てず、底に小さな輪郭だけ */
-   svg+="<rect x='"+(bcx-(hourW-4)/2).toFixed(1)+"' y='"+(plotBottom-7)+"' width='"+(hourW-4).toFixed(1)+"' height='5' rx='2' fill='none' stroke='#8a9ba3' stroke-width='1.2'/>";
+  if(stars[bb]===0){ /* ★0もきびしめ: 底にきびしめの色の小さな棒だけ */
+   svg+="<rect x='"+(bcx-(hourW-4)/2).toFixed(1)+"' y='"+(plotBottom-7)+"' width='"+(hourW-4).toFixed(1)+"' height='5' rx='2' fill='"+starFill(0)+"' opacity='0.85'/>";
   }else{ /* 1時間に1本、4段階の色の棒。高さで上がり下がりを示す */
    var barH=stars[bb]*starStep;
    svg+="<rect x='"+(bcx-(hourW-4)/2).toFixed(1)+"' y='"+(plotBottom-2-barH).toFixed(1)+"' width='"+(hourW-4).toFixed(1)+"' height='"+barH.toFixed(1)+"' rx='3' fill='"+starFill(stars[bb])+"' opacity='0.85'/>";
@@ -4113,7 +4108,8 @@ function renderTide(){
   var lst=stars[lh],cx=(X(lh*60)+hourW/2).toFixed(1);
   if(lst<0){
    svg+="<text x='"+cx+"' y='"+(plotBottom-6)+"' font-size='12' font-weight='700' text-anchor='middle' fill='var(--sub)' stroke-width='4'"+halo+">―</text>";
-  }else if(lst===0){ /* 0は星なし。数字は表示せず、底の輪郭だけ */
+  }else if(lst===0){ /* ★0は底の小さな棒の上に0を表示する */
+   svg+="<text x='"+cx+"' y='"+(plotBottom-11)+"' font-size='9.5' font-weight='800' text-anchor='middle' fill='var(--ink)' stroke-width='5'"+halo+">0</text>";
   }else{
    svg+="<text x='"+cx+"' y='"+(plotBottom-6-lst*starStep).toFixed(1)+"' font-size='9.5' font-weight='800' text-anchor='middle' fill='var(--ink)' stroke-width='5'"+halo+">"+lst+"</text>";
   }
@@ -4143,8 +4139,7 @@ function renderTide(){
   "<span><i class='sw sw-ex'></i>ピークタイム ★9〜10/10</span>"+
   "<span><i class='sw sw-ok'></i>釣れやすい ★7〜8/10</span>"+
   "<span><i class='sw sw-mid'></i>普通 ★5〜6/10</span>"+
-  "<span><i class='sw sw-low'></i>きびしめ ★1〜4/10</span>"+
-  "<span><i class='sw sw-none'></i>星なし ★0/10</span></div>"+
+  "<span><i class='sw sw-low'></i>きびしめ ★0〜4/10</span></div>"+
   "<div class='starheat'>";
  for(var h2=0;h2<24;h2++){
   var st=starOf(s,ds,h2);
