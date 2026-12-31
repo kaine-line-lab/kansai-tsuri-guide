@@ -22,7 +22,7 @@ html.small,body.small{font-size:14.5px}
 /* 文字「小」は本文中心。本文の下限は14.5pxとし、もともと小さい補助文字・操作部は標準時より小さくしない */
 body.small .note,body.small .sec-sub,body.small footer,body.small .sticky-legend,body.small .star-legend,body.small .hourly-legend,body.small .row-name small,body.small .row-mark{font-size:13px}
 body.small .hero .meta,body.small .paid-badge,body.small .move-hint,body.small .htime small{font-size:12.5px}
-body.small .bad-badge,body.small .warn-badge{font-size:12px}
+body.small .bad-badge,body.small .warn-badge,body.small .ok-badge{font-size:12px}
 body.small .controls label,body.small .controls .field,body.small .score-scale,body.small .starheat .sh .sh-h,body.small .starheat .sh .sh-n,body.small #bestBody .chip .rc-score{font-size:11.5px}
 body.small .controls select{font-size:15px}
 body.small #dateBtn{font-size:14px}
@@ -181,6 +181,10 @@ table.metric .src{color:var(--sub);font-size:.8rem}
 .row-mark b{display:block;font-size:1.3rem;line-height:1.25}
 .bad-badge{font-size:.74rem;color:var(--bad);font-weight:800;border:1px solid var(--bad);border-radius:999px;padding:0 7px;white-space:nowrap}
 .warn-badge{font-size:.74rem;color:var(--warn);font-weight:800;border:1px solid var(--warn);border-radius:999px;padding:0 7px;white-space:nowrap}
+.ok-badge{font-size:.74rem;color:var(--good);font-weight:800;border:1px solid var(--good);border-radius:999px;padding:0 7px;white-space:nowrap}
+.src-line{color:var(--sub);font-size:.86rem;margin:10px 0 0;line-height:1.6;border-top:1px solid var(--line);padding-top:8px}
+.paid-scope{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.paid-scope span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--chip);font-weight:700;font-size:.86rem;white-space:nowrap}
 .alertbox{border:1.5px solid var(--bad);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:700}
 .stalebox{border:1.5px solid var(--warn);border-radius:12px;padding:10px 12px;margin:0 0 10px}
 /* ---------- 30-day calendar grid ---------- */
@@ -364,7 +368,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <section class="card" id="sec-best"><h2 id="bestTitle">この釣り場ならいつが良い？</h2><div id="bestBody"></div></section>
 <section class="card" id="sec-areas"><h2>エリアごとの1位</h2><p class="sec-sub" id="areasSub"></p><div id="areasBody"></div></section>
 <section class="card" id="sec-facility"><h2>施設情報</h2><div id="facilityBody"></div></section>
-<section class="card" id="sec-how"><h2>使い方</h2><p class="note" style="margin-top:0">釣り場と日付を選ぶと、判定と狙い目の時間帯が見られます。</p></section>
+<section class="card" id="sec-how"><h2>使い方</h2><p class="note" style="margin-top:0">釣り場と日付を選ぶと、判定と狙い目の時間帯が見られます。</p><p style="margin:10px 0 0"><b>有料版で見られるもの</b></p><div class="paid-scope"><span>30日分の判定</span><span>時間帯別の天気</span><span>最近の釣果</span><span>施設情報</span><span>エリア比較</span><span>判定の内訳</span></div><p class="note" style="margin:0">週末レポート・釣果通知は2027年2月開始予定です（まだ始まっていません）。</p></section>
 <section class="card" id="sec-terms"><h2>出典と注意</h2>
 <p class="note" id="forecastStatus" style="margin-top:0"></p>
 <ul class="terms">
@@ -3685,8 +3689,40 @@ function decisiveLine(sp,dateStr,j){
  else if(j.tier===1&&j.cert.level==="tide")text+="天気予報はまだありません。";
  return text;
 }
-/* 狙える魚は各釣り場の主な魚種(通年の目安)から、向く釣り方はその魚に合う
-   一般的な釣り方を短く示す。釣れる保証の言い方はせず、その日の活性と結び付ける。 */
+/* 狙える魚は各釣り場の主な魚種から、選んだ日付の月に時期が合うものだけを出す。
+   時期外れの魚は出さず、釣れる保証の言い方もしない。向く釣り方は、その時期の
+   魚に合う一般的な釣り方を短く示し、その日の活性と結び付ける。
+   時期は関西の岸釣りの一般的な目安(月)。通年の魚は全月に入れる。 */
+var FISH_SEASON={
+ "アジ":[1,2,3,4,5,6,7,8,9,10,11,12],"イワシ":[5,6,7,8,9,10,11,12],
+ "サバ":[4,5,6,7,8,9,10,11,12,1],"コノシロ":[9,10,11,12,1,2],"サッパ":[5,6,7,8,9,10,11],
+ "サヨリ":[3,4,5,9,10,11,12],"ツバス":[6,7,8,9,10,11],"ハマチ":[7,8,9,10,11,12],
+ "メジロ":[9,10,11,12,1],"ブリ":[11,12,1,2],"サゴシ":[9,10,11,12],"サワラ":[9,10,11,12],
+ "タチウオ":[7,8,9,10,11,12],"カマス":[9,10,11,12,1],"マダイ":[4,5,6,7,8,9,10,11,12],
+ "チヌ":[1,2,3,4,5,6,7,8,9,10,11,12],"キビレ":[4,5,6,7,8,9,10,11],
+ "グレ":[10,11,12,1,2,3,4,5],"メジナ":[10,11,12,1,2,3,4,5],"ヘダイ":[5,6,7,8,9,10,11],
+ "アイゴ":[6,7,8,9,10,11],"シーバス":[1,2,3,4,5,6,7,8,9,10,11,12],
+ "スズキ":[1,2,3,4,5,6,7,8,9,10,11,12],"ハネ":[1,2,3,4,5,6,7,8,9,10,11,12],
+ "セイゴ":[1,2,3,4,5,6,7,8,9,10,11,12],"メバル":[11,12,1,2,3,4,5,6],
+ "ガシラ":[1,2,3,4,5,6,7,8,9,10,11,12],"カサゴ":[1,2,3,4,5,6,7,8,9,10,11,12],
+ "アコウ":[5,6,7,8,9,10,11],"ベラ":[5,6,7,8,9,10,11],"カワハギ":[9,10,11,12,1],
+ "コブダイ":[11,12,1,2,3,4,5,6],"カンダイ":[11,12,1,2,3,4,5,6],
+ "キス":[5,6,7,8,9,10],"カレイ":[11,12,1,2,3,4],"ハゼ":[6,7,8,9,10,11],
+ "マゴチ":[5,6,7,8,9,10],"アオリイカ":[4,5,6,9,10,11,12],"マダコ":[6,7,8,9],
+ "ウナギ":[5,6,7,8,9,10]
+};
+function seasonalFish(sp,dateStr){
+ var month=+dateStr.slice(5,7),out=[];
+ sp.fish.split("、").forEach(function(entry){
+  entry.split(/[〜・]/).forEach(function(name){
+   name=name.trim();
+   var months=FISH_SEASON[name];
+   /* 時期表にない魚は断定せず出さない */
+   if(months&&months.indexOf(month)>=0&&out.indexOf(name)<0)out.push(name);
+  });
+ });
+ return out;
+}
 var FISH_METHODS=[
  [/アジ|イワシ|サバ|コノシロ|サッパ|サヨリ/,"サビキ釣り"],
  [/ブリ|ハマチ|メジロ|ツバス|サゴシ|サワラ|タチウオ|カマス/,"ショアジギング・ノマセ釣り"],
@@ -3700,7 +3736,8 @@ var FISH_METHODS=[
  [/ウナギ/,"ぶっ込み釣り"]
 ];
 function fishMethodHtml(sp,dateStr,j){
- var fish=sp.fish.split("、"),shown=fish.slice(0,5).join("、")+(fish.length>5?" ほか":"");
+ var fish=seasonalFish(sp,dateStr),month=+dateStr.slice(5,7);
+ var shown=fish.length?fish.slice(0,5).join("、")+(fish.length>5?" ほか":""):"この時期に目安として出せる魚は確認できていません";
  var methods=[];
  fish.forEach(function(name){
   FISH_METHODS.forEach(function(rule){
@@ -3718,8 +3755,9 @@ function fishMethodHtml(sp,dateStr,j){
   else tie="時間帯は下の潮見表で確認してください。";
  }
  return "<div class='fishbox'>"+
-  "<p><b>狙える魚</b>（通年の目安）　"+esc(shown)+"</p>"+
+  "<p><b>狙える魚</b>（"+month+"月の時期の目安）　"+esc(shown)+"</p>"+
   (methods.length?"<p><b>向く釣り方</b>　"+esc(methods.join("／"))+"。"+esc(tie)+"</p>":"")+
+  "<p class='note' style='margin:0'>時期の目安です。釣果を保証するものではありません。</p>"+
   "</div>";
 }
 function dangerNoteHtml(sp,dateStr,j){
@@ -3824,6 +3862,19 @@ function renderDayChips(){
    "<span class='dc-tide "+tideCls(ds)+"'>"+tideType(ds)+"</span></span></button>";
  }).join("");
 }
+/* 判定の根拠は、出典と更新・確認の日時だけを短く1行で示す */
+function basisLineHtml(sp,dateStr,j){
+ var w=weatherFor(sp,dateStr),weatherText;
+ if(w)weatherText="天気 "+(w.source==="ECMWF"?"ECMWF":"MET Norway")+(forecastState.fetchedAt?"（取得 "+forecastState.fetchedAt+"）":fallbackUsable()?"（前回の予報 "+FALLBACK_AT+"）":"")+(w.stale?"・前回取得分":"");
+ else weatherText="天気 "+weatherMissingText(dateStr).replace(/。$/,"");
+ var wt=waterFor(sp,dateStr);
+ var waterText=wt!==null?"水温 Copernicus Marine"+(waterState.filledThrough?"（"+jpDate(waterState.filledThrough)+"まで取得）":"")+(waterStaleFor(sp,dateStr)?"・前回取得":"")
+  :"水温 時期推定（実データなし）";
+ var info=catchRecordFor(sp,dateStr);
+ var catchText=info?"釣果 "+info.kind+"「"+info.source+"」"+jpDate(info.latest)+"（"+fmtYmd(CATCH_CHECKED)+"確認）"
+  :"釣果 確認できていません（"+fmtYmd(CATCH_CHECKED)+"確認）";
+ return "<p class='src-line'><b>判定の根拠</b>　"+esc(weatherText)+"／"+esc(waterText)+"／"+esc(catchText)+"</p>";
+}
 function renderDetail(){
  var s=spot(),ds=state.date,j=judge(s,ds);
  document.getElementById("detailTitle").textContent="判定・理由："+s.name;
@@ -3872,9 +3923,10 @@ function renderDetail(){
     factorRow("水温の差",j.factors.waterDelta)+
     "</tbody></table>";
   }
- if(breakdownHtml)html+="<details class='breakdown-details' id='breakdownDetails'"+(state.breakdownOpen?" open":"")+"><summary>判定の内訳を見る</summary>"+breakdownHtml+"</details>";
+ if(breakdownHtml)html+="<details class='breakdown-details' id='breakdownDetails'"+(state.breakdownOpen?" open":"")+"><summary>判定の内訳を見る（有料版）</summary>"+breakdownHtml+"</details>";
   /* 理由は数値表と4要素の点数に一本化し、言い換えのリストは出さない */
  if(j.note)html+="<p class='note' style='margin:8px 0 0'>"+esc(j.note)+"</p>";
+ html+=basisLineHtml(s,ds,j);
  html+="</div>";
  document.getElementById("detailBody").innerHTML=html;
 }
@@ -4374,30 +4426,42 @@ function renderCatch(){
   };
  });
 }
+/* 施設情報は確認できた項目と未確認の項目を分け、未確認は断定しない */
+function facilityUnconfirmed(s){
+ var list=[];
+ if(s.type==="open"||/として判定しています|を目安としています|目安としています/.test(s.note))list.push("時間");
+ if(/確認できていません|未確認|現地で確認|別途確認/.test(s.fee))list.push("料金");
+ if(/確認できていません/.test(s.access))list.push("アクセス");
+ return list;
+}
 function facilityDetail(s,ds){
- var closed=closedReason(s,ds);
+ var closed=closedReason(s,ds),un=facilityUnconfirmed(s);
+ function badge(label){
+  return un.indexOf(label)>=0?" <span class='warn-badge'>未確認</span>":" <span class='ok-badge'>確認済み</span>";
+ }
+ var fish=seasonalFish(s,ds),month=+ds.slice(5,7);
  return "<h3 style='margin-top:0'>"+esc(s.name)+"（"+s.area+"）</h3>"+
   "<dl class='fac'>"+
-  "<dt>時間</dt><dd>"+(s.type==="nofish"?"―（釣り禁止・判定の対象外です）":closed?jpDate(ds)+"は"+esc(closed):timeDetailLabel(s,ds)+"（"+jpDate(ds)+"）")+"</dd>"+
-  "<dt>料金</dt><dd>"+esc(s.fee)+"</dd>"+
-  "<dt>アクセス</dt><dd>"+esc(s.access)+"</dd>"+
+  "<dt>時間</dt><dd>"+(s.type==="nofish"?"―（釣り禁止・判定の対象外です）":closed?jpDate(ds)+"は"+esc(closed):timeDetailLabel(s,ds)+"（"+jpDate(ds)+"）")+badge("時間")+"</dd>"+
+  "<dt>料金</dt><dd>"+esc(s.fee)+badge("料金")+"</dd>"+
+  "<dt>アクセス</dt><dd>"+esc(s.access)+badge("アクセス")+"</dd>"+
   "<dt>注意</dt><dd>"+esc(s.note)+"</dd>"+
   (s.official?"<dt>公式サイト</dt><dd><a href='"+s.official.url+"' target='_blank' rel='noopener'>"+esc(s.official.label)+"</a></dd>":"")+
   "<dt>潮位</dt><dd>気象庁・"+tideGauge(s)+"（推算値）"+(s.tideNote?"。"+esc(s.tideNote):"")+"</dd>"+
-  "<dt>主な魚種</dt><dd>"+esc(s.fish)+"（通年の目安）</dd></dl>";
+  "<dt>狙える魚</dt><dd>"+(fish.length?esc(fish.join("、")):"この時期に目安として出せる魚は確認できていません")+"（"+month+"月の時期の目安）</dd></dl>";
 }
 function renderFacility(){
  var ds=state.date,s=spot();
  var checkedAge=daysBetween(FACILITY_CHECKED,todayStr());
  var unconfirmed=SPOTS.filter(function(x){return x.fee.indexOf("確認できていません")===0||x.access.indexOf("確認できていません")===0}).length;
- var html="<p class='sec-sub'>"+fmtYmd(FACILITY_CHECKED)+"確認。悪天候時は閉鎖の場合があります。</p>";
+ var html="<p class='sec-sub'>"+fmtYmd(FACILITY_CHECKED)+"確認。未確認の項目は断定していません。現地の表示・管理者の案内が優先です。悪天候時は閉鎖の場合があります。</p>";
  if(checkedAge>14)html+="<div class='stalebox'><strong>施設情報が古くなっています</strong>（確認から"+checkedAge+"日）。出発前に公式サイトを確認してください。</div>";
  html+=facilityDetail(s,ds);
  html+=AREAS.map(function(a){
   return "<h3>"+a+"</h3>"+SPOTS.filter(function(x){return x.area===a}).map(function(x){
    var closed=closedReason(x,ds);
    var badge=x.type==="nofish"?" <span class='bad-badge'>釣り禁止</span>":
-             x.type==="open"?" <span class='warn-badge'>利用時間は未確認</span>":
+             facilityUnconfirmed(x).length?" <span class='warn-badge'>未確認："+facilityUnconfirmed(x).join("・")+"</span>":
              "";
    return "<button type='button' class='rowbtn"+(x.id===state.spotId?" on":"")+"' data-pick='"+x.id+"'>"+
     "<span class='row-name'>"+esc(x.name)+badge+"</span>"+
