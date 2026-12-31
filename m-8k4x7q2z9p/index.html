@@ -260,32 +260,32 @@ var GAUGES={
 /* type: open24 / 季節時間の施設 / fixed:[開,閉]=営業時間あり / open=時間設定なし(公式案内に利用時間の記載なし) /
    restricted=立入制限あり(釣りができる場所の公式案内未確認・判定は6〜17時台の目安・おすすめ対象外) / nofish:釣り不可 */
 var SPOTS=[
-{id:"cosmo",area:"大阪湾奥",name:"シーサイドコスモ",gauge:"大阪",type:"open24",base:6,fish:"チヌ・タチウオ・アジ・サバ・シーバス・ガシラ",fee:"料金の案内はありません（駐車場は有料）",access:"Osaka Metro中央線・ニュートラム コスモスクエア駅から徒歩すぐ",note:"釣り可能な場所のみ24時間利用できます。それ以外は釣り禁止です。看板を確認してください。",official:{label:"大阪市 コスモスクエア海浜緑地の釣り可能な場所",url:"https://www.city.osaka.lg.jp/seisakukikakushitsu/page/0000666979.html"}},
-{id:"maishima",area:"大阪湾奥",name:"舞洲",gauge:"大阪",type:"open24",base:5,fish:"チヌ・タチウオ・アジ・シーバス",fee:"料金の案内はありません（駐車場は有料）",access:"JR桜島駅から舞洲アクティブバス約15分「The Day Osaka前」下車（舞洲緑地内）",note:"釣り可能な場所のみ24時間利用できます。看板を確認してください。",official:{label:"The Day Osaka アクセス",url:"https://theday.osaka/access"}},
-{id:"nanko",area:"大阪湾奥",name:"南港魚つり園",gauge:"大阪",type:"nanko",base:7,fish:"ブリ・チヌ・タチウオ・アジ",fee:"入園は無料（駐車場は午前入場で1日2,000円、正午以降の入場で1日1,500円。レンタル竿1,000円）",access:"ニュートラム フェリーターミナル駅からバス約10分「南港南6丁目」下車",note:"水曜は休園です（祝日は開園）。12月28日〜1月4日も休園です。4〜11月は5:00〜19:00、12〜3月は7:00〜17:00。悪天候時や警報・雷注意報の発表時は、閉園する場合があります。"},
-{id:"yodogawa",area:"大阪湾奥",name:"淀川河口",gauge:"大阪",type:"open24",base:5,fish:"ハゼ・チヌ・キビレ・シーバス",fee:"確認できていません（場所により異なります）",access:"確認できていません（場所により異なります）",note:"24時間利用できます。ただし立入禁止区域では釣りができません。看板と管理者の指示に従ってください。",official:{label:"大阪府 遊漁のルールとマナー",url:"https://www.pref.osaka.lg.jp/o120130/suisan/ru-ru/anzen.html"}},
-{id:"portisland",area:"神戸",name:"ポートアイランド北公園",gauge:"神戸",type:"fixed",fixed:[6,18],base:7,fish:"青物・チヌ・アジ・タチウオ",fee:"1時間 大人（16歳以上）300円・小人（6歳以上16歳未満）200円・未就学児無料",access:"ポートライナー ポートターミナル駅から徒歩約7分",note:"UMIGOでの事前予約・支払いが基本です（現地での現金払いも可能です）。指定区域のみで釣りができ、ライフジャケットが必要です。冬期は6:00〜18:00で、季節により変わります。2027年6月30日までの試行期間です。出発前に、公式サイトで予約方法と開園状況を確認してください。",official:{label:"神戸市 ポートアイランド北公園",url:"https://www.city.kobe.lg.jp/a38702/049407250020.html"}},
-{id:"rokko",area:"神戸",name:"六甲マリンパーク",gauge:"神戸",type:"fixed",fixed:[5,22],base:6,fish:"チヌ・アジ・サバ・タチウオ",fee:"1時間 大人（16歳以上）300円・小人（6歳以上16歳未満）200円・未就学児無料",access:"六甲ライナー マリンパーク駅から徒歩約5分",note:"UMIGOでの予約が必要です。基本は5:00〜22:00ですが、時期や状況により変わります。予約画面で当日の利用時間を確認してください。"},
-{id:"suma",area:"神戸",name:"須磨海釣り公園",gauge:"神戸",type:"suma",base:7,fish:"チヌ・カワハギ・アジ・サバ・ハマチ・ハネ",fee:"釣り 大人（16歳以上）1,200円/4時間・超過300円/時、小人（6歳以上16歳未満）700円/4時間・超過170円/時",access:"山陽電車 須磨浦公園駅下車すぐ",note:"火曜は休園です（祝日と7月21日〜8月31日は開園）。12月29日〜1月3日も休園です。利用時間は月と曜日により変わります。"},
-{id:"kobeairport",area:"神戸",name:"神戸空港親水護岸",gauge:"神戸",type:"open24",base:6,fish:"コブダイ・チヌ・アジ・タチウオ",fee:"入場無料（駐車場は1時間150円、10時間超〜24時間1,500円）",access:"ポートライナー 神戸空港駅から徒歩約7分",note:"指定された護岸のみ24時間利用できます。通路や立入禁止区域では釣りができません。公式サイトの図と看板を確認してください。",official:{label:"神戸市 釣り可能な場所（空港島親水護岸）",url:"https://www.city.kobe.lg.jp/a42810/business/kowanjigyo/kobekukonishiryokuchi-tsuri.html"}},
-{id:"azure",area:"明石海峡",name:"アジュール舞子",gauge:"明石",type:"open24",base:8,fish:"マダイ・アコウ・メバル・グレ・チヌ",fee:"入園無料（駐車場1時間200円・上限なし）",access:"JR舞子駅・山陽電車 舞子公園駅から徒歩約7分",note:"護岸の釣り場は24時間利用できます。公園の門は6:00〜23:00のため、23時以降は西駐車場（出庫は24時間可能）をご利用ください。看板も確認してください。砂浜で釣りができるのは海水浴期間以外のみです。",official:{label:"アジュール舞子 公式サイト",url:"https://www.kobe-park.or.jp/mb/s/azur.html"}},
-{id:"hiraiso",area:"明石海峡",name:"平磯海づり公園",gauge:"明石",type:"hiraiso",base:8,fish:"マダイ・アコウ・スズキ・メバル・グレ",fee:"基本釣り料（4時間）3〜11月 大人1,200円・小人600円、12〜2月 大人800円・小人500円（特定日は大人1,500円）",access:"山陽電車 東垂水駅から徒歩約3分／JR垂水駅から徒歩約12分",note:"木曜は休園です（祝日と7月21日〜8月31日は開園）。1月1日も休園です。利用時間は月と曜日により変わります。冬期点検や年末年始など、特別な開園・休園については公式サイトを確認してください。",official:{label:"神戸市FAQ 海づり公園",url:"https://faq.city.kobe.lg.jp/faq/show/1007?site_domain=default"}},
-{id:"nakazaki",area:"明石海峡",name:"中崎のベランダ護岸",gauge:"明石",type:"open24",base:6,fish:"マダイ・チヌ・メバル・アオリイカ",fee:"料金の案内はありません（駐車場は別）",access:"明石市役所の南側（中崎展望広場）",note:"釣り可能な場所のみ24時間利用できます。駐車場の利用時間は看板を確認してください。",official:{label:"明石観光協会 市街地マップ",url:"https://www.yokoso-akashi.jp/sites/default/files/map_2024.pdf"}},
-{id:"ashiyahama",area:"阪神間",name:"芦屋浜ベランダ（南芦屋浜・南護岸）",gauge:"大阪",type:"fixed",fixed:[8,20],base:6,fish:"サヨリ・ハネ・ヒラメ・チヌ",fee:"料金の案内はありません（南緑地東・西駐車場は30分無料、その後30分100円）",access:"南緑地東・西駐車場（入庫は8:00〜19:00、出庫は20:00まで）",note:"南護岸は試行期間中で、利用時間は8:00〜20:00です（20時までに退場してください）。釣り可能な場所のみ利用でき、西側と潮芦屋ビーチでは釣りができません。出発前に、閉鎖や変更のお知らせがないか公式サイトを確認してください。",official:{label:"芦屋市 南芦屋浜・南護岸の利用時間",url:"https://www.city.ashiya.lg.jp/gairoju/minamniryokuchi.html"}},
-{id:"amagasaki",area:"阪神間",name:"尼崎市立魚つり公園",gauge:"大阪",type:"amagasaki",base:8,fish:"ブリ・チヌ・ハネ・コノシロ・タチウオ",fee:"釣り 大人830円・子供410円、見学 大人200円・子供100円（駐車場は8時間以上800円）",access:"阪神電車 武庫川駅から送迎車（到着後に電話で手配）／阪神高速5号湾岸線 尼崎末広出口から車",note:"火曜は休園です（祝日は開園し、翌水曜が休園）。12月31日〜1月1日も休園です。利用時間は月により変わります。",official:{label:"尼崎市立魚つり公園 ご利用案内・料金",url:"https://amagasaki-uoturikouen.com/guide.html"}},
-{id:"mukogawa",area:"阪神間",name:"武庫川一文字",gauge:"大阪",type:"fixed",fixed:[5,19],base:8,fish:"ブリ・チヌ・タチウオ・サワラ",fee:"渡船により異なります（例：武庫川渡船 大人3,500円、高校生2,300円、中学生1,900円、小学生1,500円）",access:"渡船を利用します。武庫川渡船は阪神電車 武庫川駅から送迎バス（要電話連絡）／尼崎市立魚つり公園の駐車場が利用できます",note:"渡船や季節により、出船・帰船時刻と休船日が変わります。判定は5:00〜19:00を目安としています。利用する渡船の公式サイトで予約方法と出船状況を確認してください。悪天候時は渡船が出船しません。"},
-{id:"kaizuka",area:"泉南",name:"貝塚人工島",gauge:"岸和田",type:"open24",base:7,fish:"ブリ・タチウオ・アジ・チヌ",fee:"料金の案内はありません（沖向き二色南緑地駐車場は1時間まで300円・6時間まで600円・12時間まで1,200円、24時間出入り可能）",access:"南海貝塚駅から水鉄バス「海浜緑地公園・国華園前」下車／阪神高速4号湾岸線 貝塚出口から車",note:"釣り可能な場所のみ24時間利用できます。看板を確認してください。"},
-{id:"kansai-airport",area:"泉南",name:"関西空港周辺（りんくうタウン・マーブルビーチ）",gauge:"岸和田",type:"open24",base:6,fish:"ガシラ・メバル・シーバス・チヌ・アジ・サバ・青物",fee:"マーブルビーチは釣り場自体は無料（駐車場料金は別途確認してください）",access:"りんくう公園（泉佐野市りんくう往来北1-271）／マーブルビーチ（泉佐野市りんくう往来南7-1）",note:"りんくうタウンとマーブルビーチは釣りができます。関西国際空港連絡橋寄りの外海側護岸やテトラ帯、マーブルビーチ周辺が釣り場です。内海での針釣りや、芝生・護岸上部での釣りは禁止です。連絡橋周辺の耐震工事に伴う部分閉鎖やトイレの設備停止もあるため、出発前に釣りができるエリアを確認してください。マーブルビーチは24時間利用できます。"},
-{id:"totto",area:"泉南",name:"とっとパーク小島",gauge:"岸和田",type:"totto",base:8,fish:"青物・マダイ・アジ・グレ",fee:"大人1,500円・小中学生750円（15時以降は大人1,000円・小中学生500円）、駐車場無料",access:"南海多奈川線 多奈川駅から岬町コミュニティバス約10分「海釣り公園とっとパーク小島」下車",note:"金曜は休園です（祝日は開園）。12月31日〜1月2日も休園です。3〜11月は6:00〜20:00、12〜2月は7:00〜18:00。"},
-{id:"waka-kitako",area:"和歌山",name:"和歌山北港海つり公園",gauge:"和歌山",type:"fixed",fixed:[9,15],base:6,fish:"チヌ・アジ・カワハギ・タチウオ",fee:"18歳以上1,000円・18歳未満（小学生以下を除く）500円・小学生以下無料（電子決済のみ、駐車場無料）",access:"電車・バスの案内はありません。和歌山市湊1850番地。入口の場所を公式の図で確認し、車でお越しください",note:"土曜・日曜・祝日と年末年始は休園です（公式カレンダーを確認してください）。利用時間は9:00〜15:00です。誓約書をご持参ください。当日先着60名で、一度退場すると再入場できません。"},
-{id:"kada",area:"和歌山",name:"加太港",gauge:"和歌山",type:"restricted",base:6,fish:"マダイ・アジ・チヌ・アオリイカ",fee:"確認できていません（釣り可能な場所の案内がありません）",access:"確認できていません（釣り可能な場所の案内がありません）",note:"加太みなとまち条例により、立入禁止区域が定められています。釣り可能な場所の案内が確認できないため、判定は6〜17時台を目安としています。おすすめの対象外です。漁業や港湾作業の妨げにならないよう、看板を確認してください。",official:{label:"和歌山県みなとまち条例",url:"https://www.pref.wakayama.lg.jp/prefg/010100/reiki/reiki_honbun/k501RG00002050.html"}},
-{id:"marinacity",area:"和歌山",name:"マリーナシティ（海釣り公園）",gauge:"和歌山",type:"fixed",fixed:[7,17],base:6,fish:"アジ・チヌ・スズキ・カワハギ・アオリイカ",fee:"大人（中学生以上）1,000円・小人（小学生）600円、レンタル竿1,000円",access:"JR海南駅・JR和歌山駅から和歌山バス マリーナシティ行き、終点下車徒歩約5分",note:"火曜は休園です（祝日や年末年始などは、その月の公式のお知らせを確認してください）。利用時間は7:00〜17:00です。"},
-{id:"shimotsu",area:"和歌山",name:"釣り公園シモツピアーランド",gauge:"和歌山",type:"shimotsu",base:7,fish:"マダイ・チヌ・アジ・グレ",fee:"桟橋 大人1,400円・小中学生700円（1日分、現金のみ）",access:"JR加茂郷駅から車で約10分（駅からのバスの案内はありません）",note:"毎月第2水曜は休園です（祝日は開園）。12月27日〜1月1日も休園です。台風や波浪警報・注意報の発表時も休園します。利用時間は月により変わります。",official:{label:"下津ピアーランド 釣果情報",url:"https://www.shimotsu-pialand.com/fishing"}},
-{id:"tenjinzaki",area:"和歌山",name:"天神崎",gauge:"和歌山",type:"open",judgeHours:[6,20],base:6,fish:"グレ・チヌ・アオリイカ・メバル",fee:"確認できていません（駐車場料金の案内もありません）",access:"駐車場は田辺市の案内を確認してください（元島第二駐車場は普段施錠されています）",note:"利用時間の定めについての案内はありません（24時間釣りができるという意味ではありません）。満潮時は岩が水没する場合があるため、判定は安全を考慮し6〜19時台で表示しています。波や潮位、看板を確認してください。",official:{label:"田辺市 天神崎にお越しの皆様へ",url:"https://www.city.tanabe.lg.jp/soshiki/kankyo/1/shizennkouen/1012.html"}},
-{id:"tsubasa",area:"淡路島",name:"翼港（淡路交流の翼港）",gauge:"明石",type:"tsubasa",base:8,fish:"青物・タチウオ・アジ・チヌ・アオリイカ・メバル",fee:"清掃協力金 1人600円/日、普通車は車両整理協力金 1台600円/日",access:"神戸淡路鳴門自動車道 淡路IC・東浦ICから車で約10分",note:"平日8:00〜20:00、土日祝6:00〜20:00です。夜間は門が閉まります。年末年始などは開門時間が変わるため、公式サイトを確認してください。",official:{label:"淡路交流の翼港ご利用について",url:"https://www.yumebutai.co.jp/wp/wp-content/themes/yumebutai/images/map/pdf/202601_tubasakou_riyou.pdf"}},
-{id:"iwaya",area:"淡路島",name:"岩屋港",gauge:"明石",type:"restricted",base:7,fish:"青物・マダイ・アジ・タチウオ",fee:"確認できていません（釣り可能な場所の案内がありません）",access:"確認できていません（釣り可能な場所の案内がありません）",note:"立入禁止区域があります。釣り可能な場所の案内が確認できないため、判定は6〜17時台を目安としています。おすすめの対象外です。防波堤や作業区域には入らず、看板を確認してください。"},
-{id:"sumoto",area:"淡路島",name:"洲本港周辺",gauge:"明石",type:"restricted",base:6,fish:"アジ・チヌ・タチウオ・メバル",fee:"確認できていません（場所により異なります）",access:"確認できていません（場所により異なります）",note:"立入禁止区域があります。釣り可能な場所の案内が確認できないため、判定は6〜17時台を目安としています。おすすめの対象外です。看板を必ず確認してください。"},
-{id:"minamiawaji",area:"淡路島",name:"南あわじ市周辺",gauge:"明石",type:"restricted",base:6,fish:"マダイ・アジ・アオリイカ・チヌ",fee:"確認できていません（港や施設により異なります）",access:"確認できていません（港や施設により異なります）",note:"市内をまとめた名称で、港や施設ごとに立入可否・釣り可否・利用時間が異なります。釣り可能な場所の案内が確認できないため、判定は6〜17時台を目安としています。おすすめの対象外です。目的地を決めたうえで、公式サイトと看板を確認してください。"}
+{id:"cosmo",area:"大阪湾奥",name:"シーサイドコスモ",gauge:"大阪",type:"open24",base:6,fish:"アジ、サバ、ツバス〜ブリ、サゴシ、タチウオ、シーバス、チヌ、メバル",fee:"料金の案内はありません（駐車場は有料）",access:"Osaka Metro中央線・ニュートラム コスモスクエア駅から徒歩すぐ",note:"釣り可能な場所のみ24時間利用できます。それ以外は釣り禁止です。看板を確認してください。",official:{label:"大阪市 コスモスクエア海浜緑地の釣り可能な場所",url:"https://www.city.osaka.lg.jp/seisakukikakushitsu/page/0000666979.html"}},
+{id:"maishima",area:"大阪湾奥",name:"舞洲",gauge:"大阪",type:"open24",base:5,fish:"アジ、サバ、タチウオ、サゴシ・サワラ、ツバス〜ブリ、チヌ",fee:"料金の案内はありません（駐車場は有料）",access:"JR桜島駅から舞洲アクティブバス約15分「The Day Osaka前」下車（舞洲緑地内）",note:"釣り可能な場所のみ24時間利用できます。看板を確認してください。",official:{label:"The Day Osaka アクセス",url:"https://theday.osaka/access"}},
+{id:"nanko",area:"大阪湾奥",name:"南港魚つり園",gauge:"大阪",type:"nanko",base:7,fish:"アジ、イワシ、サバ、タチウオ、ハマチ・メジロ、チヌ、シーバス、ガシラ",fee:"入園は無料（駐車場は午前入場で1日2,000円、正午以降の入場で1日1,500円。レンタル竿1,000円）",access:"ニュートラム フェリーターミナル駅からバス約10分「南港南6丁目」下車",note:"水曜は休園です（祝日は開園）。12月28日〜1月4日も休園です。4〜11月は5:00〜19:00、12〜3月は7:00〜17:00。悪天候時や警報・雷注意報の発表時は、閉園する場合があります。"},
+{id:"yodogawa",area:"大阪湾奥",name:"淀川河口",gauge:"大阪",type:"open24",base:5,fish:"シーバス、チヌ、キビレ、ハゼ、カサゴ、マゴチ、ウナギ",fee:"確認できていません（場所により異なります）",access:"確認できていません（場所により異なります）",note:"24時間利用できます。ただし立入禁止区域では釣りができません。看板と管理者の指示に従ってください。",official:{label:"大阪府 遊漁のルールとマナー",url:"https://www.pref.osaka.lg.jp/o120130/suisan/ru-ru/anzen.html"}},
+{id:"portisland",area:"神戸",name:"ポートアイランド北公園",gauge:"神戸",type:"fixed",fixed:[6,18],base:7,fish:"アジ、サバ、イワシ、チヌ、ガシラ、グレ、タチウオ、ハマチ",fee:"1時間 大人（16歳以上）300円・小人（6歳以上16歳未満）200円・未就学児無料",access:"ポートライナー ポートターミナル駅から徒歩約7分",note:"UMIGOでの事前予約・支払いが基本です（現地での現金払いも可能です）。指定区域のみで釣りができ、ライフジャケットが必要です。冬期は6:00〜18:00で、季節により変わります。2027年6月30日までの試行期間です。出発前に、公式サイトで予約方法と開園状況を確認してください。",official:{label:"神戸市 ポートアイランド北公園",url:"https://www.city.kobe.lg.jp/a38702/049407250020.html"}},
+{id:"rokko",area:"神戸",name:"六甲マリンパーク",gauge:"神戸",type:"fixed",fixed:[5,22],base:6,fish:"アジ、サバ、ブリ、サワラ・サゴシ、チヌ、メジナ、アコウ、マダコ",fee:"1時間 大人（16歳以上）300円・小人（6歳以上16歳未満）200円・未就学児無料",access:"六甲ライナー マリンパーク駅から徒歩約5分",note:"UMIGOでの予約が必要です。基本は5:00〜22:00ですが、時期や状況により変わります。予約画面で当日の利用時間を確認してください。"},
+{id:"suma",area:"神戸",name:"須磨海釣り公園",gauge:"神戸",type:"suma",base:7,fish:"アジ、サバ、チヌ、メバル、ガシラ、マダイ、ハマチ、タチウオ",fee:"釣り 大人（16歳以上）1,200円/4時間・超過300円/時、小人（6歳以上16歳未満）700円/4時間・超過170円/時",access:"山陽電車 須磨浦公園駅下車すぐ",note:"火曜は休園です（祝日と7月21日〜8月31日は開園）。12月29日〜1月3日も休園です。利用時間は月と曜日により変わります。"},
+{id:"kobeairport",area:"神戸",name:"神戸空港親水護岸",gauge:"神戸",type:"open24",base:6,fish:"アジ、イワシ、サバ、タチウオ、ツバス〜ブリ、サゴシ、アオリイカ、チヌ・スズキ",fee:"入場無料（駐車場は1時間150円、10時間超〜24時間1,500円）",access:"ポートライナー 神戸空港駅から徒歩約7分",note:"指定された護岸のみ24時間利用できます。通路や立入禁止区域では釣りができません。公式サイトの図と看板を確認してください。",official:{label:"神戸市 釣り可能な場所（空港島親水護岸）",url:"https://www.city.kobe.lg.jp/a42810/business/kowanjigyo/kobekukonishiryokuchi-tsuri.html"}},
+{id:"azure",area:"明石海峡",name:"アジュール舞子",gauge:"明石",type:"open24",base:8,fish:"マダイ、アジ、サバ、ハマチ〜ブリ、タチウオ、アオリイカ、チヌ、カレイ",fee:"入園無料（駐車場1時間200円・上限なし）",access:"JR舞子駅・山陽電車 舞子公園駅から徒歩約7分",note:"護岸の釣り場は24時間利用できます。公園の門は6:00〜23:00のため、23時以降は西駐車場（出庫は24時間可能）をご利用ください。看板も確認してください。砂浜で釣りができるのは海水浴期間以外のみです。",official:{label:"アジュール舞子 公式サイト",url:"https://www.kobe-park.or.jp/mb/s/azur.html"}},
+{id:"hiraiso",area:"明石海峡",name:"平磯海づり公園",gauge:"明石",type:"hiraiso",base:8,fish:"マダイ、スズキ、チヌ、アジ、カレイ、メバル、ガシラ、アオリイカ",fee:"基本釣り料（4時間）3〜11月 大人1,200円・小人600円、12〜2月 大人800円・小人500円（特定日は大人1,500円）",access:"山陽電車 東垂水駅から徒歩約3分／JR垂水駅から徒歩約12分",note:"木曜は休園です（祝日と7月21日〜8月31日は開園）。1月1日も休園です。利用時間は月と曜日により変わります。冬期点検や年末年始など、特別な開園・休園については公式サイトを確認してください。",official:{label:"神戸市FAQ 海づり公園",url:"https://faq.city.kobe.lg.jp/faq/show/1007?site_domain=default"}},
+{id:"nakazaki",area:"明石海峡",name:"中崎のベランダ護岸",gauge:"明石",type:"open24",base:6,fish:"アジ、イワシ、サバ、ツバス〜メジロ、サゴシ、タチウオ、チヌ、アオリイカ",fee:"料金の案内はありません（駐車場は別）",access:"明石市役所の南側（中崎展望広場）",note:"釣り可能な場所のみ24時間利用できます。駐車場の利用時間は看板を確認してください。",official:{label:"明石観光協会 市街地マップ",url:"https://www.yokoso-akashi.jp/sites/default/files/map_2024.pdf"}},
+{id:"ashiyahama",area:"阪神間",name:"芦屋浜ベランダ（南芦屋浜・南護岸）",gauge:"大阪",type:"fixed",fixed:[8,20],base:6,fish:"サゴシ、ハマチ・メジロ、アジ、サバ、イワシ、サヨリ、チヌ、ハネ",fee:"料金の案内はありません（南緑地東・西駐車場は30分無料、その後30分100円）",access:"南緑地東・西駐車場（入庫は8:00〜19:00、出庫は20:00まで）",note:"南護岸は試行期間中で、利用時間は8:00〜20:00です（20時までに退場してください）。釣り可能な場所のみ利用でき、西側と潮芦屋ビーチでは釣りができません。出発前に、閉鎖や変更のお知らせがないか公式サイトを確認してください。",official:{label:"芦屋市 南芦屋浜・南護岸の利用時間",url:"https://www.city.ashiya.lg.jp/gairoju/minamniryokuchi.html"}},
+{id:"amagasaki",area:"阪神間",name:"尼崎市立魚つり公園",gauge:"大阪",type:"amagasaki",base:8,fish:"アジ、サバ、イワシ、コノシロ、サヨリ、チヌ、ハネ・スズキ、ブリ・メジロ",fee:"釣り 大人830円・子供410円、見学 大人200円・子供100円（駐車場は8時間以上800円）",access:"阪神電車 武庫川駅から送迎車（到着後に電話で手配）／阪神高速5号湾岸線 尼崎末広出口から車",note:"火曜は休園です（祝日は開園し、翌水曜が休園）。12月31日〜1月1日も休園です。利用時間は月により変わります。",official:{label:"尼崎市立魚つり公園 ご利用案内・料金",url:"https://amagasaki-uoturikouen.com/guide.html"}},
+{id:"mukogawa",area:"阪神間",name:"武庫川一文字",gauge:"大阪",type:"fixed",fixed:[5,19],base:8,fish:"アジ、サバ、イワシ、サゴシ・サワラ、ハマチ〜ブリ、タチウオ、チヌ、ハネ・スズキ",fee:"渡船により異なります（例：武庫川渡船 大人3,500円、高校生2,300円、中学生1,900円、小学生1,500円）",access:"渡船を利用します。武庫川渡船は阪神電車 武庫川駅から送迎バス（要電話連絡）／尼崎市立魚つり公園の駐車場が利用できます",note:"渡船や季節により、出船・帰船時刻と休船日が変わります。判定は5:00〜19:00を目安としています。利用する渡船の公式サイトで予約方法と出船状況を確認してください。悪天候時は渡船が出船しません。"},
+{id:"kaizuka",area:"泉南",name:"貝塚人工島",gauge:"岸和田",type:"open24",base:7,fish:"ブリ・メジロ・ハマチ、サワラ・サゴシ、タチウオ、アジ、サバ、チヌ、スズキ、カワハギ",fee:"料金の案内はありません（沖向き二色南緑地駐車場は1時間まで300円・6時間まで600円・12時間まで1,200円、24時間出入り可能）",access:"南海貝塚駅から水鉄バス「海浜緑地公園・国華園前」下車／阪神高速4号湾岸線 貝塚出口から車",note:"釣り可能な場所のみ24時間利用できます。看板を確認してください。"},
+{id:"kansai-airport",area:"泉南",name:"関西空港周辺（りんくうタウン・マーブルビーチ）",gauge:"岸和田",type:"open24",base:6,fish:"アジ、サバ、イワシ、タチウオ、ツバス・ハマチ、チヌ、メバル、ガシラ",fee:"マーブルビーチは釣り場自体は無料（駐車場料金は別途確認してください）",access:"りんくう公園（泉佐野市りんくう往来北1-271）／マーブルビーチ（泉佐野市りんくう往来南7-1）",note:"りんくうタウンとマーブルビーチは釣りができます。関西国際空港連絡橋寄りの外海側護岸やテトラ帯、マーブルビーチ周辺が釣り場です。内海での針釣りや、芝生・護岸上部での釣りは禁止です。連絡橋周辺の耐震工事に伴う部分閉鎖やトイレの設備停止もあるため、出発前に釣りができるエリアを確認してください。マーブルビーチは24時間利用できます。"},
+{id:"totto",area:"泉南",name:"とっとパーク小島",gauge:"岸和田",type:"totto",base:8,fish:"マダイ、チヌ、アジ、ハマチ・メジロ、タチウオ、アオリイカ、メバル、カワハギ",fee:"大人1,500円・小中学生750円（15時以降は大人1,000円・小中学生500円）、駐車場無料",access:"南海多奈川線 多奈川駅から岬町コミュニティバス約10分「海釣り公園とっとパーク小島」下車",note:"金曜は休園です（祝日は開園）。12月31日〜1月2日も休園です。3〜11月は6:00〜20:00、12〜2月は7:00〜18:00。"},
+{id:"waka-kitako",area:"和歌山",name:"和歌山北港海つり公園",gauge:"和歌山",type:"fixed",fixed:[9,15],base:6,fish:"アジ、サバ、チヌ、グレ、マダイ、ハマチ、タチウオ、ガシラ",fee:"18歳以上1,000円・18歳未満（小学生以下を除く）500円・小学生以下無料（電子決済のみ、駐車場無料）",access:"電車・バスの案内はありません。和歌山市湊1850番地。入口の場所を公式の図で確認し、車でお越しください",note:"土曜・日曜・祝日と年末年始は休園です（公式カレンダーを確認してください）。利用時間は9:00〜15:00です。誓約書をご持参ください。当日先着60名で、一度退場すると再入場できません。"},
+{id:"kada",area:"和歌山",name:"加太港",gauge:"和歌山",type:"restricted",base:6,fish:"マダイ、ハマチ〜ブリ、アジ、タチウオ、アオリイカ、チヌ、グレ、メバル",fee:"確認できていません（釣り可能な場所の案内がありません）",access:"確認できていません（釣り可能な場所の案内がありません）",note:"加太みなとまち条例により、立入禁止区域が定められています。釣り可能な場所の案内が確認できないため、判定は6〜17時台を目安としています。おすすめの対象外です。漁業や港湾作業の妨げにならないよう、看板を確認してください。",official:{label:"和歌山県みなとまち条例",url:"https://www.pref.wakayama.lg.jp/prefg/010100/reiki/reiki_honbun/k501RG00002050.html"}},
+{id:"marinacity",area:"和歌山",name:"マリーナシティ（海釣り公園）",gauge:"和歌山",type:"fixed",fixed:[7,17],base:6,fish:"アジ、チヌ、グレ、キス、ガシラ、キビレ、ヘダイ、アイゴ",fee:"大人（中学生以上）1,000円・小人（小学生）600円、レンタル竿1,000円",access:"JR海南駅・JR和歌山駅から和歌山バス マリーナシティ行き、終点下車徒歩約5分",note:"火曜は休園です（祝日や年末年始などは、その月の公式のお知らせを確認してください）。利用時間は7:00〜17:00です。"},
+{id:"shimotsu",area:"和歌山",name:"釣り公園シモツピアーランド",gauge:"和歌山",type:"shimotsu",base:7,fish:"アジ、チヌ、グレ、カワハギ、ハマチ〜ブリ、アオリイカ、タチウオ、スズキ",fee:"桟橋 大人1,400円・小中学生700円（1日分、現金のみ）",access:"JR加茂郷駅から車で約10分（駅からのバスの案内はありません）",note:"毎月第2水曜は休園です（祝日は開園）。12月27日〜1月1日も休園です。台風や波浪警報・注意報の発表時も休園します。利用時間は月により変わります。",official:{label:"下津ピアーランド 釣果情報",url:"https://www.shimotsu-pialand.com/fishing"}},
+{id:"tenjinzaki",area:"和歌山",name:"天神崎",gauge:"和歌山",type:"open",judgeHours:[6,20],base:6,fish:"アオリイカ、グレ、チヌ、イサギ、青物、イガミ、コロダイ、ガシラ",fee:"確認できていません（駐車場料金の案内もありません）",access:"駐車場は田辺市の案内を確認してください（元島第二駐車場は普段施錠されています）",note:"利用時間の定めについての案内はありません（24時間釣りができるという意味ではありません）。満潮時は岩が水没する場合があるため、判定は安全を考慮し6〜19時台で表示しています。波や潮位、看板を確認してください。",official:{label:"田辺市 天神崎にお越しの皆様へ",url:"https://www.city.tanabe.lg.jp/soshiki/kankyo/1/shizennkouen/1012.html"}},
+{id:"tsubasa",area:"淡路島",name:"翼港（淡路交流の翼港）",gauge:"明石",type:"tsubasa",base:8,fish:"ツバス〜ブリ、サゴシ・サワラ、アジ、イワシ、カワハギ、アオリイカ、グレ、チヌ",fee:"清掃協力金 1人600円/日、普通車は車両整理協力金 1台600円/日",access:"神戸淡路鳴門自動車道 淡路IC・東浦ICから車で約10分",note:"平日8:00〜20:00、土日祝6:00〜20:00です。夜間は門が閉まります。年末年始などは開門時間が変わるため、公式サイトを確認してください。",official:{label:"淡路交流の翼港ご利用について",url:"https://www.yumebutai.co.jp/wp/wp-content/themes/yumebutai/images/map/pdf/202601_tubasakou_riyou.pdf"}},
+{id:"iwaya",area:"淡路島",name:"岩屋港",gauge:"明石",type:"restricted",base:7,fish:"アジ、サバ、イワシ、メバル、ガシラ、ハマチ、チヌ、アオリイカ",fee:"確認できていません（釣り可能な場所の案内がありません）",access:"確認できていません（釣り可能な場所の案内がありません）",note:"立入禁止区域があります。釣り可能な場所の案内が確認できないため、判定は6〜17時台を目安としています。おすすめの対象外です。防波堤や作業区域には入らず、看板を確認してください。"},
+{id:"sumoto",area:"淡路島",name:"洲本港周辺",gauge:"明石",type:"restricted",base:6,fish:"アジ、タチウオ、ハマチ〜ブリ、カワハギ、チヌ、メバル、ガシラ、カレイ",fee:"確認できていません（場所により異なります）",access:"確認できていません（場所により異なります）",note:"立入禁止区域があります。釣り可能な場所の案内が確認できないため、判定は6〜17時台を目安としています。おすすめの対象外です。看板を必ず確認してください。"},
+{id:"minamiawaji",area:"淡路島",name:"南あわじ市周辺",gauge:"明石",type:"restricted",base:6,fish:"アジ、サバ、ハマチ、マダイ、チヌ、メバル、ガシラ、アオリイカ",fee:"確認できていません（港や施設により異なります）",access:"確認できていません（港や施設により異なります）",note:"市内をまとめた名称で、港や施設ごとに立入可否・釣り可否・利用時間が異なります。釣り可能な場所の案内が確認できないため、判定は6〜17時台を目安としています。おすすめの対象外です。目的地を決めたうえで、公式サイトと看板を確認してください。"}
 ];
 /* 直近釣果: 施設公式発表と釣具店の巡回・店舗発表のみ(2026-12-31確認)。
    個人SNS・ANGLERS個人投稿・お客様/アプリ投稿・個人名は使わない。
@@ -2640,8 +2640,11 @@ function renderTide(){
   "<dt>満潮</dt><dd>"+lab(e.highs)+"</dd><dt>干潮</dt><dd>"+lab(e.lows)+"</dd>"+
   "<dt>日の出・日の入</dt><dd>日の出 約"+fmtTime(sun.sunrise)+"・日の入 約"+fmtTime(sun.sunset)+"</dd>"+
   "<dt>潮の流れ</dt><dd>"+flowLabel(s,ds)+"</dd></dl>";
- /* 潮位グラフ(SVG): スマホ幅で読めるよう座標系を小さくし、日の出・日の入も示す */
- var W=380,H=232,padL=40,padR=8,padT=30,padB=26;
+ /* 潮位グラフ(SVG): スマホ幅で読めるよう座標系を小さくし、日の出・日の入も示す。
+    活性★は、1時間ごとの背景色(下の★凡例と同じ色)と、グラフ下段で★を縦に
+    積み上げて重ねる(積み上がった高さで良し悪しが一目で分かるように) */
+ var W=380,H=342,padL=40,padR=8,padT=30,padB=136;
+ var laneY=H-padB+8,laneH=104,laneBottom=laneY+laneH,starStep=12.5;
  var vals=[];for(var m=0;m<=1440;m+=20)vals.push([m,tideLevelRaw(s,ds,m/60)]);
  var mx=Math.max.apply(null,vals.map(function(v){return v[1]}));
  var mn=Math.min.apply(null,vals.map(function(v){return v[1]}));
@@ -2650,13 +2653,30 @@ function renderTide(){
  function Y(v){return padT+(H-padT-padB)*(1-(v-mn)/(mx-mn))}
  function clampX(x){return Math.max(42,Math.min(W-42,x))}
  var pts=vals.map(function(v){return X(v[0]).toFixed(1)+","+Y(v[1]).toFixed(1)}).join(" ");
- var svg="<svg class='tide' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='潮位グラフ'>";
+ var stars=[];for(var sh=0;sh<24;sh++)stars.push(starOf(s,ds,sh));
+ function starBandFill(st){ /* 背景用(薄め) */
+  if(st>=5)return"rgba(20,122,77,.15)";if(st===4)return"rgba(11,107,116,.13)";
+  if(st===3)return"rgba(120,140,150,.13)";if(st>=1)return"rgba(168,116,8,.15)";
+  if(st===0)return"rgba(179,38,30,.11)";return"var(--track)";
+ }
+ function starGlyphFill(st){ /* 縦に積む★自体の色(帯の色と対応) */
+  if(st>=5)return"var(--good)";if(st===4)return"var(--sea2)";
+  if(st===3)return"#728c98";if(st>=1)return"var(--warn)";
+  if(st===0)return"var(--bad)";return"var(--sub)";
+ }
+ var hourW=(W-padL-padR)/24;
+ var svg="<svg class='tide' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='潮位グラフ。下段に1時間ごとの活性★を縦に積んで表示しています'>";
+ for(var bh=0;bh<24;bh++){
+  svg+="<rect x='"+X(bh*60).toFixed(1)+"' y='"+padT+"' width='"+hourW.toFixed(1)+"' height='"+(H-padB-padT)+
+   "' fill='"+starBandFill(stars[bh])+"'"+(stars[bh]<0?" opacity='0.35'":"")+"><title>"+
+   bh+"時台 "+(stars[bh]<0?"利用時間外・休園日":starName(stars[bh])+"（"+starLabel(stars[bh])+"）")+"</title></rect>";
+ }
  [mx-span*0.15,(mx+mn)/2,mn+span*0.15].forEach(function(v){
   svg+="<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' stroke='var(--line)'/>"+
    "<text x='"+(padL-5)+"' y='"+(Y(v)+4)+"' font-size='11' text-anchor='end' fill='var(--sub)'>"+Math.round(v)+"</text>";
  });
- svg+="<text x='"+(padL-5)+"' y='"+(H-8)+"' font-size='11' text-anchor='end' fill='var(--sub)'>cm</text>";
- svg+="<polygon points='"+padL+","+(H-padB)+" "+pts+" "+(W-padR)+","+(H-padB)+"' fill='var(--sea2)' opacity='0.13'/>";
+ svg+="<text x='"+(padL-5)+"' y='16' font-size='11' text-anchor='end' fill='var(--sub)'>cm</text>";
+ svg+="<polygon points='"+padL+","+(H-padB)+" "+pts+" "+(W-padR)+","+(H-padB)+"' fill='var(--sea2)' opacity='0.07'/>";
  [[sun.sunrise,"日の出"],[sun.sunset,"日の入"]].forEach(function(x){
   svg+="<line x1='"+X(x[0])+"' x2='"+X(x[0])+"' y1='"+padT+"' y2='"+(H-padB)+"' stroke='var(--gold)' stroke-dasharray='4 3'/>"+
    "<text x='"+clampX(X(x[0]))+"' y='14' font-size='11' font-weight='700' text-anchor='middle' fill='var(--gold)'>"+x[1]+" "+fmtTime(x[0])+"</text>";
@@ -2664,9 +2684,33 @@ function renderTide(){
  e.highs.forEach(function(x){svg+="<circle cx='"+X(x[0])+"' cy='"+Y(x[1])+"' r='4.5' fill='var(--sea2)'/><text x='"+clampX(X(x[0]))+"' y='"+(Y(x[1])-9)+"' font-size='11.5' font-weight='700' text-anchor='middle' fill='var(--ink)'>満潮 "+fmtTime(x[0])+"</text>"});
  e.lows.forEach(function(x){svg+="<circle cx='"+X(x[0])+"' cy='"+Y(x[1])+"' r='4.5' fill='var(--gold)'/><text x='"+clampX(X(x[0]))+"' y='"+(Y(x[1])+17)+"' font-size='11.5' font-weight='700' text-anchor='middle' fill='var(--ink)'>干潮 "+fmtTime(x[0])+"</text>"});
  svg+="<polyline points='"+pts+"' fill='none' stroke='var(--sea2)' stroke-width='2.5'/>";
+ /* 活性★の下段表示: 背景色と同じ時間軸にそろえ、★の数だけ縦に積み上げる。
+    点線(★4ライン)より上まで積み上がった時間が狙い目。積んだ上には数も添える */
+ var guideY=laneBottom-3*starStep-1.5;
+ svg+="<text x='"+(padL-6)+"' y='"+(laneY+10)+"' font-size='10' font-weight='700' text-anchor='end' fill='var(--sub)'>活性★</text>"+
+  "<text x='"+(padL-6)+"' y='"+(guideY+3.5).toFixed(1)+"' font-size='9.5' font-weight='800' text-anchor='end' fill='var(--sea2)'>★4</text>"+
+  "<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+guideY.toFixed(1)+"' y2='"+guideY.toFixed(1)+"' stroke='var(--sea2)' stroke-width='1.2' stroke-dasharray='5 3' opacity='0.75'/>"+
+  "<line x1='"+padL+"' x2='"+(W-padR)+"' y1='"+laneBottom+"' y2='"+laneBottom+"' stroke='var(--line)'/>";
+ for(var lh=0;lh<24;lh++){
+  var lst=stars[lh],lx=X(lh*60)+0.7,cx=(X(lh*60)+hourW/2).toFixed(1);
+  svg+="<rect x='"+lx.toFixed(1)+"' y='"+laneY+"' width='"+(hourW-1.4).toFixed(1)+"' height='"+laneH+"' rx='3' fill='"+starBandFill(lst)+"'"+
+   (lst>=4?" stroke='"+(lst>=5?"var(--good)":"var(--sea2)")+"' stroke-width='1.4'":"")+(lst<0?" opacity='0.5'":"")+"><title>"+
+   lh+"時台 "+(lst<0?"利用時間外・休園日":starName(lst)+"（"+starLabel(lst)+"）")+"</title></rect>";
+  if(lst<0){
+   svg+="<text x='"+cx+"' y='"+(laneBottom-3)+"' font-size='12' font-weight='700' text-anchor='middle' fill='var(--sub)'>―</text>";
+  }else if(lst===0){
+   svg+="<text x='"+cx+"' y='"+(laneBottom-3)+"' font-size='13' font-weight='700' text-anchor='middle' fill='"+starGlyphFill(lst)+"' stroke='"+starGlyphFill(lst)+"' stroke-width='0.5'>☆</text>";
+  }else{
+   for(var si=0;si<lst;si++){
+    svg+="<text x='"+cx+"' y='"+(laneBottom-3-si*starStep).toFixed(1)+"' font-size='13' text-anchor='middle' fill='"+starGlyphFill(lst)+"' stroke='"+starGlyphFill(lst)+"' stroke-width='0.5'>★</text>";
+   }
+   svg+="<text x='"+cx+"' y='"+(laneBottom-15-(lst-1)*starStep).toFixed(1)+"' font-size='10' font-weight='800' text-anchor='middle' fill='"+starGlyphFill(lst)+"'>"+lst+"</text>";
+  }
+ }
  for(var hr=0;hr<=24;hr+=3)svg+="<text x='"+Math.min(X(hr*60),W-16)+"' y='"+(H-8)+"' font-size='10.5' text-anchor='middle' fill='var(--sub)'>"+hr+"時</text>";
  svg+="</svg>";
- html+="<h3>潮位グラフ</h3>"+svg;
+ html+="<h3>潮位グラフと活性★</h3>"+svg+
+  "<p class='note' style='margin:2px 0 0'>下段は、その時間の活性★を縦に積んで表示しています。点線（★4ライン）より上まで積み上がった★4以上が狙い目です（緑 ★5以上・青緑 ★4・灰 ★3・黄 ★1〜2・赤 ☆は★なし、―は利用時間外・休園日）。背景の色も同じ★を表しています。</p>";
  /* 活性★ 1時間ごと(ヒートマップ表) */
  html+="<h3>活性★（1時間ごと）</h3>"+
   "<div class='star-legend' aria-label='活性★の目安'>"+
