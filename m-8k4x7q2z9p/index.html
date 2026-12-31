@@ -362,7 +362,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <main>
 <div class="quickrow">
 <details class="legend-details"><summary>判定の見方</summary>
-<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>点数：予報あり／8日目からは「仮」／予報なしは「目安」</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回</span><span><span class="dot dot-tide"></span>予報なし</span></div>
+<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>点数：予報あり／8日目からは「仮」／予報なしは「目安」で○まで</span><span>◎は直近で予報がそろい75点以上の日だけ</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>予報は一部・前回</span><span><span class="dot dot-tide"></span>予報なし</span></div>
 </details>
 <button class="btn" id="todayBtn" type="button">今日へ</button>
 <button class="btn" id="fontBtn" type="button" aria-label="文字サイズ：小。タップすると標準に切り替わります">文字：小 ✓</button>
@@ -3381,8 +3381,10 @@ function judge(sp,dateStr){
  if(rangeLow>rangeHigh)rangeLow=rangeHigh;
  var mark,label,cls;
  if(tier===3){
-   if(score>=63){mark="◎";label=hasForecastData?"とても良さそうです":"潮・水温はとても良さそうです";cls="j-ex"}
-   else if(score>=56){mark="○";label=hasForecastData?"良さそうです":"潮・水温は良さそうです";cls="j-ok"}
+   /* 天気予報がない「目安」の日は○止まり。65点でも◎にはしない。
+      ◎は直近で予報がそろい、実データを優先して付け直して75点以上の日だけ。
+      予報が出て天気が悪ければ、風・雨・波などの減点と上限で点数と記号は下がる。 */
+   if(score>=56){mark="○";label=hasForecastData?"良さそうです":"潮・水温は良さそうです";cls="j-ok"}
    else if(hasForecastData&&score<45){mark="×";label="見送り気味です";cls="j-no"}
    else{mark="△";label=hasForecastData?"条件次第です":"潮・水温は条件次第です";cls="j-mid"}
  }else if(tier===2){
@@ -3407,7 +3409,9 @@ function judge(sp,dateStr){
    if(popJudge!==null&&popJudge!==undefined)gotParts.push("降水確率");
    if(waveJudge)gotParts.push("波");
    note=weatherMissingText(dateStr)+(gotParts.length?"取れている"+gotParts.join("・")+"も含め、":"")+
-    (wtEst!==null?"潮回りと水温（時期推定）で見ています。":"潮回りと水温で見ています。");
+    (wtEst!==null?"潮回りと水温（時期推定）で見ています。":"潮回りと水温で見ています。")+
+    (mark==="○"?"天気予報が出るまでは○までです。":"")+
+    "予報が出たら実データを優先して付け直し、天気が悪ければ点数と記号は下がります。";
  }
  if(w&&w.source==="ECMWF"&&tier!==3)
   note+=(note&&note.slice(-1)!=="。"?"。":"")+"出発前に雷の予報も確認してください";
@@ -3664,8 +3668,8 @@ function conclusionSentences(sp,dateStr,j){
  if(closed)return [day+"は休園のため行けません（"+closed+"）。別の日か、別の釣り場を選んでください。"];
  var sentences=[];
  if(j.tier===3){
-   sentences.push(day+"は、"+(j.waterEstimated?"潮回りと水温（時期推定）では":"潮回りと水温では")+(j.mark==="◎"?"とても良さそうです":j.mark==="○"?"良さそうです":j.mark==="×"?"弱そうです":"条件次第です")+"。");
-   sentences.push(weatherMissingText(dateStr));
+   sentences.push(day+"は、"+(j.waterEstimated?"潮回りと水温（時期推定）では":"潮回りと水温では")+(j.mark==="○"?"良さそうです":j.mark==="×"?"弱そうです":"条件次第です")+"。");
+   sentences.push(weatherMissingText(dateStr)+(j.mark==="○"?"予報が出るまでは○までで、天気が悪ければ点数と記号は下がります。":"予報が出たら付け直し、天気が悪ければ点数と記号は下がります。"));
   return sentences;
  }
  if(j.tier===1&&j.cert.level==="tide"){
@@ -4390,7 +4394,7 @@ function renderBest(){
     "おすすめできる日がありません（見送り・休園のみです）。",
     "◎・○が少ないため、△も入れています。")+
    block("先の候補（潮と水温の目安）",
-    "休みを取る日の目安です。天気は近づいてから確認してください。"+(farDays.some(function(x){return x.j.waterEstimated})?"水温は時期推定です。":""),
+    "休みを取る日の目安です。天気予報が出るまでは○までで、天気が悪ければ点数と記号は下がります。"+(farDays.some(function(x){return x.j.waterEstimated})?"水温は時期推定です。":""),
     farDays,function(x){return x.j.score},
    function(x){return "目安"+x.j.score+"点・"+tideType(x.ds)+"・干満差"+(x.j.range===null?"―":x.j.range+"cm")},true,
    "潮と水温の良い日がありません（休園のみです）。",
