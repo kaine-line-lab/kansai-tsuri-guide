@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SREPSR45E0"></script>
 <script>
@@ -16,7 +18,7 @@ gtag('config', 'G-SREPSR45E0');
 <link rel="preconnect" href="https://api.met.no">
 <link rel="preconnect" href="https://wmts.marine.copernicus.eu">
 <link rel="preconnect" href="https://www.jma.go.jp">
-<title>関西釣り日和ガイド</title>
+<title>関西釣り日和ガイド（有料版）</title>
 <style>
 :root{--bg:#e2edf1;--card:#fff;--ink:#0d2a38;--sub:#385263;--line:#a9c2cf;--sea:#083f59;--sea2:#075f68;--gold:#7d5700;--good:#0d6b41;--warn:#734a00;--bad:#a51f18;--chip:#d7e7ee;--track:#c9dbe3;--shadow:0 1px 6px rgba(11,79,108,.12);--nav-h:62px}
 @media(prefers-color-scheme:dark){:root{--bg:#08161e;--card:#102833;--ink:#f2f8fa;--sub:#c3d8e1;--line:#416272;--sea:#8fe0ec;--sea2:#63c7d2;--gold:#f0c35c;--good:#5fd69b;--warn:#f0b84a;--bad:#ffa198;--chip:#1c3d4d;--track:#264857;--shadow:none}}
@@ -649,7 +651,7 @@ body.small .src-line,body.small .hourly-src{font-size:12.5px}
 <div class="ptr" id="ptrIndicator" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 4v13M6 11l6 6 6-6"/></svg><span class="ptr-spinner"></span><span id="ptrLabel">引っ張って更新</span></div>
 <header class="hero"><div class="hero-in">
 <button type="button" class="refresh-btn" id="refreshBtn" aria-label="最新の予報と釣果に更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshBtnLabel">更新</span></button>
-<h1>関西釣り日和ガイド</h1><span class="paid-badge">全開放中</span><p id="spotCount">7エリア・26か所（随時追加）</p>
+<h1>関西釣り日和ガイド</h1><span class="paid-badge">有料版</span><p id="spotCount">7エリア・26か所（随時追加）</p>
 <div class="meta"><span id="updateMeta">天気予報を読み込んでいます…</span></div>
 </div></header>
 
@@ -786,7 +788,7 @@ var CATCHES={
  portisland:{latest:"2026-12-30",biteHours:[6,7],biteNote:"6〜7時頃にアタリ多め",kind:"釣具店",source:"フィッシングマックス神戸ハーバー店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1730333",text:"2026-12-30 アジ／大サバ（朝方6〜7時頃にアタリ多め）"},
  rokko:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス六甲マリンパーク店・武庫川店 釣果情報",url:"https://fishingmax.co.jp/fishingpost/1730012",text:"2026-12-30 朝まずめサビキでアジ・サバ（ポツポツ）／大サバ35cm・1匹"},
  kobeairport:{latest:"2026-12-29",biteHours:[11],biteNote:"11時前後",kind:"釣具店",source:"フィッシングマックス神戸ハーバー店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1729972",text:"2026-12-29 カンダイ連発（青イソメ、11時前後）"},
- azure:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス垂水店 朝のリアルタイム",url:"https://fishingmax.co.jp/fishingpost/1730084",text:"2026-12-30 遠投カゴ釣りで小鯛／明石の天然マダイ"},
+ azure:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス垂水店 朝のリアルタイム",url:"https://fishingmax.co.jp/fishingpost/1730084",text:"2026-12-30 遠投カゴ釣りで小鯛／明石の天然マダイ／アコウ（南面・橋の下、エビ撒き。フィッシングマックス垂水店スタッフ発表、2026-12-31掲載 https://fishingmax.co.jp/fishingpost/1730411）"},
  hiraiso:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス垂水店 朝のリアルタイム",url:"https://fishingmax.co.jp/fishingpost/1730080",text:"2026-12-30 ガシラ多数（シラサエビの胴付き仕掛け）／メバル好調／海タナゴ"},
  kaizuka:{latest:"2026-12-30",biteHours:[6,7],biteNote:"6時頃にまとまった釣果・7時頃に青物",kind:"釣具店",source:"フィッシングマックス二色の浜店 朝のリアルタイム",url:"https://fishingmax.co.jp/fishingpost/1730056",text:"2026-12-30 サビキでアジ・サバ（朝方6時頃にまとまった釣果）／コブダイ（バナメイエビ）／ノマセで青物（7時頃）"},
  "kishiwada-ichimonji":{latest:"2026-12-30",biteHours:[7],biteNote:"7時過ぎにブリ",kind:"釣具店",source:"フィッシングマックス岸和田店 釣果情報",url:"https://fishingmax.co.jp/fishingpost/1730108",text:"2026-12-30 胴突き飲ませでブリ（7時過ぎ）／良型タコ／投げ釣りでキス20cm超／アジ"},
@@ -4515,7 +4517,7 @@ function extremesLabel(sp,dateStr){
 }
 
 /* ---------- 直近釣果の反映(釣果日から14日まで段階的に減点。判定日ごとに計算) ---------- */
-var CATCH_CHECKED="2027-01-01";
+var CATCH_CHECKED="2027-01-02";
 var FACILITY_CHECKED="2027-01-01";
 var FISH_CHECKED="2026-12-31";
 var CATCH_MAX_AGE_DAYS=14;
