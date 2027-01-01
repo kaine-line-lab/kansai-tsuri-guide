@@ -444,22 +444,25 @@ var SPOTS=[
 ];
 /* 直近釣果: 施設公式発表と釣具店の巡回・店舗発表のみ(2026-12-31確認)。
    個人SNS・ANGLERS個人投稿・お客様/アプリ投稿・個人名は使わない。
-   latest=釣果日, source=出典名, kind=公式/釣具店, url=出典ページ */
+   latest=釣果日, source=出典名, kind=公式/釣具店, url=出典ページ。
+   biteHours=発表で釣れた・アタリがあったと分かる時台だけ(活性★に少し反映)。
+   巡回時刻・集計時間・「朝のリアルタイム」等の見出し・「朝方」等の曖昧な
+   表現は入れない。時間帯の釣果日が latest と違うときは biteDate を付ける。 */
 var CATCHES={
  amagasaki:{latest:"2026-12-30",kind:"公式（施設）",source:"尼崎市立魚つり公園 釣果情報",url:"https://minnaga.com/system/fanet/contents/a_turibunet/fish_details.php?sea_id=784165&amp;cont_name=%93%F2%8D%E8%8B%9B%82%C2%82%E8%8C%F6%89%80&amp;cont_url=https://minnaga.com/amagasaki_kouen/&amp;details=1",text:"2026-12-30 ブリ85〜87cm・2匹／チヌ27〜47.5cm・5匹／セイゴ25〜30cm・12匹／コノシロ25.1〜30cm・115匹／サッパ15〜18cm・50匹"},
- totto:{latest:"2026-12-30",kind:"公式（施設）",source:"とっとパーク小島 釣果情報",url:"https://minnaga.com/system/fanet/contents/a_matugen/fish_details.php?sea_id=784141&cont_name=%82%C6%82%C1%82%C6%83p%81%5B%83N%8F%AC%93%87&cont_url=https://minnaga.com/totopark/&cont_area=",text:"2026-12-30（13〜18時集計）アオリイカ／前日29日（13〜18時集計）マアジ全体で20匹ほど（17時10分頃から、サビキ釣りなど）"},
+ totto:{latest:"2026-12-30",biteDate:"2026-12-29",biteHours:[17],kind:"公式（施設）",source:"とっとパーク小島 釣果情報",url:"https://minnaga.com/system/fanet/contents/a_matugen/fish_details.php?sea_id=784141&cont_name=%82%C6%82%C1%82%C6%83p%81%5B%83N%8F%AC%93%87&cont_url=https://minnaga.com/totopark/&cont_area=",text:"2026-12-30（13〜18時集計）アオリイカ／前日29日（13〜18時集計）マアジ全体で20匹ほど（17時10分頃から、サビキ釣りなど）"},
  suma:{latest:"2026-12-27",kind:"公式（施設）",source:"神戸市立須磨海づり公園 釣果情報",url:"https://minnaga.com/system/fanet/contents/a_turuzo/fish_details.php?sea_id=783892&amp;cont_name=%90%7B%96%81%8AC%82%C3%82%E8%8C%F6%89%80&amp;cont_url=https://minnaga.com/suma_kouen/&amp;cont_area=",text:"2026-12-27 アジ15〜18cm・50〜60匹／コブダイ36〜50cm・5匹／カマス3匹／チャリコ15〜20cm・3〜5匹／ガシラ15〜16cm・5〜10匹"},
  ashiyahama:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス芦屋店 巡回情報（南芦屋浜）",url:"https://fishingmax.co.jp/fishingpost/1730269",text:"2026-12-30 南芦屋浜 グレ／チヌ／ハネ（朝方エビ撒き）"},
  shimotsu:{latest:"2026-12-26",kind:"公式（施設）",source:"下津ピアーランド 釣果情報",url:"https://www.shimotsu-pialand.com/fishing",text:"2026-12-26 アジ32cm・18匹／サバ35cm・1匹／小鯛25cm・1匹"},
  nanko:{latest:"2026-12-25",kind:"釣具店",source:"フィッシングマックス南津守店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1728425",text:"2026-12-25（10時巡回・冷たい雨）チヌ（釣り人3名全員）／ヒラメ"},
  cosmo:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス南津守店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1730373",text:"2026-12-30 アコウ30cm後半（シラサエビのズボ釣り）／ガシラ（胴突き・アオイソメ）"},
- portisland:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス神戸ハーバー店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1730333",text:"2026-12-30 アジ／大サバ（朝方6〜7時頃にアタリ多め）"},
+ portisland:{latest:"2026-12-30",biteHours:[6,7],kind:"釣具店",source:"フィッシングマックス神戸ハーバー店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1730333",text:"2026-12-30 アジ／大サバ（朝方6〜7時頃にアタリ多め）"},
  rokko:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス六甲マリンパーク店・武庫川店 釣果情報",url:"https://fishingmax.co.jp/fishingpost/1730012",text:"2026-12-30 朝まずめサビキでアジ・サバ（ポツポツ）／大サバ35cm・1匹"},
- kobeairport:{latest:"2026-12-29",kind:"釣具店",source:"フィッシングマックス神戸ハーバー店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1729972",text:"2026-12-29 カンダイ連発（青イソメ、11時前後）"},
+ kobeairport:{latest:"2026-12-29",biteHours:[11],kind:"釣具店",source:"フィッシングマックス神戸ハーバー店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1729972",text:"2026-12-29 カンダイ連発（青イソメ、11時前後）"},
  azure:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス垂水店 朝のリアルタイム",url:"https://fishingmax.co.jp/fishingpost/1730084",text:"2026-12-30 遠投カゴ釣りで小鯛／明石の天然マダイ"},
  hiraiso:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス垂水店 朝のリアルタイム",url:"https://fishingmax.co.jp/fishingpost/1730080",text:"2026-12-30 ガシラ多数（シラサエビの胴付き仕掛け）／メバル好調／海タナゴ"},
- kaizuka:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス二色の浜店 朝のリアルタイム",url:"https://fishingmax.co.jp/fishingpost/1730056",text:"2026-12-30 サビキでアジ・サバ（朝方6時頃にまとまった釣果）／コブダイ（バナメイエビ）／ノマセで青物（7時頃）"},
- "kishiwada-ichimonji":{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス岸和田店 釣果情報",url:"https://fishingmax.co.jp/fishingpost/1730108",text:"2026-12-30 胴突き飲ませでブリ（7時過ぎ）／良型タコ／投げ釣りでキス20cm超／アジ"},
+ kaizuka:{latest:"2026-12-30",biteHours:[6,7],kind:"釣具店",source:"フィッシングマックス二色の浜店 朝のリアルタイム",url:"https://fishingmax.co.jp/fishingpost/1730056",text:"2026-12-30 サビキでアジ・サバ（朝方6時頃にまとまった釣果）／コブダイ（バナメイエビ）／ノマセで青物（7時頃）"},
+ "kishiwada-ichimonji":{latest:"2026-12-30",biteHours:[7],kind:"釣具店",source:"フィッシングマックス岸和田店 釣果情報",url:"https://fishingmax.co.jp/fishingpost/1730108",text:"2026-12-30 胴突き飲ませでブリ（7時過ぎ）／良型タコ／投げ釣りでキス20cm超／アジ"},
  saikazaki:{latest:"2026-12-26",kind:"釣具店",source:"フィッシングマックス和歌山インター店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1728646",text:"2026-12-26 早朝6時の巡回で良型アジ"}
 };
 var GAUGE_ORDER=["大阪","神戸","明石","岸和田","和歌山"];
@@ -3016,6 +3019,39 @@ function activityCloudAdj(w,hour){
  if(sym.indexOf("曇")>=0||sym==="霧")return 0.1;
  return 0;
 }
+/* 釣果の時間帯を活性へ少しだけ反映する。公式・釣具店の発表で釣れた時台
+   (CATCHES の biteHours)だけを上げ、報告のない時間帯は下げない。
+   対象日が釣果日から3日以内は本体+0.5素点(★+1が上限)・前後1時間は半分、
+   4〜7日は本体+0.25・前後は半分、8日以上と釣果日より前は反映しない。
+   判定点数・安全の上限には入れない(活性★だけ)。 */
+function catchTimeAge(sp,dateStr){
+ var c=CATCHES[sp.id];
+ if(!c||!c.biteHours||!c.biteHours.length)return null;
+ var age=daysBetween(c.biteDate||c.latest,dateStr);
+ return (age<0||age>7)?null:age;
+}
+function catchTimeAdj(sp,dateStr,hour){
+ var age=catchTimeAge(sp,dateStr);
+ if(age===null)return 0;
+ var base=age<=3?0.5:0.25,best=0;
+ CATCHES[sp.id].biteHours.forEach(function(bh){
+  var d=Math.abs(hour-bh);d=Math.min(d,24-d);
+  var v=d===0?base:d===1?base/2:0;
+  if(v>best)best=v;
+ });
+ return best;
+}
+function catchTimeLabel(sp,dateStr){
+ if(catchTimeAge(sp,dateStr)===null)return "";
+ var hs=CATCHES[sp.id].biteHours.slice().sort(function(a,b){return a-b});
+ var parts=[],start=hs[0],prev=hs[0];
+ for(var i=1;i<=hs.length;i++){
+  if(i<hs.length&&hs[i]===prev+1){prev=hs[i];continue}
+  parts.push(start===prev?start+"時台":start+"〜"+prev+"時台");
+  if(i<hs.length){start=hs[i];prev=hs[i]}
+ }
+ return parts.join("・");
+}
 /* 活性★(1時間ごと・★0〜10)と狙い目。目安は starLabel 参照 */
 function activity(sp,dateStr,hour){
  var h=hours(sp,dateStr);if(hour<h[0]||hour>=h[1])return 0;
@@ -3055,6 +3091,7 @@ function activity(sp,dateStr,hour){
   else if(fa>=flowSt.median*0.7)s+=0.25;
   else if(fa<flowSt.median*0.25)s-=0.4; /* 潮止まり */
  }
+ s+=catchTimeAdj(sp,dateStr,hour); /* 直近釣果の時間帯だけ少し上げる(最大★+1) */
  return s;
 }
 function peakHour(sp,dateStr){
@@ -4544,6 +4581,7 @@ function renderTide(){
   if(sl&&sl.precip!==null)extra+="／"+(sl.precip<0.1?"雨の予報なし":"雨 約"+(Math.round(sl.precip*10)/10)+"mm");
   if(sl)extra+=sl.wave!==null?"／波 約"+(Math.round(sl.wave*10)/10)+"m"+(sl.waveEstimated?"（推定）":""):"／波 データなし（波がないことを示すものではありません）";
   if(sl&&sl.candidate)extra+="／条件がそろう候補";
+  if(stars[th]>=0&&catchTimeAdj(s,ds,th)>0)extra+="／直近釣果の時間帯";
   svg+="<rect x='"+X(th*60).toFixed(1)+"' y='"+padT+"' width='"+hourW.toFixed(1)+"' height='"+plotH+"' fill='rgba(255,255,255,0)'><title>"+
    th+"時台 "+(stars[th]<0?"利用時間外・休園日":starLabelText(stars[th]))+extra+"</title></rect>";
  }
@@ -4559,12 +4597,12 @@ function renderTide(){
   "<span><i class='sw sw-ok'></i>釣れやすい（★7〜8/10）</span>"+
   "<span><i class='sw sw-mid'></i>普通（★5〜6/10）</span>"+
   "<span><i class='sw sw-low'></i>きびしめ（★0〜4/10）</span></div>"+
-  "<p class='note' style='margin:0 0 2px'>"+starLbl+"は予測であり、釣果を保証するものではありません。"+(starMissingNote(s,ds)||"")+"</p>"+
+  "<p class='note' style='margin:0 0 2px'>"+starLbl+"は予測であり、釣果を保証するものではありません。"+(catchTimeLabel(s,ds)?"直近釣果の"+catchTimeLabel(s,ds)+"は活性に少し反映しています。":"")+(starMissingNote(s,ds)||"")+"</p>"+
   "<div class='starheat'>";
  for(var h2=0;h2<24;h2++){
   var st=starOf(s,ds,h2);
   var sl2=slotForHour(h2);
-  html+="<div class='sh "+(st>=0?starBandCls(st):"off")+(sl2&&sl2.candidate?" candidate":"")+"'"+(st>=0?" title='"+h2+"時台 "+starLabelText(st)+(sl2&&sl2.candidate?"・条件がそろう候補":"")+"'":"")+">"+
+  html+="<div class='sh "+(st>=0?starBandCls(st):"off")+(sl2&&sl2.candidate?" candidate":"")+"'"+(st>=0?" title='"+h2+"時台 "+starLabelText(st)+(catchTimeAdj(s,ds,h2)>0?"・直近釣果の時間帯":"")+(sl2&&sl2.candidate?"・条件がそろう候補":"")+"'":"")+">"+
    "<span class='sh-h'>"+h2+"時</span><span class='sh-s star-num "+starBandCls(st)+"'>"+(st<0?"―":starLabel(st))+"</span>"+
    (st<0?"":"<span class='sh-n'>"+starName(st)+"</span>")+"</div>";
  }
