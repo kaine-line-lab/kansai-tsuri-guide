@@ -356,6 +356,60 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 /* 活性ラベル(最長6文字)がセル幅を超えて切れないよう、列数に合わせて上限を付ける */
 @media(min-width:640px){.starheat .sh .sh-s{font-size:min(.8rem,1.7vw)}}
 @media(min-width:900px){.starheat .sh .sh-s{font-size:min(.8rem,1.25vw)}}
+/* ---------- コンシェルジュ(選択肢+FAQ検索。ガイド内データだけで案内) ---------- */
+.cc-fab,.cc-panel{--cc-offset:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+@media(min-width:900px){.cc-fab,.cc-panel{--cc-offset:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px)}}
+@media(max-width:899px){body:has(nav.menu.open) .cc-fab,body:has(nav.menu.open) .cc-panel{--cc-offset:calc(226px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+.cc-fab{position:fixed;right:12px;bottom:var(--cc-offset);z-index:90;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(160deg,#083a52,#0e7c86);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 8px 22px rgba(8,58,82,.35)}
+.cc-fab svg{width:21px;height:21px;flex:none}
+.cc-fab[hidden]{display:none}
+.cc-panel{position:fixed;right:10px;bottom:var(--cc-offset);z-index:91;display:flex;flex-direction:column;width:min(400px,calc(100vw - 20px));height:min(640px,calc(100dvh - var(--cc-offset) - 16px));background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 14px 36px rgba(8,58,82,.3);overflow:hidden}
+@media(min-width:900px){.cc-panel{right:16px}}
+@media(prefers-color-scheme:dark){.cc-panel{box-shadow:0 14px 36px rgba(0,0,0,.55)}}
+.cc-panel[hidden]{display:none}
+.cc-panel:focus{outline:none}
+.cc-head{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(160deg,#083a52,#0e7c86);color:#fff}
+.cc-head>div{flex:1;min-width:0}
+.cc-head h2{margin:0;font-size:1.05rem;line-height:1.35}
+.cc-head p{margin:0;font-size:.8rem;line-height:1.45;opacity:.92}
+.cc-close{flex:none;width:44px;height:44px;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;background:none;color:#fff;font-size:1.25rem;line-height:1;cursor:pointer}
+.cc-close:focus-visible{outline-color:#fff}
+.cc-messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px;padding:12px}
+.cc-msg{max-width:100%;line-height:1.65}
+.cc-msg p{margin:0}
+.cc-msg p+p{margin-top:8px}
+.cc-user{align-self:flex-end;max-width:88%;background:#075f68;color:#fff;border-radius:16px 16px 4px 16px;padding:9px 12px;font-weight:700;overflow-wrap:anywhere}
+.cc-bot{align-self:stretch}
+.cc-h{margin:14px 0 6px;font-size:.98rem;color:var(--sea)}
+.cc-h:first-child{margin-top:2px}
+.cc-note{color:var(--sub);font-size:.88rem}
+.cc-list{margin:8px 0;padding-left:1.25em}
+.cc-list li{margin:5px 0}
+.cc-qlist{display:grid;gap:8px;margin-top:10px}
+.cc-q{min-height:48px;text-align:left;background:var(--chip);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:800;color:var(--ink);cursor:pointer;line-height:1.45}
+.cc-q::after{content:"›";float:right;margin-left:8px;color:var(--sub);font-weight:900}
+.cc-q:hover{border-color:var(--sea2)}
+.cc-card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
+.cc-card-main{display:grid;gap:3px;width:100%;text-align:left;background:none;border:0;padding:11px 12px;cursor:pointer;color:var(--ink);line-height:1.5}
+.cc-card-name{font-weight:900;font-size:1rem}
+.cc-card-name small,.cc-row-name small{color:var(--sub);font-weight:700;font-size:.82rem;margin-left:6px}
+.cc-card-meta{color:var(--sub);font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
+.cc-card-meta b{font-size:1.05rem}
+.cc-card-actions{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.cc-card-actions button{min-height:44px;background:var(--chip);border:0;color:var(--sea);font-weight:800;cursor:pointer}
+.cc-card-actions button+button{border-left:1px solid var(--line)}
+.cc-row{display:flex;background:var(--card);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-top:8px}
+.cc-row-main{flex:1;min-width:0;display:grid;gap:2px;text-align:left;background:none;border:0;padding:10px 12px;cursor:pointer;color:var(--ink);line-height:1.5;min-height:56px}
+.cc-row-name{font-weight:900}
+.cc-row-meta{color:var(--sub);font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}
+.cc-row-sub{flex:none;width:56px;border:0;border-left:1px solid var(--line);background:var(--chip);color:var(--sea);font-weight:800;font-size:.86rem;cursor:pointer}
+.cc-secbtns,.cc-follow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cc-secbtns button,.cc-follow button{min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--chip);color:var(--sea);font-weight:800;cursor:pointer}
+.cc-form{flex:none;display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
+.cc-form input{flex:1;min-width:0;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink);font:inherit;font-size:max(16px,1rem)}
+.cc-form button{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#075f68;color:#fff;font-weight:800;cursor:pointer}
+.cc-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{.cc-fab,.cc-panel{display:none!important}}
 </style>
 </head>
 <body class="small">
@@ -394,7 +448,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 <section class="card" id="sec-best"><h2 id="bestTitle">この釣り場ならいつが良い？</h2><div id="bestBody"></div></section>
 <section class="card" id="sec-areas"><h2>エリアごとの1位</h2><p class="sec-sub" id="areasSub"></p><div id="areasBody"></div></section>
 <section class="card" id="sec-facility"><h2>施設情報</h2><div id="facilityBody"></div></section>
-<section class="card" id="sec-how"><h2>使い方</h2><p class="note" style="margin-top:0">釣り場と日付を選ぶと、判定と狙い目の時間帯が見られます。</p><p style="margin:10px 0 0"><b>有料版で見られるもの</b></p><div class="paid-scope"><span>30日分の判定</span><span>時間帯別の天気</span><span>最近の釣果</span><span>施設情報</span><span>エリア比較</span><span>判定の内訳</span><span>家族・初心者向け／釣果重視の切替</span></div><p class="note" style="margin:0">週末レポート・釣果通知は2027年2月開始予定です（まだ始まっていません）。</p></section>
+<section class="card" id="sec-how"><h2>使い方</h2><p class="note" style="margin-top:0">釣り場と日付を選ぶと、判定と狙い目の時間帯が見られます。画面右下の「コンシェルジュ」から、よくある質問やキーワードでおすすめ・施設情報を探すこともできます。</p><p style="margin:10px 0 0"><b>有料版で見られるもの</b></p><div class="paid-scope"><span>30日分の判定</span><span>時間帯別の天気</span><span>最近の釣果</span><span>施設情報</span><span>エリア比較</span><span>判定の内訳</span><span>家族・初心者向け／釣果重視の切替</span></div><p class="note" style="margin:0">週末レポート・釣果通知は2027年2月開始予定です（まだ始まっていません）。</p></section>
 <section class="card" id="sec-terms"><h2>出典と注意</h2>
 <p class="note" id="forecastStatus" style="margin-top:0"></p>
 <ul class="terms">
@@ -409,6 +463,30 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 </section>
 <footer>出発前に公式サイトと現地の看板を確認し、立入禁止区域や係員の指示を守ってください。</footer>
 </main>
+
+<button type="button" class="cc-fab" id="ccFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="ccPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg><span>コンシェルジュ</span></button>
+<section class="cc-panel" id="ccPanel" role="dialog" aria-modal="false" aria-labelledby="ccTitle" tabindex="-1" hidden>
+<div class="cc-head"><div><h2 id="ccTitle">コンシェルジュ</h2><p>ガイド内の判定・施設情報から案内します</p></div><button type="button" class="cc-close" id="ccClose" aria-label="コンシェルジュを閉じる">×</button></div>
+<div class="cc-messages" id="ccMessages" role="log" aria-live="polite" aria-label="コンシェルジュとのやり取り">
+<div class="cc-msg cc-bot">
+<p>こんにちは。おすすめの釣り場や施設情報を、ガイド内の判定・施設情報から案内します。よくある質問を選ぶか、下の欄にキーワードを入力してください。</p>
+<div class="cc-qlist">
+<button type="button" class="cc-q" data-cc-q="weekend" data-cc-label="今週末のおすすめは？">今週末のおすすめは？</button>
+<button type="button" class="cc-q" data-cc-q="family" data-cc-label="家族向けで設備がいい場所は？">家族向けで設備がいい場所は？</button>
+<button type="button" class="cc-q" data-cc-q="toilet" data-cc-label="トイレがある場所は？">トイレがある場所は？</button>
+<button type="button" class="cc-q" data-cc-q="open24" data-cc-label="24時間の場所は？">24時間の場所は？</button>
+<button type="button" class="cc-q" data-cc-q="wind" data-cc-label="風が強い日はどこ？">風が強い日はどこ？</button>
+<button type="button" class="cc-q" data-cc-q="howto" data-cc-label="ガイドの見方は？">ガイドの見方は？</button>
+</div>
+</div>
+</div>
+<form class="cc-form" id="ccForm">
+<label class="cc-sr-only" for="ccInput">キーワードで質問を探す</label>
+<input id="ccInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="キーワード（例：トイレ・アジ）">
+<button type="submit">探す</button>
+</form>
+</section>
+
 <script>
 "use strict";
 /* 有料版の範囲: 30日分の判定 / 26箇所すべて / おすすめ釣行日・休み候補の厳選表示 /
@@ -5161,6 +5239,553 @@ document.getElementById("fontBtn").addEventListener("click",function(){
  }
 })();
 window.addEventListener("resize",updateStickyHeight);
+
+/* ---------- コンシェルジュ ----------
+   選択肢+FAQ検索のみ。回答はガイド内の既存データ(判定・施設情報・使い方)
+   だけで組み立て、外部APIは使わない。判定ロジック・安全ライン・
+   家族向け切替・文字サイズ・セクション順には触れない。
+   自由入力はキーワード検索で近い質問を提示し、選ばれた質問に答える。 */
+function ccEsc(s){
+ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function ccNorm(s){
+ return String(s).toLowerCase().replace(/[ァ-ヶ]/g,function(ch){
+  return String.fromCharCode(ch.charCodeAt(0)-0x60);
+ }).replace(/[\s　？?！!。、・「」『』（）()【】\[\]〜~]/g,"");
+}
+var CC_FAQ=[
+ {id:"weekend",q:"今週末のおすすめは？",keys:[["週末",3],["土日",3],["おすすめ",2],["どこがいい",2],["どこが良い",2]]},
+ {id:"today",q:"今日・明日のおすすめは？",keys:[["今日",3],["明日",3],["今から",2],["おすすめ",2]]},
+ {id:"family",q:"家族向けで設備がいい場所は？",keys:[["家族",3],["初心者",3],["子連れ",3],["子供",2],["子ども",2],["設備",2]]},
+ {id:"toilet",q:"トイレがある場所は？",keys:[["トイレ",4],["化粧室",3],["wc",3]]},
+ {id:"open24",q:"24時間の場所は？",keys:[["24時間",4],["夜釣り",3],["深夜",3],["夜中",2],["朝まで",2]]},
+ {id:"wind",q:"風が強い日はどこ？",keys:[["風裏",4],["強風",4],["風",3],["荒天",2]]},
+ {id:"rain",q:"雨の日はどこ？",keys:[["雨の日",3],["雨",3]]},
+ {id:"howto",q:"ガイドの見方は？",keys:[["見方",3],["使い方",3],["記号",2],["点数",2],["判定",2]]},
+ {id:"catch",q:"最近釣れている場所は？",keys:[["釣果",3],["釣れて",3],["最近",2]]},
+ {id:"free",q:"入場が無料・料金の場所は？",keys:[["無料",3],["料金",2],["安い",2],["いくら",2]]},
+ {id:"parking",q:"駐車場がある場所は？",keys:[["駐車場",4],["車",2]]},
+ {id:"shop",q:"最寄りの釣具店・エサは？",keys:[["釣具店",3],["エサ",3],["餌",3],["売店",2],["レンタル",2]]},
+ {id:"access",q:"選択中の釣り場へのアクセスは？",keys:[["アクセス",3],["行き方",3],["駅",2]]},
+ {id:"hours",q:"選択中の釣り場の時間・休園日は？",keys:[["営業時間",3],["何時まで",3],["休園",3],["開園",2],["閉園",2],["時間",2]]},
+ {id:"tide",q:"選択中の釣り場の満潮・干潮は？",keys:[["満潮",3],["干潮",3],["潮見表",3],["潮",2]]}
+];
+var CC_SPOT_ALIASES={
+ cosmo:["コスモ","シーサイドコスモ"],maishima:["舞洲"],nanko:["南港","魚つり園"],
+ yodogawa:["淀川"],portisland:["ポートアイランド","ポーアイ"],rokko:["六甲"],
+ suma:["須磨海釣り公園","須磨"],sumabeach:["須磨海岸"],kobeairport:["神戸空港"],
+ azure:["アジュール","舞子"],hiraiso:["平磯"],okura:["大蔵海岸","大蔵"],
+ ashiyahama:["芦屋浜","南芦屋浜"],amagasaki:["尼崎"],mukogawa:["武庫川"],
+ kaizuka:["貝塚"],"kishiwada-ichimonji":["岸和田一文字","岸和田"],
+ "kansai-airport":["関西空港","関空","りんくう","マーブルビーチ"],
+ okadaura:["岡田浦"],totto:["とっとパーク","小島"],
+ "waka-kitako":["和歌山北港","北港"],saikazaki:["雑賀崎"],
+ marinacity:["マリーナシティ"],shimotsu:["シモツ","下津"],
+ tsubasa:["翼港"],iwaya:["岩屋"]
+};
+function ccSearch(query){
+ var q=ccNorm(query),out=[],order=0;
+ if(!q)return out;
+ function push(action,arg,label,score){
+  if(score>=2)out.push({action:action,arg:arg||"",label:label,score:score,order:order++});
+ }
+ CC_FAQ.forEach(function(f){
+  var score=0;
+  f.keys.forEach(function(k){
+   var key=ccNorm(k[0]);
+   if(q.indexOf(key)>=0)score+=k[1];
+   else if(q.length>=2&&key.indexOf(q)>=0)score+=Math.max(2,k[1]-1);
+  });
+  push(f.id,"",f.q,score);
+ });
+ SPOTS.forEach(function(s){
+  var names=[s.name.replace(/（.*$/,"")].concat(CC_SPOT_ALIASES[s.id]||[]),score=0;
+  names.forEach(function(n){
+   var key=ccNorm(n);
+   if(key&&q.indexOf(key)>=0)score=Math.max(score,6);
+   else if(key&&q.length>=2&&key.indexOf(q)>=0)score=Math.max(score,4);
+  });
+  push("spot",s.id,s.name+"の判定・施設情報は？",score);
+ });
+ Object.keys(FISH_SEASON).forEach(function(fish){
+  if(q.indexOf(ccNorm(fish))>=0)push("fish",fish,fish+"が狙える場所は？",5);
+ });
+ AREAS.forEach(function(area){
+  if(q.indexOf(ccNorm(area))>=0)push("area",area,area+"のおすすめは？",5);
+ });
+ out.sort(function(a,b){return b.score-a.score||a.order-b.order});
+ var seen={},result=[];
+ out.forEach(function(x){
+  var k=x.action+"|"+x.arg;
+  if(seen[k]||result.length>=5)return;
+  seen[k]=1;result.push(x);
+ });
+ return result;
+}
+function ccQListHtml(items){
+ return "<div class='cc-qlist'>"+items.map(function(x){
+  return "<button type='button' class='cc-q' data-cc-q='"+ccEsc(x.action)+"' data-cc-arg='"+ccEsc(x.arg||"")+
+   "' data-cc-label='"+ccEsc(x.label)+"'>"+ccEsc(x.label)+"</button>";
+ }).join("")+"</div>";
+}
+function ccFaqListHtml(intro){
+ return "<p>"+ccEsc(intro)+"</p>"+ccQListHtml(CC_FAQ.slice(0,6).map(function(f){
+  return{action:f.id,arg:"",label:f.q};
+ }));
+}
+function ccSecBtns(list){
+ return "<div class='cc-secbtns'>"+list.map(function(x){
+  return "<button type='button' data-cc-sec='"+ccEsc(x[0])+"'>"+ccEsc(x[1])+"</button>";
+ }).join("")+"</div>";
+}
+function ccMarkHtml(j){
+ return "<b class='"+j.cls+"'>"+ccEsc(j.mark)+"</b> "+ccEsc(j.label)+
+  (j.isClosed?"":" "+ccEsc(scoreLabel(j,true)));
+}
+function ccToiletConfirmed(s){
+ return !!TOILET_INFO[s.id]&&s.id!=="kobeairport"&&s.id!=="sumabeach";
+}
+function ccToiletStatus(s){
+ if(ccToiletConfirmed(s))return "トイレ確認済み";
+ if(s.id==="sumabeach")return "トイレは海水浴期間中のみ";
+ if(s.id==="kobeairport")return "トイレなし（公式に明記）";
+ return "トイレ未確認";
+}
+function ccClosedBadge(s,ds){
+ return closedReason(s,ds)?" <span class='bad-badge'>"+ccEsc(jpDate(ds))+"は休園</span>":"";
+}
+function ccGoAttrs(target,s,ds){
+ return "data-cc-go='"+target+"' data-cc-spot='"+ccEsc(s.id)+"'"+
+  (ds?" data-cc-date='"+ccEsc(ds)+"'":"");
+}
+function ccCard(s,metaHtml,primary,ds){
+ return "<div class='cc-card'>"+
+  "<button type='button' class='cc-card-main' "+ccGoAttrs(primary||"detail",s,ds)+">"+
+  "<span class='cc-card-name'>"+ccEsc(s.name)+"<small>"+ccEsc(s.area)+"</small></span>"+
+  "<span class='cc-card-meta'>"+metaHtml+"</span></button>"+
+  "<div class='cc-card-actions'>"+
+  "<button type='button' "+ccGoAttrs("detail",s,ds)+">判定を見る</button>"+
+  "<button type='button' "+ccGoAttrs("facility",s,ds)+">施設情報</button>"+
+  "</div></div>";
+}
+function ccRow(s,metaHtml,primary,ds){
+ var other=primary==="facility"?"detail":"facility";
+ return "<div class='cc-row'>"+
+  "<button type='button' class='cc-row-main' "+ccGoAttrs(primary,s,ds)+">"+
+  "<span class='cc-row-name'>"+ccEsc(s.name)+"<small>"+ccEsc(s.area)+"</small></span>"+
+  "<span class='cc-row-meta'>"+metaHtml+"</span></button>"+
+  "<button type='button' class='cc-row-sub' "+ccGoAttrs(other,s,ds)+">"+
+  (other==="detail"?"判定":"施設")+"</button></div>";
+}
+function ccTopCards(ds,n){
+ var r=rankedForDay(ds),relative=!r.eligible.length;
+ var list=topWithTies(relative?r.relative:r.eligible,n||3);
+ var html="";
+ if(relative)html+="<p class='cc-note'>全26箇所とも見送り寄りです。点数の高い順に挙げますが、無理のない範囲でどうぞ。</p>";
+ html+=list.map(function(x){
+  return ccCard(x.s,ccMarkHtml(x.j)+"<br>"+ccEsc(decisiveLine(x.s,ds,x.j)),"detail",ds);
+ }).join("");
+ return html;
+}
+function ccDayBlock(ds,title){
+ return "<h3 class='cc-h'>"+ccEsc(title)+" "+ccEsc(jpDateLong(ds))+"・"+ccEsc(tideType(ds))+"</h3>"+
+  ccTopCards(ds,3);
+}
+function ccWeekendDates(){
+ var t=todayStr(),dow=parse(t).getDay();
+ if(dow===0)return[t];
+ if(dow===6)return[t,addDays(t,1)];
+ var sat=addDays(t,6-dow);
+ return[sat,addDays(sat,1)];
+}
+function ccAnswerWeekend(){
+ var dates=ccWeekendDates();
+ var html="<p>今週末のおすすめです。現在の見方は「"+ccEsc(modeName())+"」で、判定は予報の更新で変わります。場所をタップすると、その日の判定へ移動します。</p>";
+ dates.forEach(function(ds){
+  var dow=parse(ds).getDay();
+  html+=ccDayBlock(ds,ds===todayStr()?"今日":dow===6?"土曜":"日曜");
+ });
+ return html;
+}
+function ccAnswerToday(){
+ return "<p>今日・明日のおすすめです。現在の見方は「"+ccEsc(modeName())+"」です。</p>"+
+  ccDayBlock(todayStr(),"今日")+ccDayBlock(addDays(todayStr(),1),"明日");
+}
+function ccAnswerFamily(){
+ var ds=state.date;
+ var items=SPOTS.map(function(s){
+  return{s:s,ease:facilityEase(s),closed:!!closedReason(s,ds),j:judge(s,ds)};
+ }).sort(function(a,b){
+  if(a.closed!==b.closed)return a.closed?1:-1;
+  if(b.ease.pts!==a.ease.pts)return b.ease.pts-a.ease.pts;
+  var ta=ccToiletConfirmed(a.s)?1:0,tb=ccToiletConfirmed(b.s)?1:0;
+  if(tb!==ta)return tb-ta;
+  return b.j.score-a.j.score;
+ });
+ var list=items.slice(0,6);
+ while(list.length<items.length&&list.length<9&&
+  items[list.length].ease.pts===list[list.length-1].ease.pts&&
+  items[list.length].closed===list[list.length-1].closed){
+  list.push(items[list.length]);
+ }
+ var html="<p>設備の目安（管理施設・駐車場・レンタルの案内など）が高い順です。"+
+  ccEsc(jpDate(ds))+"に休園の場所は後ろにしています。トイレの確認状況も付けました。</p>"+
+  "<p class='cc-note'>画面上部で「家族・初心者向け」に切り替えると、判定にも設備の目安が反映され、風・波は厳しめに見ます。</p>";
+ html+=list.map(function(x){
+  return ccCard(x.s,
+   "設備の目安："+ccEsc(easeText(x.s))+"（"+(x.ease.pts>0?"+":"")+x.ease.pts+"点）<br>"+
+   ccEsc(ccToiletStatus(x.s))+"・"+ccEsc(hoursLabel(x.s,ds))+ccClosedBadge(x.s,ds),
+   "facility",ds);
+ }).join("");
+ return html;
+}
+function ccAnswerToilet(){
+ var confirmed=SPOTS.filter(ccToiletConfirmed);
+ var unconfirmed=SPOTS.length-confirmed.length-2;
+ var html="<p>公式・管理者情報でトイレが確認できている場所です（"+ccEsc(fmtYmd(FACILITY_CHECKED))+
+  "確認）。場所をタップすると施設情報へ移動します。</p>";
+ AREAS.forEach(function(area){
+  var list=confirmed.filter(function(s){return s.area===area});
+  if(!list.length)return;
+  html+="<h3 class='cc-h'>"+ccEsc(area)+"</h3>"+list.map(function(s){
+   return ccRow(s,ccEsc(toiletText(s)),"facility",state.date);
+  }).join("");
+ });
+ html+="<p class='cc-note'>須磨海岸は海水浴期間中のみトイレが設置されます。"+
+  "神戸空港親水護岸は周辺にトイレがありません（公式に明記）。"+
+  "その他"+unconfirmed+"箇所は未確認で、「ない」とは断定していません。現地・公式サイトで確認してください。</p>";
+ return html;
+}
+function ccAnswerOpen24(){
+ var spots=SPOTS.filter(function(s){return s.type==="open24"});
+ var confirmed=spots.filter(function(s){return facilityUnconfirmed(s).indexOf("時間")<0});
+ var judged=spots.filter(function(s){return facilityUnconfirmed(s).indexOf("時間")>=0});
+ var html="<p>24時間利用できる案内がある場所です。釣り可能な範囲や門の時間など条件がある場所もあるため、タップして施設情報の注意を確認してください。</p>";
+ html+=confirmed.map(function(s){
+  return ccRow(s,"24時間・"+ccEsc(ccToiletStatus(s)),"facility",state.date);
+ }).join("");
+ if(judged.length){
+  html+="<h3 class='cc-h'>24時間として判定している場所</h3>"+
+   "<p class='cc-note'>利用時間は公式案内で未確認です。現地の表示・管理者の案内が優先です。</p>"+
+   judged.map(function(s){
+    return ccRow(s,"24時間として判定（利用時間は未確認）・"+ccEsc(ccToiletStatus(s)),"facility",state.date);
+   }).join("");
+ }
+ return html;
+}
+function ccAnswerWind(){
+ var ds=state.date;
+ var items=SPOTS.map(function(s){
+  var w=weatherFor(s,ds);
+  return{s:s,w:w,j:judge(s,ds),lee:leewardInfo(s,w)};
+ }).filter(function(x){return x.w&&isFinite(x.w.wind)});
+ if(!items.length){
+  return "<p>選択中の日付（"+ccEsc(jpDate(ds))+"）は、風の予報がまだありません。"+
+   "日付が近づいて予報が出てから、もう一度聞いてください。</p>"+
+   ccSecBtns([["sec-detail","判定を見る"],["sec-recommend","おすすめを見る"]]);
+ }
+ var maxWind=Math.max.apply(null,items.map(function(x){return x.w.wind}));
+ var dirs=[];
+ items.forEach(function(x){
+  var d=dirLabel(x.w.dirDeg);
+  if(d&&dirs.indexOf(d)<0)dirs.push(d);
+ });
+ var thunder=items.some(function(x){return x.w.thunder});
+ var html="<p>選択中の日付（"+ccEsc(jpDate(ds))+"）で見ています。風は最大約"+Math.round(maxWind)+
+  "m/s"+(dirs.length?"（"+ccEsc(dirs.join("・"))+"の風）":"")+"の予報です。日付を変えると答えも変わります。</p>";
+ if(thunder)html+="<p><b>雷の予報がある代表点があります。雷の日は見送ってください。</b></p>";
+ if(maxWind<4){
+  html+="<p>風は強くない予報です。通常のおすすめはこちらです。</p>"+ccTopCards(ds,3);
+ }else{
+  var lee=items.filter(function(x){
+   return x.lee&&x.w.wind>=4&&isEligible(x.s,x.j);
+  }).sort(rankCompare).slice(0,5);
+  if(lee.length){
+   html+="<p>風裏になる候補です。判定の点数順に挙げます。</p>"+lee.map(function(x){
+    return ccCard(x.s,
+     ccMarkHtml(x.j)+"<br>"+(x.lee.partial?"一部区画のみ風裏":"風裏")+
+     "・最大約"+Math.round(x.w.wind)+"m/s（"+ccEsc(dirLabel(x.w.dirDeg))+"の風）",
+     "detail",ds);
+   }).join("");
+  }else{
+   html+="<p>風裏で候補になる場所はありません。判定の上位でも条件次第です。無理せず見送りも考えてください。</p>"+
+    ccTopCards(ds,3);
+  }
+ }
+ html+="<p class='cc-note'>風裏でも安全の上限は緩めていません。警報・雷・高波の日は見送ってください。出発前に公式サイトと現地の看板も確認してください。</p>";
+ return html;
+}
+function ccAnswerRain(){
+ var ds=state.date;
+ var items=SPOTS.map(function(s){return{s:s,w:weatherFor(s,ds)}})
+  .filter(function(x){return x.w});
+ var html="<p>屋根や雨よけの情報はガイドにありません。選択中の日付（"+ccEsc(jpDate(ds))+
+  "）の判定の上位を挙げます。</p>";
+ if(items.length){
+  var wet=items.filter(function(x){
+   return /雨|雪|みぞれ|雷/.test(x.w.short||"")||
+    (x.w.precip!==null&&x.w.precip!==undefined&&x.w.precip>=1);
+  }).length;
+  html+="<p class='cc-note'>天気の代表点では、"+(wet?"雨の予報がある地点があります。":"雨の予報は目立ちません。")+
+   "雷の予報がある日は見送ってください。</p>";
+ }else{
+  html+="<p class='cc-note'>この日は天気予報がまだありません。判定は潮と水温の目安です。</p>";
+ }
+ return html+ccTopCards(ds,3);
+}
+function ccAnswerHowto(){
+ return "<p>ガイドの見方です。</p><ul class='cc-list'>"+
+  "<li>画面上部でエリア・釣り場・日付を選ぶと、その日の判定と狙い目の時間帯が見られます。</li>"+
+  "<li>判定は <b class='j-ex'>◎</b>釣り日和、<b class='j-ok'>○</b>行っても良さそう、"+
+  "<b class='j-mid'>△</b>条件次第、<b class='j-no'>×</b>見送り、<b class='j-closed'>休</b>休園日です。</li>"+
+  "<li>点数は、8日目以降で天気予報がある日は「仮」、予報がない日は「目安」で○までです。"+
+  "◎は直近で予報がそろい75点以上の日だけです。</li>"+
+  "<li>「家族・初心者向け」は風・波を厳しめに見て設備の目安を加えます。「釣果重視」は潮・水温・最近の釣果を優先します。</li>"+
+  "<li>施設情報では、時間・料金・アクセス・トイレ・最寄りの釣具店を確認できます。未確認の項目は断定していません。</li>"+
+  "<li>文字の大きさは「文字：小／標準／大」ボタンで切り替えられます。</li></ul>"+
+  "<p class='cc-note'>判定は目安であり、釣果・安全・営業は保証しません。出発前に公式サイトと現地の看板を確認してください。</p>"+
+  ccSecBtns([["sec-how","使い方へ"],["sec-detail","判定へ"],["sec-facility","施設情報へ"]]);
+}
+function ccAnswerCatch(){
+ var items=Object.keys(CATCHES).map(function(id){
+  var s=spotById(id);
+  return s?{s:s,info:catchRecordFor(s)}:null;
+ }).filter(function(x){return x&&x.info})
+  .sort(function(a,b){return a.info.age-b.info.age}).slice(0,6);
+ var html="<p>施設・釣具店の発表で、最近の釣果が確認できている場所です（"+
+  ccEsc(fmtYmd(CATCH_CHECKED))+"確認）。新しい順に挙げます。</p>";
+ if(daysBetween(CATCH_CHECKED,todayStr())>7){
+  html+="<p class='cc-note'>釣果情報が古くなっています。出典元で最新情報を確認してください。</p>";
+ }
+ if(!items.length)return html+"<p>確認できている釣果はありません。</p>";
+ html+=items.map(function(x){
+  return ccCard(x.s,ccEsc(jpDate(x.info.latest))+"（"+ccEsc(catchAgeLabel(x.info))+"）<br>"+
+   ccEsc(x.info.text.replace(/^\d{4}-\d{2}-\d{2}\s*/,"")),"catch",state.date);
+ }).join("");
+ return html+"<p class='cc-note'>場所をタップすると最近の釣果へ移動します。釣果を保証するものではありません。</p>";
+}
+function ccAnswerFree(){
+ var list=SPOTS.filter(function(s){
+  return /入園は無料|入園無料|入場無料|釣り場自体は無料/.test(s.fee);
+ });
+ var html="<p>入場・入園が無料と案内されている場所です。駐車場は有料の場合があります。</p>";
+ html+=list.map(function(s){
+  return ccRow(s,ccEsc(s.fee),"facility",state.date);
+ }).join("");
+ return html+"<p class='cc-note'>「料金の案内はありません」の場所は、無料とは断定していません。料金は施設情報で確認してください。</p>";
+}
+function ccAnswerParking(){
+ var list=SPOTS.filter(function(s){return /駐車場/.test(s.fee+" "+s.access)});
+ var html="<p>駐車場の案内がある場所です（"+list.length+"箇所）。料金や入出庫の時間は場所ごとに違うため、タップして施設情報を確認してください。</p>";
+ AREAS.forEach(function(area){
+  var spots=list.filter(function(s){return s.area===area});
+  if(!spots.length)return;
+  html+="<h3 class='cc-h'>"+ccEsc(area)+"</h3>"+spots.map(function(s){
+   return ccRow(s,ccEsc(hoursLabel(s,state.date))+ccClosedBadge(s,state.date),"facility",state.date);
+  }).join("");
+ });
+ return html;
+}
+function ccAnswerShop(){
+ var s=spot();
+ return "<p>選択中の釣り場（"+ccEsc(s.name)+"）の最寄りの釣具店です。エサが買える店を優先しています。</p>"+
+  ccCard(s,ccEsc(nearestShopText(s)),"facility",state.date)+
+  "<p class='cc-note'>距離は目安です。在庫・営業時間は店舗へ確認してください。"+
+  "ほかの釣り場は、施設情報の一覧で場所名をタップすると確認できます。</p>"+
+  ccSecBtns([["sec-facility","施設情報へ"]]);
+}
+function ccAnswerAccess(){
+ var s=spot();
+ return "<p>選択中の釣り場（"+ccEsc(s.name)+"）へのアクセスです。</p>"+
+  ccCard(s,ccEsc(s.access),"facility",state.date)+
+  ccSecBtns([["sec-facility","施設情報へ"]]);
+}
+function ccAnswerHours(){
+ var s=spot(),ds=state.date,closed=closedReason(s,ds);
+ return "<p>選択中の釣り場（"+ccEsc(s.name)+"）の時間です。</p>"+
+  ccCard(s,ccEsc(jpDate(ds))+"："+ccEsc(closed?closed:timeDetailLabel(s,ds))+
+   "<br>"+ccEsc(s.note),"facility",ds)+
+  "<p class='cc-note'>悪天候時は閉鎖の場合があります。出発前に公式サイトを確認してください。</p>"+
+  ccSecBtns([["sec-facility","施設情報へ"]]);
+}
+function ccAnswerTide(){
+ var s=spot(),ds=state.date;
+ return "<p>選択中の釣り場（"+ccEsc(s.name)+"）・"+ccEsc(jpDate(ds))+"（"+ccEsc(tideType(ds))+"）の潮です。</p>"+
+  ccCard(s,ccEsc(extremesLabel(s,ds))+"<br>気象庁・"+ccEsc(tideGauge(s))+"の推算値です","detail",ds)+
+  ccSecBtns([["sec-tide","潮見表へ"]]);
+}
+function ccAnswerSpot(id){
+ var s=spotById(id);
+ if(!s)return "<p>その釣り場は見つかりませんでした。</p>";
+ var ds=state.date,j=judge(s,ds);
+ return "<p>"+ccEsc(s.name)+"（"+ccEsc(s.area)+"）・"+ccEsc(jpDate(ds))+"の判定です。現在の見方は「"+
+  ccEsc(modeName())+"」です。</p>"+
+  ccCard(s,ccMarkHtml(j)+"<br>"+ccEsc(decisiveLine(s,ds,j))+"<br>"+
+   ccEsc(timePhrase(s,ds,false))+"・"+ccEsc(ccToiletStatus(s))+
+   "<br>最寄りの釣具店："+ccEsc(nearestShopText(s)),"detail",ds);
+}
+function ccAnswerFish(fish){
+ var ds=state.date;
+ var items=SPOTS.map(function(s){
+  return{s:s,j:judge(s,ds),season:seasonalFish(s,ds).indexOf(fish)>=0};
+ }).filter(function(x){return x.season})
+  .sort(function(a,b){
+   var ea=isEligible(a.s,a.j)?1:0,eb=isEligible(b.s,b.j)?1:0;
+   if(eb!==ea)return eb-ea;
+   return rankCompare(a,b);
+  }).slice(0,6);
+ if(!items.length){
+  return "<p>"+ccEsc(jpDate(ds))+"頃は、時期の目安で"+ccEsc(fish)+
+   "が入る釣り場はありません。日付を変えると時期の目安も変わります。</p>";
+ }
+ return "<p>"+ccEsc(jpDate(ds))+"頃に、時期の目安で"+ccEsc(fish)+
+  "が入る場所です。選択中の日付の判定順に挙げます。</p>"+
+  items.map(function(x){
+   return ccCard(x.s,ccMarkHtml(x.j)+ccClosedBadge(x.s,ds)+"<br>"+
+    ccEsc(decisiveLine(x.s,ds,x.j)),"detail",ds);
+  }).join("")+
+  "<p class='cc-note'>時期の目安であり、釣れることを保証するものではありません。</p>";
+}
+function ccAnswerArea(area){
+ var ds=state.date;
+ var all=SPOTS.filter(function(s){return s.area===area})
+  .map(function(s){return{s:s,j:judge(s,ds)}});
+ var eligible=all.filter(function(x){return isEligible(x.s,x.j)}).sort(rankCompare);
+ var relative=all.filter(function(x){return !x.j.isClosed&&x.s.type!=="nofish"}).sort(rankCompare);
+ var list=topWithTies(eligible.length?eligible:relative,3);
+ var html="<p>"+ccEsc(area)+"・"+ccEsc(jpDate(ds))+"のおすすめです。現在の見方は「"+
+  ccEsc(modeName())+"」です。</p>";
+ if(!eligible.length)html+="<p class='cc-note'>このエリアは見送り寄りです。点数の高い順に挙げます。</p>";
+ html+=list.map(function(x){
+  return ccCard(x.s,ccMarkHtml(x.j)+"<br>"+ccEsc(decisiveLine(x.s,ds,x.j)),"detail",ds);
+ }).join("");
+ return html;
+}
+function ccAnswer(action,arg){
+ switch(action){
+  case "weekend":return ccAnswerWeekend();
+  case "today":return ccAnswerToday();
+  case "family":return ccAnswerFamily();
+  case "toilet":return ccAnswerToilet();
+  case "open24":return ccAnswerOpen24();
+  case "wind":return ccAnswerWind();
+  case "rain":return ccAnswerRain();
+  case "howto":return ccAnswerHowto();
+  case "catch":return ccAnswerCatch();
+  case "free":return ccAnswerFree();
+  case "parking":return ccAnswerParking();
+  case "shop":return ccAnswerShop();
+  case "access":return ccAnswerAccess();
+  case "hours":return ccAnswerHours();
+  case "tide":return ccAnswerTide();
+  case "spot":return ccAnswerSpot(arg);
+  case "fish":return ccAnswerFish(arg);
+  case "area":return ccAnswerArea(arg);
+  default:return ccFaqListHtml("よくある質問から選んでください。");
+ }
+}
+(function(){
+ var fab=document.getElementById("ccFab"),panel=document.getElementById("ccPanel"),
+  closeBtn=document.getElementById("ccClose"),messages=document.getElementById("ccMessages"),
+  form=document.getElementById("ccForm"),input=document.getElementById("ccInput");
+ if(!fab||!panel||!messages||!form)return;
+ function scrollMessages(){
+  requestAnimationFrame(function(){messages.scrollTop=messages.scrollHeight});
+ }
+ function addUser(text){
+  var div=document.createElement("div");
+  div.className="cc-msg cc-user";div.textContent=text;
+  messages.appendChild(div);scrollMessages();
+ }
+ function addBot(html){
+  var div=document.createElement("div");
+  div.className="cc-msg cc-bot";div.innerHTML=html;
+  messages.appendChild(div);scrollMessages();
+ }
+ function openPanel(){
+  var nav=document.getElementById("mainNav"),more=document.getElementById("menuMore");
+  if(nav&&nav.classList.contains("open")){
+   nav.classList.remove("open");
+   if(more){more.textContent="その他";more.setAttribute("aria-expanded","false")}
+  }
+  panel.hidden=false;fab.hidden=true;
+  fab.setAttribute("aria-expanded","true");
+  panel.focus({preventScroll:true});
+  scrollMessages();
+ }
+ function closePanel(refocus){
+  panel.hidden=true;fab.hidden=false;
+  fab.setAttribute("aria-expanded","false");
+  if(refocus!==false)fab.focus();
+ }
+ function goToElement(el){
+  if(!el)return;
+  el.scrollIntoView({behavior:"auto",block:"start"});
+  if(!el.hasAttribute("tabindex"))el.setAttribute("tabindex","-1");
+  el.focus({preventScroll:true});
+ }
+ function goSpot(id,target,ds){
+  var s=spotById(id);
+  if(!s)return;
+  state.spotId=id;
+  if(ds&&days30().indexOf(ds)>=0)state.date=ds;
+  renderAll();
+  closePanel(false);
+  requestAnimationFrame(function(){
+   if(target==="facility")goToElement(document.getElementById("facilityDetail"));
+   else if(target==="catch")goToElement(document.getElementById("sec-catch"));
+   else goToElement(document.getElementById("sec-detail"));
+  });
+ }
+ function ask(action,arg,label){
+  addUser(label);
+  addBot(ccAnswer(action,arg)+
+   "<div class='cc-follow'><button type='button' data-cc-faq='1'>よくある質問を見る</button></div>");
+ }
+ fab.addEventListener("click",openPanel);
+ if(closeBtn)closeBtn.addEventListener("click",function(){closePanel(true)});
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!panel.hidden)closePanel(true);
+ });
+ messages.addEventListener("click",function(e){
+  if(!e.target.closest)return;
+  var go=e.target.closest("[data-cc-go]");
+  if(go){
+   goSpot(go.getAttribute("data-cc-spot"),go.getAttribute("data-cc-go"),
+    go.getAttribute("data-cc-date"));
+   return;
+  }
+  var sec=e.target.closest("[data-cc-sec]");
+  if(sec){
+   closePanel(false);
+   var el=document.getElementById(sec.getAttribute("data-cc-sec"));
+   requestAnimationFrame(function(){goToElement(el)});
+   return;
+  }
+  if(e.target.closest("[data-cc-faq]")){
+   addBot(ccFaqListHtml("ほかに聞きたいことはありますか？"));
+   return;
+  }
+  var q=e.target.closest("[data-cc-q]");
+  if(q)ask(q.getAttribute("data-cc-q"),q.getAttribute("data-cc-arg")||"",
+   q.getAttribute("data-cc-label")||q.textContent.trim());
+ });
+ form.addEventListener("submit",function(e){
+  e.preventDefault();
+  var query=input.value.trim();
+  if(!query)return;
+  input.value="";
+  addUser(query);
+  var candidates=ccSearch(query);
+  if(candidates.length){
+   addBot("<p>近い質問はこちらです。選んでください。</p>"+ccQListHtml(candidates));
+  }else{
+   addBot(ccFaqListHtml("近い質問が見つかりませんでした。キーワードを短くするか、よくある質問から選んでください。"));
+  }
+ });
+})();
+
 renderAll();
 refreshTide();
 refreshForecast();
