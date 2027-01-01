@@ -767,7 +767,7 @@ var SPOTS=[
  if(el)el.textContent=AREAS.length+"エリア・"+SPOTS.length+"か所（随時追加）";
  var pc=document.getElementById("paidSpotCount");
  if(pc)pc.textContent=SPOTS.length+"か所（随時追加）";})();
-/* 直近釣果: 施設公式発表と釣具店の巡回・店舗発表のみ(2026-12-31確認)。
+/* 直近釣果: 施設公式発表と釣具店の巡回・店舗発表のみ(2027-01-01確認)。
    個人SNS・ANGLERS個人投稿・お客様/アプリ投稿・個人名は使わない。
    latest=釣果日, source=出典名, kind=公式/釣具店, url=出典ページ。
    biteHours=発表で釣れた・アタリがあったと分かる時台だけ(活性★に少し反映)。
@@ -788,7 +788,10 @@ var CATCHES={
  hiraiso:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス垂水店 朝のリアルタイム",url:"https://fishingmax.co.jp/fishingpost/1730080",text:"2026-12-30 ガシラ多数（シラサエビの胴付き仕掛け）／メバル好調／海タナゴ"},
  kaizuka:{latest:"2026-12-30",biteHours:[6,7],biteNote:"6時頃にまとまった釣果・7時頃に青物",kind:"釣具店",source:"フィッシングマックス二色の浜店 朝のリアルタイム",url:"https://fishingmax.co.jp/fishingpost/1730056",text:"2026-12-30 サビキでアジ・サバ（朝方6時頃にまとまった釣果）／コブダイ（バナメイエビ）／ノマセで青物（7時頃）"},
  "kishiwada-ichimonji":{latest:"2026-12-30",biteHours:[7],biteNote:"7時過ぎにブリ",kind:"釣具店",source:"フィッシングマックス岸和田店 釣果情報",url:"https://fishingmax.co.jp/fishingpost/1730108",text:"2026-12-30 胴突き飲ませでブリ（7時過ぎ）／良型タコ／投げ釣りでキス20cm超／アジ"},
- saikazaki:{latest:"2026-12-26",kind:"釣具店",source:"フィッシングマックス和歌山インター店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1728646",text:"2026-12-26 早朝6時の巡回で良型アジ"}
+ saikazaki:{latest:"2026-12-26",kind:"釣具店",source:"フィッシングマックス和歌山インター店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1728646",text:"2026-12-26 早朝6時の巡回で良型アジ"},
+ maishima:{latest:"2026-12-30",kind:"釣具店",source:"フィッシングマックス南津守店 巡回情報",url:"https://fishingmax.co.jp/fishingpost/1730357",text:"2026-12-30 アジ／サバ／メバル／セイゴ／ハゼ"},
+ sumabeach:{latest:"2026-12-29",kind:"釣具店",source:"フィッシングマックス神戸ハーバー店 釣果情報",url:"https://fishingmax.co.jp/fishingpost/1730107",text:"2026-12-29 夜 ガシラ／メバル"},
+ mukogawa:{latest:"2026-12-26",kind:"釣具店",source:"フィッシングマックス武庫川店 釣果情報",url:"https://fishingmax.co.jp/fishingpost?shop=shop-mukogawa",text:"2026-12-26 メジロ／大アジ／タチウオ"}
 };
 var GAUGE_ORDER=["大阪","神戸","明石","岸和田","和歌山"];
 var GAUGE_COORDS={
