@@ -489,8 +489,8 @@ html{overscroll-behavior-y:none}
 <ul class="terms">
 <li>潮位：気象庁「潮位表」を加工（2026年12月31日取得、2027年12月31日まで）。推算値で、船舶の運航や安全判断には使えません。潮回りは1日ずれる場合があります。</li>
 <li>潮の流れ：海上保安庁「<a href="https://www1.kaiho.mlit.go.jp/KAN5/tyouryuu/tyouryuu.html" target="_blank" rel="noopener">潮汐・潮流情報</a>」を加工（2028年1月1日まで）。それ以降は未確認で点数に入れません。船舶の運航には使えません。</li>
-<li>天気・風・雨・気圧・雲量：MET Norway（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）／ECMWF Open Data（CC BY 4.0）、降水確率・警報注意報は気象庁（公共データ利用規約1.0）を加工。月明かり・日の出入りは天文計算です。</li>
-<li>波・水温：Generated using E.U. Copernicus Marine Service Information（DOI: 10.48670/moi-00016／00017）を加工。「推定」は補った値、「データなし」は波がない意味ではありません。</li>
+<li>天気・風・雨・気圧・雲量：MET Norway（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）／ECMWF Open Data（CC BY 4.0）、降水確率・警報注意報は気象庁（公共データ利用規約1.0）を加工。時間帯別の天気・風・気温の「推定」は、発表のない時間帯を前後の発表値から補った値で、雨の6時間分は欄に書いた時間帯の合計です。月明かり・日の出入りは天文計算です。</li>
+<li>波・水温：Generated using E.U. Copernicus Marine Service Information（DOI: 10.48670/moi-00016／00017）を加工。波の「推定」は前後の値から補った値、「データなし」は波がない意味ではありません。</li>
 <li>目安であり、釣果・安全・営業は保証しません。</li>
 <li>位置情報は使わず、選択した釣り場のみ端末に保存します。アクセス集計にGoogle Analyticsを使います。</li>
 </ul>
@@ -1099,7 +1099,8 @@ function parseMet(json){
    if(isFinite(det.air_pressure_at_sea_level))d.press[p.hour]=det.air_pressure_at_sea_level;
    if(isFinite(det.cloud_area_fraction))d.cloud[p.hour]=det.cloud_area_fraction;
   /* 時間帯別表示用: その時刻の気温・風・風向と、次の1時間／6時間の雨量。
-     先の日は6時間ごとの発表になるため、無い時刻は作らず欠けたままにする。 */
+     先の日は6時間ごとの発表になるため、無い時刻はそのまま残し、表示側で
+     前後の発表値から補って「推定」と付ける(hourlyData)。 */
   var seg1=e.data.next_1_hours,seg6=e.data.next_6_hours,seg12=e.data.next_12_hours;
   var symCode=(seg1&&seg1.summary&&seg1.summary.symbol_code)||
    (seg6&&seg6.summary&&seg6.summary.symbol_code)||
@@ -2072,8 +2073,11 @@ function refreshWater(){
 
 /* ---------- 時間帯別の天気(有料版) ----------
    今日・明日はMET Norwayの1時間ごと、3〜7日目はECMWF Open Dataの
-   3時間ごと(初期値から144時間先まで。届かない先の時間帯はMET Norwayの
-   6時間ごとの発表で埋まる分だけ示し、残りは「―」にする。推測で作らない)。
+   3時間ごと(初期値から144時間先まで)。届かない先はMET Norwayの6時間
+   ごとの発表になるため、発表のない時間帯は全釣り場・全日付で前後の
+   発表値から天気・風・気温を補い「推定」と明示し、雨はその時間帯を
+   含む6時間分の合計を対象時間帯付きで示す。前後のどちらかしか無い
+   時間帯は外挿せず「―」にする。
    波はCopernicus Marine有義波高の3時間ごとの値(約10日先まで)を、
    選んだ釣り場の代表点で取る。1時間ごとの表示では、発表のある時刻の
    間を前後の値で補い「推定」と付ける。前後の値も取れていない時間帯は
@@ -2286,31 +2290,163 @@ function waveAtHour(waveVals,hour){
  var v=waveVals[prev]+(waveVals[next]-waveVals[prev])*(hour-prev)/(next-prev);
  return{value:Math.round(v*10)/10,estimated:true};
 }
+/* 雨量の対象時間帯。6時間分は合計の対象を必ず書き、3時間分はその欄の
+   3時間、1時間分(3時間ごとの表示に混ざる場合)はその1時間を書く。 */
+function precipRangeLabel(s){
+ if(!s||s.precip===null||s.precip===undefined||!s.precipHours)return "";
+ function hh(t){
+  if(t<0)return "前日"+(t+24)+"時";
+  if(t===24)return "24時";
+  if(t>24)return "翌"+(t-24)+"時";
+  return t+"時";
+ }
+ if(s.precipHours===6)return "（"+hh(s.precipFrom)+"〜"+hh(s.precipTo)+"の6時間分）";
+ if(s.precipHours===3)return "（3時間分）";
+ if(s.precipHours===1&&s.span!==1)return "（"+hh(s.precipFrom)+"〜"+hh(s.precipTo)+"の1時間分）";
+ return "";
+}
+/* 時間帯別の値の組み立て(全釣り場・全日付で同じ扱い)。
+   3時間ごとの表示で発表のない時間帯(ECMWFの144時間先より先で、MET Norwayが
+   6時間ごとの発表になる継ぎ目など)は、前後の発表値の間を補って「推定」と
+   付ける。風は向きと強さをベクトルで、気温は直線で補う。天気は、その
+   時間帯を含むMET Norwayの6時間の天気、無ければ前後の天気から補う。
+   雨は補わず、その時間帯を含む6時間分の合計を対象時間帯付きで示す。
+   前後のどちらかしか無い時間帯は外挿せず「―」のままにする。 */
 function hourlyData(sp,ds){
  var diff=hourlyDiff(ds),span=diff<=1?1:3;
  var w=weatherFor(sp,ds);
  var met=(w&&w.hourly)?w.hourly:null;
+ var prevW=span===3?weatherFor(sp,addDays(ds,-1)):null;
+ var nextW=span===3?weatherFor(sp,addDays(ds,1)):null;
+ var prevMet=(prevW&&prevW.hourly)?prevW.hourly:null;
+ var nextMet=(nextW&&nextW.hourly)?nextW.hourly:null;
+ function metAt(t){
+  if(t<0)return prevMet?prevMet[t+24]||null:null;
+  if(t>=24)return nextMet?nextMet[t-24]||null:null;
+  return met?met[t]||null:null;
+ }
  var ecEntry=HOURLY_ECMWF[ds];
  var ec=(ecEntry&&ecEntry.byGauge)?ecEntry.byGauge[sp.gauge]:null;
  var waveEntry=HOURLY_WAVE[sp.gauge+":"+ds];
  var waveVals=waveEntry?waveEntry.values:{};
  var sun=sunTimes(ds,tideGauge(sp));
  var nowHour=diff===0?+new Date().toLocaleString("sv-SE",{timeZone:"Asia/Tokyo"}).slice(11,13):-1;
- var slots=[],maxWind=null,maxWave=null,thunder=false,missingWind=0,missingWave=0,estimatedWave=0;
+ /* 補完の材料になる発表値。前日21時と翌日3時まで含め、0〜3時や
+    21〜24時の欠けも前後で挟めるようにする */
+ var points=[];
+ if(span===3){
+  for(var pt=-3;pt<=27;pt+=3){
+   var ecPt=(pt>=0&&pt<24&&ec)?ec[pt]:null,metPt=metAt(pt),point=null;
+   if(diff>=2&&ecPt&&isFinite(ecPt.wind)){
+    point={t:pt,wind:ecPt.wind,dirDeg:ecPt.dirDeg,
+     temp:isFinite(ecPt.temp)?ecPt.temp:(metPt?metPt.temp:null),
+     symbol:metPt?metPt.symbol||"":"",thunder:metPt?!!metPt.thunder:false,src:"ECMWF"};
+   }else if(metPt&&isFinite(metPt.wind)){
+    point={t:pt,wind:metPt.wind,dirDeg:metPt.dirDeg,temp:metPt.temp,
+     symbol:metPt.symbol||"",thunder:!!metPt.thunder,src:"MET"};
+   }
+   if(point)points.push(point);
+  }
+ }
+ function neighbors(h){
+  var prev=null,next=null;
+  points.forEach(function(p){
+   if(p.t<h)prev=p;
+   else if(p.t>h&&next===null)next=p;
+  });
+  return{prev:prev,next:next};
+ }
+ function windVec(p){
+  var r=(p.dirDeg+180)*Math.PI/180;
+  return[p.wind*Math.sin(r),p.wind*Math.cos(r)];
+ }
+ function rainFromMet(m,startT,allow1){
+  if(!m)return null;
+  if(allow1&&m.precip!==null&&m.precip!==undefined&&isFinite(m.precip))
+   return{precip:m.precip,precipHours:1,precipFrom:startT,precipTo:startT+1};
+  if(m.precip6!==null&&m.precip6!==undefined&&isFinite(m.precip6))
+   return{precip:m.precip6,precipHours:6,precipFrom:startT,precipTo:startT+6};
+  return null;
+ }
+ var slots=[],maxWind=null,maxWave=null,thunder=false,missingWind=0,missingRain=0,missingWave=0,estimatedWave=0,estimatedCount=0,usedEc=false,usedMet=false,hasPrecip1=false,hasPrecip3=false,hasPrecip6=false;
  for(var h=0;h<24;h+=span){
-  var src=null,wind=null,dirDeg=null,temp=null,symbol="",precip=null,precipHours=null,slotThunder=false;
+  var src=null,wind=null,dirDeg=null,temp=null,symbol="",precip=null,precipHours=null,precipFrom=null,precipTo=null,slotThunder=false;
+  var estimatedWind=false,estimatedTemp=false,estimatedSymbol=false;
   var ecSlot=ec?ec[h]:null,metSlot=met?met[h]:null;
   if(diff>=2&&ecSlot){
-   src="ECMWF";wind=ecSlot.wind;dirDeg=ecSlot.dirDeg;temp=ecSlot.temp;
-   precip=ecSlot.precip;precipHours=precip===null?null:3;
+   src="ECMWF";usedEc=true;wind=ecSlot.wind;dirDeg=ecSlot.dirDeg;temp=ecSlot.temp;
+   if(ecSlot.precip!==null&&ecSlot.precip!==undefined){
+    precip=ecSlot.precip;precipHours=3;precipFrom=h;precipTo=h+3;
+   }
+   /* ECMWFで気温・風向だけ欠けた欄は、同じ時刻のMET Norwayの発表値を使う */
+   if((temp===null||temp===undefined||!isFinite(temp))&&metSlot&&isFinite(metSlot.temp)){temp=metSlot.temp;usedMet=true}
+   if(!isFinite(dirDeg)&&metSlot&&isFinite(metSlot.dirDeg)){dirDeg=metSlot.dirDeg;usedMet=true}
   }else if(metSlot){
-   src="MET";wind=metSlot.wind;dirDeg=metSlot.dirDeg;temp=metSlot.temp;symbol=metSlot.symbol||"";
+   src="MET";usedMet=true;wind=metSlot.wind;dirDeg=metSlot.dirDeg;temp=metSlot.temp;symbol=metSlot.symbol||"";
    slotThunder=!!metSlot.thunder;
-   if(metSlot.precip!==null&&metSlot.precip!==undefined){precip=metSlot.precip;precipHours=1}
-   else if(metSlot.precip6!==null&&metSlot.precip6!==undefined){precip=metSlot.precip6;precipHours=6}
+   var metRain=rainFromMet(metSlot,h,true);
+   if(metRain){precip=metRain.precip;precipHours=metRain.precipHours;precipFrom=metRain.precipFrom;precipTo=metRain.precipTo}
   }
+  var wasGap=span===3&&src===null;
+  if(span===3&&precip===null){
+   /* ECMWFの雨量だけ欠けた欄や発表のない欄は、その時間帯を含む
+      MET Norwayの6時間分の合計で示す(対象時間帯を欄に書く) */
+   var coverRain=rainFromMet(metAt(h),h,true)||rainFromMet(metAt(h-3),h-3,false);
+   if(coverRain){
+    precip=coverRain.precip;precipHours=coverRain.precipHours;
+    precipFrom=coverRain.precipFrom;precipTo=coverRain.precipTo;usedMet=true;
+   }
+  }
+  if(span===3){
+   var nb=neighbors(h),prev=nb.prev,next=nb.next;
+   if(prev&&next){
+    var f=(h-prev.t)/(next.t-prev.t);
+    if(wind===null||!isFinite(dirDeg)){
+     if(isFinite(prev.dirDeg)&&isFinite(next.dirDeg)){
+      var pv=windVec(prev),nv=windVec(next);
+      var east=pv[0]+(nv[0]-pv[0])*f,north=pv[1]+(nv[1]-pv[1])*f;
+      var estWind=Math.round(Math.hypot(east,north)*10)/10;
+      var estDir=estWind<0.05?prev.dirDeg:((Math.atan2(east,north)*180/Math.PI)+540)%360;
+      if(wind===null)wind=estWind;
+      dirDeg=Math.round(estDir)%360;
+      estimatedWind=true;
+      if(prev.src==="MET"||next.src==="MET")usedMet=true;
+      if(prev.src==="ECMWF"||next.src==="ECMWF")usedEc=true;
+     }
+    }
+    if((temp===null||temp===undefined||!isFinite(temp))&&isFinite(prev.temp)&&isFinite(next.temp)){
+     temp=Math.round((prev.temp+(next.temp-prev.temp)*f)*10)/10;
+     estimatedTemp=true;
+     if(prev.src==="MET"||next.src==="MET")usedMet=true;
+     if(prev.src==="ECMWF"||next.src==="ECMWF")usedEc=true;
+    }
+   }
+   if(wasGap&&(!symbol||symbol==="―")){
+    var cover=metAt(h-3);
+    if(cover&&cover.symbol&&cover.symbol!=="―"&&
+       (cover.precip===null||cover.precip===undefined)&&
+       cover.precip6!==null&&cover.precip6!==undefined){
+     /* その時間帯を含む6時間の天気 */
+     symbol=cover.symbol;slotThunder=!!cover.thunder;estimatedSymbol=true;usedMet=true;
+    }else if(prev&&next){
+     var f2=(h-prev.t)/(next.t-prev.t);
+     var ps=(prev.symbol&&prev.symbol!=="―")?prev.symbol:"",
+         ns=(next.symbol&&next.symbol!=="―")?next.symbol:"";
+     if(ps&&ns&&ps!==ns&&Math.abs(f2-0.5)<0.001){symbol=ps+"〜"+ns;slotThunder=!!(prev.thunder||next.thunder);estimatedSymbol=true}
+     else if(ps&&(f2<0.5||!ns)){symbol=ps;slotThunder=!!prev.thunder;estimatedSymbol=true}
+     else if(ns){symbol=ns;slotThunder=!!next.thunder;estimatedSymbol=true}
+     if(estimatedSymbol)usedMet=true;
+    }
+   }
+  }
+  var estimated=estimatedWind||estimatedTemp||estimatedSymbol;
+  if(estimated)estimatedCount++;
   if(wind===null)missingWind++;
   else if(maxWind===null||wind>maxWind)maxWind=wind;
+  if(precip===null)missingRain++;
+  else if(precipHours===1)hasPrecip1=true;
+  else if(precipHours===3)hasPrecip3=true;
+  else if(precipHours===6)hasPrecip6=true;
   if(slotThunder)thunder=true;
   var waveInfo=waveAtHour(waveVals,h),wave=waveInfo.value;
   if(wave===null)missingWave++;
@@ -2325,7 +2461,9 @@ function hourlyData(sp,ds){
   function overlap(center){return Math.max(0,Math.min((h+span)*60,center+60)-Math.max(h*60,center-60))}
   var morn=overlap(sun.sunrise),eve=overlap(sun.sunset);
   slots.push({h:h,span:span,src:src,wind:wind,dirDeg:dirDeg,temp:temp,symbol:symbol,
-   precip:precip,precipHours:precipHours,thunder:slotThunder,wave:wave,waveEstimated:waveInfo.estimated,star:star,
+   precip:precip,precipHours:precipHours,precipFrom:precipFrom,precipTo:precipTo,
+   estimated:estimated,estimatedWind:estimatedWind,estimatedTemp:estimatedTemp,estimatedSymbol:estimatedSymbol,
+   thunder:slotThunder,wave:wave,waveEstimated:waveInfo.estimated,star:star,
    tide:lv0,move:move,mazume:Math.max(morn,eve),mazumeKind:morn>=eve?"朝マヅメ":"夕マヅメ",
    past:diff===0&&(h+span)<=nowHour,candidate:false});
  }
@@ -2356,7 +2494,9 @@ function hourlyData(sp,ds){
   });
  }
  return{diff:diff,span:span,slots:slots,severe:severe,severeReasons:severeReasons,
-  closed:closed,missingWind:missingWind,missingWave:missingWave,estimatedWave:estimatedWave,
+  closed:closed,missingWind:missingWind,missingRain:missingRain,missingWave:missingWave,estimatedWave:estimatedWave,
+  estimatedCount:estimatedCount,usedEc:usedEc,usedMet:usedMet,
+  hasPrecip1:hasPrecip1,hasPrecip3:hasPrecip3,hasPrecip6:hasPrecip6,
   maxWind:maxWind,maxWave:maxWave,
   candidates:slots.filter(function(s){return s.candidate})};
 }
@@ -2376,10 +2516,15 @@ function hourlyHtml(sp,ds,info){
  if(diff<=1){
   var metTime=forecastState.fetchedAt||(fallbackUsable()?FALLBACK_AT+"（前回の予報）":"取得できていません");
   html+="<p class='hourly-src'>予報の取得："+esc(metTime)+(forecastState.fetchedAt&&w&&w.stale?"（前回取得分）":"")+"／波の取得："+esc(waveTime)+"。</p>";
- }else if(ecEntry&&ecEntry.baseLabel){
-  html+="<p class='hourly-src'>風・雨・気温はECMWF中心（"+esc(ecEntry.baseLabel)+"、取得 "+esc(ecEntry.fetchedAt)+"）／波の取得："+esc(waveTime)+"。</p>";
  }else{
-  html+="<p class='hourly-src'>ECMWFは"+(ecEntry&&ecEntry.status==="loading"?"読み込み中です":"取得できていません")+"／波の取得："+esc(waveTime)+"。</p>";
+  var srcBits=[];
+  if(info.usedEc&&ecEntry&&ecEntry.baseLabel)srcBits.push("ECMWF（"+esc(ecEntry.baseLabel)+"、取得 "+esc(ecEntry.fetchedAt)+"）");
+  else if(!(ecEntry&&ecEntry.baseLabel))srcBits.push("ECMWFは"+(ecEntry&&ecEntry.status==="loading"?"読み込み中です":"取得できていません"));
+  if(info.usedMet)srcBits.push("MET Norway");
+  if(!srcBits.length)srcBits.push("取得できていません");
+  html+="<p class='hourly-src'>時間帯の予報："+srcBits.join("／")+
+   (info.estimatedCount>0?"（発表のない時間帯は前後の発表値から補い「推定」と表示）":"")+
+   "／波の取得："+esc(waveTime)+"。</p>";
  }
  var loading=(diff>=2&&ecEntry&&ecEntry.status==="loading")||forecastState.status==="loading";
  if(info.severe){
@@ -2405,12 +2550,10 @@ function hourlyHtml(sp,ds,info){
   if(s.mazume>=30&&s.star>=0)chips+="<span class='hchip mazume-badge'>"+s.mazumeKind+"</span>";
   if(s.wind!==null){
    var band=windBand(s.wind),face=windFaceLabel(sp,s.dirDeg);
-   chips+="<span class='hchip "+band.cls+"'><span class='hseg'>風"+windArrow(s.dirDeg)+dirLabel(s.dirDeg)+"</span> <span class='hseg'>約"+Math.round(s.wind)+"m/s</span> <span class='hseg wl'>"+(band.cls==="wind-calm"?"":"▲")+band.label+"</span>"+(face?" <span class='hseg'>"+face+"</span>":"")+"</span>";
+   chips+="<span class='hchip "+band.cls+"'><span class='hseg'>風"+windArrow(s.dirDeg)+dirLabel(s.dirDeg)+"</span> <span class='hseg'>約"+Math.round(s.wind)+"m/s</span> <span class='hseg wl'>"+(band.cls==="wind-calm"?"":"▲")+band.label+"</span>"+(face?" <span class='hseg'>"+face+"</span>":"")+(s.estimatedWind?" <span class='hseg'>（推定）</span>":"")+"</span>";
   }else chips+="<span class='hchip'>風 ―</span>";
   if(s.precip!==null){
-   var rainText=s.precip<0.1?"雨なし":"雨 約"+(Math.round(s.precip*10)/10)+"mm";
-   if(s.precipHours===6&&s.precip>=0.1)rainText+="（6時間分）";
-   else if(s.precipHours===3&&s.precip>=0.1)rainText+="（3時間分）";
+   var rainText=(s.precip<0.1?"雨なし":"雨 約"+(Math.round(s.precip*10)/10)+"mm")+precipRangeLabel(s);
    var rainHeavy=s.precipHours===6?s.precip>=3:s.precip>=1;
    var rainCls=s.precip<0.1?"":rainHeavy?" rain-heavy":" rain-on";
    chips+="<span class='hchip"+rainCls+"'>"+(rainHeavy?"▲":"")+rainText+"</span>";
@@ -2424,20 +2567,28 @@ function hourlyHtml(sp,ds,info){
   var wt=[];
   if(s.symbol&&s.symbol!=="―")wt.push(s.symbol);
   if(s.temp!==null&&s.temp!==undefined)wt.push("約"+Math.round(s.temp)+"℃");
-  chips+="<span class='hchip'>"+weatherIcon(s.symbol,s.thunder,s.precip)+(wt.length?esc(wt.join("・")):"天気 ―")+"</span>";
+  chips+="<span class='hchip'>"+weatherIcon(s.symbol,s.thunder,s.precip)+(wt.length?esc(wt.join("・")+((s.estimatedSymbol||s.estimatedTemp)?"（推定）":"")):"天気 ―")+"</span>";
   html+="<div class='hrow"+(s.candidate?" candidate":"")+(s.past?" past":"")+"'>"+
    "<div class='htime'><b>"+timeLabel+"</b><small>活性 "+starText+"</small><small>"+tideText+"</small></div>"+
    "<div class='hdetails'>"+chips+"</div></div>";
  });
  html+="</div>";
  var notes=[];
- notes.push(span===1?"雨は次の1時間の量です。波の「推定」は前後の値から補っています。":
-  "雨は3時間の量です（MET Norwayの欄は6時間）。"+(info.estimatedWave>0?"波の「推定」は前後の値から補っています。":""));
+ if(span===1){
+  notes.push(info.hasPrecip6?"雨は欄に書いた時間帯の量です（6時間分はその6時間の合計で、この1時間だけの量ではありません）。":"雨は次の1時間の量です。");
+ }else{
+  if(info.hasPrecip6)notes.push("雨の「（○時〜○時の6時間分）」は、その6時間の合計で、この3時間だけの量ではありません。同じ6時間分が隣の欄にも出ることがあります。");
+  if(info.hasPrecip3)notes.push("雨の「（3時間分）」はこの3時間の量です。");
+  if(info.hasPrecip1)notes.push("雨の「（○時〜○時の1時間分）」はその1時間の量です。");
+  if(info.estimatedCount>0)notes.push("天気・風・気温の「推定」は、発表のない時間帯を前後の発表値から補った値です。");
+ }
+ if(info.estimatedWave>0)notes.push("波の「推定」は前後の値から補っています。");
  if(info.missingWave>0&&!(waveEntry&&waveEntry.status==="loading"))
   notes.push("「波 データなし」は取得できていない意味で、波がないことではありません。");
- if(info.missingWind>0)notes.push("「―」は取得できていない時間帯です。");
+ if(info.missingWind>0||info.missingRain>0)notes.push("「―」は前後の発表値でも補えず、取得できていない時間帯です。");
  if(SHELTER_FROM[sp.id]===undefined&&!PARTIAL_SHELTER[sp.id])notes.push("風向きは方角だけを表示しています。");
- notes.push("候補は風・雨・波・潮・活性「釣れやすい」以上がそろう時間帯です。波が分からない時間帯は含めません。");
+ notes.push("候補は風・雨・波・潮・活性「釣れやすい」以上がそろう時間帯です。波が分からない時間帯は含めません。"+
+  (info.candidates.some(function(s){return s.estimated})?"「推定」の時間帯も候補に含みます。":""));
  html+="<p class='note'>"+notes.join("")+"</p>";
  var needRetry=(waveEntry&&(waveEntry.status==="failed"||waveEntry.status==="partial"))||
   (diff>=2&&ecEntry&&(ecEntry.status==="failed"||ecEntry.status==="partial"));
@@ -4712,8 +4863,8 @@ function renderTide(){
  for(var hr=0;hr<=24;hr+=3)svg+="<text x='"+Math.min(X(hr*60),W-16).toFixed(1)+"' y='"+(H-8)+"' font-size='10.5' text-anchor='middle' fill='var(--sub)' stroke-width='4'"+halo+">"+hr+"時</text>";
  for(var th=0;th<24;th++){ /* 時間ごとの説明(ホバー用)。最前面で受ける */
   var sl=slotForHour(th),extra="";
-  if(sl&&sl.wind!==null)extra+="／風 "+dirLabel(sl.dirDeg)+" 約"+Math.round(sl.wind)+"m/s（"+windBand(sl.wind).label+(windFaceLabel(s,sl.dirDeg)?"・"+windFaceLabel(s,sl.dirDeg):"")+"）";
-  if(sl&&sl.precip!==null)extra+="／"+(sl.precip<0.1?"雨の予報なし":"雨 約"+(Math.round(sl.precip*10)/10)+"mm");
+  if(sl&&sl.wind!==null)extra+="／風 "+dirLabel(sl.dirDeg)+" 約"+Math.round(sl.wind)+"m/s（"+windBand(sl.wind).label+(windFaceLabel(s,sl.dirDeg)?"・"+windFaceLabel(s,sl.dirDeg):"")+(sl.estimatedWind?"・推定":"")+"）";
+  if(sl&&sl.precip!==null)extra+="／"+(sl.precip<0.1?"雨なし":"雨 約"+(Math.round(sl.precip*10)/10)+"mm")+precipRangeLabel(sl);
   if(sl)extra+=sl.wave!==null?"／波 約"+(Math.round(sl.wave*10)/10)+"m"+(sl.waveEstimated?"（推定）":""):"／波 データなし（波がないことを示すものではありません）";
   if(sl&&sl.candidate)extra+="／条件がそろう候補";
   if(stars[th]>=0&&catchTimeAdj(s,ds,th)>0)extra+="／直近釣果の時間帯";
