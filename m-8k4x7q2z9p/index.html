@@ -128,14 +128,14 @@ a{color:var(--sea2)}
 .mode-btn{min-height:40px;border:2px solid var(--line);background:var(--chip);border-radius:10px;font-weight:800;cursor:pointer;padding:2px 6px;line-height:1.2;color:var(--sub)}
 .mode-btn small{display:block;font-size:.66rem;line-height:1.25;font-weight:700;color:var(--sub)}
 .mode-btn.on{color:var(--sea);border-color:var(--sea2);box-shadow:inset 0 0 0 2px var(--sea2);background:var(--card)}
-/* スクロール中は上部を釣り場名と日付だけの小さな固定表示にし、本文を圧迫しない。
-   エリア・見方の切替は一番上に戻ると再び出る */
+/* スクロール中は上部をエリア・釣り場・日付だけの小さな固定表示にし、本文を圧迫しない。
+   エリアも残す(釣り場一覧は選択中エリア内だけのため、消すとエリアを変えられない)。
+   見方の切替は一番上に戻ると再び出る */
 body.context-compact .sticky-in{padding:4px 8px}
-body.context-compact .controls{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
-body.context-compact .controls>label{display:none}
-body.context-compact .controls .field>span:first-child{display:none}
+body.context-compact .controls{grid-template-columns:minmax(0,.82fr) minmax(0,1.38fr) minmax(0,1.1fr)}
+body.context-compact .controls>label>span:first-child,body.context-compact .controls .field>span:first-child{display:none}
 body.context-compact .mode-row{display:none}
-body.context-compact #spotBtn,body.context-compact #dateBtn{min-height:38px;font-size:.84rem}
+body.context-compact .controls select,body.context-compact #spotBtn,body.context-compact #dateBtn{min-height:38px;font-size:.84rem}
 body.context-compact #spotBtn.long{font-size:.78rem}
 /* ---------- bottom nav (mobile) / top nav (desktop) ---------- */
 /* 列幅は文字数に合わせる(7/2/3/4/3文字)。5等分だと「行く？やめる？」が列幅を超えて左端で見切れる */
@@ -646,7 +646,7 @@ body.small .src-line,body.small .hourly-src{font-size:12.5px}
 
 <div class="sticky"><div class="sticky-in">
 <div class="controls">
-<label>エリア<select id="areaSel"></select></label>
+<label><span>エリア</span><select id="areaSel" aria-label="エリア"></select></label>
 <div class="field"><span>釣り場</span><span class="spot-select"><button type="button" id="spotBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="spotList"><span id="spotBtnMain"></span><span class="spot-caret" aria-hidden="true">▾</span></button><span class="spot-list" id="spotList" role="listbox" aria-label="釣り場" hidden></span></span></div>
 <div class="field"><span>日付</span><span class="date-select"><button type="button" id="dateBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="dateList"><span class="date-btn-main" id="dateBtnMain"></span><span class="date-caret" aria-hidden="true">▾</span></button><span class="date-list" id="dateList" role="listbox" aria-label="日付" hidden></span></span></div>
 </div>
@@ -6626,7 +6626,8 @@ function updateStickyHeight(){
     --nav-hへ書き戻すと、その値がナビ項目のmin-heightになるため、
     再描画のたびにセーフエリア分ずつ高さが増え続けてしまう。 */
 }
-/* スクロール中は上部を釣り場名と日付だけに小さく固定する(現在地を見失わないため)。
+/* スクロール中は上部をエリア・釣り場名・日付だけに小さく固定する(現在地を見失わず、
+   スクロールしたままでもエリアを変えられるようにするため)。
    一覧を開いている間と、隠れる操作部にフォーカスがある間は切り替えない */
 (function(){
  var compact=false;
@@ -6636,7 +6637,7 @@ function updateStickyHeight(){
   if(next===compact)return;
   if(document.body.classList.contains("spot-open")||document.body.classList.contains("date-open"))return;
   var ae=document.activeElement;
-  if(next&&ae&&(ae.id==="areaSel"||(ae.classList&&ae.classList.contains("mode-btn"))))return;
+  if(next&&ae&&ae.classList&&ae.classList.contains("mode-btn"))return;
   compact=next;
   document.body.classList.toggle("context-compact",compact);
   updateStickyHeight();
