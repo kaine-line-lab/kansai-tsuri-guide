@@ -2632,6 +2632,13 @@ function timeDetailLabel(sp,dateStr){
  if(sp.type==="open")return sp.judgeHours?"利用時間は未確認（判定は"+sp.judgeHours[0]+"〜"+(sp.judgeHours[1]-1)+"時台で計算）":"利用時間は未確認（判定は24時間で計算）";
  return hoursLabel(sp,dateStr);
 }
+/* 施設情報の「時間」欄用。渡船の2か所は、その日の判定時刻だけでなく
+   釣りができる時間の目安を明記する。判定ロジック(hours)は変えない。 */
+function facilityTimeLabel(sp,dateStr){
+ if(sp.type==="mukogawa")return"釣りができる時間 1〜3月6:00〜19:00、4〜12月5:00〜19:00目安";
+ if(sp.type==="kishiwada")return"釣りができる時間 4〜18時台目安、現在午前のみ営業";
+ return timeDetailLabel(sp,dateStr);
+}
 function timePhrase(sp,dateStr,forJudge){
  if(sp.type==="nofish")return "釣り禁止（判定の対象外です）";
  var closed=closedReason(sp,dateStr);
@@ -4993,7 +5000,7 @@ function facilityDetail(s,ds){
  return "<h3 style='margin-top:0'>"+esc(s.name)+"（"+s.area+"）</h3>"+
   "<dl class='fac'>"+
   (isFamily()?"<dt>設備の目安</dt><dd>"+esc(easeText(s))+"（点数に"+(ez.pts>0?"+":"")+ez.pts+"点）<br>柵の有無は確認できていません。トイレは下の「トイレ」欄を確認してください。</dd>":"")+
-  "<dt>時間</dt><dd>"+(s.type==="nofish"?"―（釣り禁止・判定の対象外です）":closed?jpDate(ds)+"は"+esc(closed):timeDetailLabel(s,ds)+"（"+jpDate(ds)+"）")+badge("時間")+"</dd>"+
+  "<dt>時間</dt><dd>"+(s.type==="nofish"?"―（釣り禁止・判定の対象外です）":closed?jpDate(ds)+"は"+esc(closed):facilityTimeLabel(s,ds)+((s.type==="mukogawa"||s.type==="kishiwada")?"":"（"+jpDate(ds)+"）"))+badge("時間")+"</dd>"+
   "<dt>料金</dt><dd>"+esc(s.fee)+badge("料金")+"</dd>"+
   "<dt>アクセス</dt><dd>"+esc(s.access)+badge("アクセス")+"</dd>"+
   "<dt>トイレ</dt><dd>"+esc(toiletText(s))+badge("トイレ")+"</dd>"+
@@ -5018,7 +5025,7 @@ function renderFacility(){
              "";
    return "<button type='button' class='rowbtn"+(x.id===state.spotId?" on":"")+"' data-facility-pick='"+x.id+"' aria-pressed='"+(x.id===state.spotId)+"' aria-label='"+esc(x.name)+"の施設詳細を開く'>"+
     "<span class='row-name'>"+esc(x.name)+badge+(isFamily()?"<small>設備の目安："+esc(easeText(x))+"</small>":"")+"</span>"+
-    "<span class='row-mark'>"+(x.type==="nofish"?"判定の対象外":closed?"<span class='bad-badge'>休園日</span>":x.type==="open"?(x.judgeHours?"判定は"+x.judgeHours[0]+"〜"+(x.judgeHours[1]-1)+"時台で計算":"判定は24時間で計算"):hoursLabel(x,ds))+"</span><span class='row-mark' style='min-width:1em'>›</span></button>";
+    "<span class='row-mark'>"+(x.type==="nofish"?"判定の対象外":closed?"<span class='bad-badge'>休園日</span>":x.type==="open"?(x.judgeHours?"判定は"+x.judgeHours[0]+"〜"+(x.judgeHours[1]-1)+"時台で計算":"判定は24時間で計算"):facilityTimeLabel(x,ds))+"</span><span class='row-mark' style='min-width:1em'>›</span></button>";
   }).join("");
  }).join("");
  document.getElementById("facilityBody").innerHTML=html;
@@ -5792,7 +5799,7 @@ function ccAnswerAccess(){
 function ccAnswerHours(){
  var s=spot(),ds=state.date,closed=closedReason(s,ds);
  return "<p>選択中の釣り場（"+ccEsc(s.name)+"）の時間です。</p>"+
-  ccCard(s,ccEsc(jpDate(ds))+"："+ccEsc(closed?closed:timeDetailLabel(s,ds))+
+  ccCard(s,ccEsc(jpDate(ds))+"："+ccEsc(closed?closed:facilityTimeLabel(s,ds))+
    "<br>"+ccEsc(s.note),"facility",ds)+
   "<p class='cc-note'>悪天候時は閉鎖の場合があります。出発前に公式サイトを確認してください。</p>"+
   ccSecBtns([["sec-facility","施設情報へ"]]);
