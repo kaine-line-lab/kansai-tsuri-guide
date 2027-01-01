@@ -1317,8 +1317,36 @@ function parseMet(json){
    }
   }
  });
- Object.keys(days).forEach(function(ds){if(days[ds].n<2)delete days[ds]});
+ /* 今日分は23時台に取り直すと23時の1件だけになる。1件でも捨てると
+    その日の時間帯別の天気ごと消え、日別まとめだけの前回予報に戻って
+    21時〜23時が「―」になるため、今日分だけは1件でも残す。
+    先の日付の1件は予報範囲の端の断片なので捨てる。 */
+ Object.keys(days).forEach(function(ds){if(days[ds].n<2&&ds!==todayStr())delete days[ds]});
  return days;
+}
+/* 今日分を取り直すと、発表は現在時刻以降だけになる。早い時間に取れて
+   いた過去の時間帯を消さず、新しい発表で上書きされない時刻は前回取得分を
+   残す(23時台に取り直しても21時・22時が「―」に戻らないため)。
+   日別のまとめは残り時間の予報のまま(partialDay)で、過去分では広げない。
+   気圧・夜の雲量も、新しい発表だけでは出せない場合は前回取得分を残す。 */
+function retainEarlierToday(oldDay,nw){
+ if(!oldDay||oldDay.source==="ECMWF")return;
+ if(oldDay.hourly&&nw.hourly)for(var hh=0;hh<24;hh++)
+  if(!nw.hourly[hh]&&oldDay.hourly[hh])nw.hourly[hh]=oldDay.hourly[hh];
+ if(oldDay.hourlyWind&&nw.hourlyWind)for(var hw=0;hw<24;hw++)
+  if((nw.hourlyWind[hw]===null||nw.hourlyWind[hw]===undefined)&&
+     oldDay.hourlyWind[hw]!==null&&oldDay.hourlyWind[hw]!==undefined)
+   nw.hourlyWind[hw]=oldDay.hourlyWind[hw];
+ if(nw.pressure9===null&&nw.pressure21===null&&
+    oldDay.pressure9!==null&&oldDay.pressure9!==undefined&&
+    oldDay.pressure21!==null&&oldDay.pressure21!==undefined){
+  nw.pressure9=oldDay.pressure9;nw.pressure21=oldDay.pressure21;
+  nw.pressFrom=oldDay.pressFrom;nw.pressTo=oldDay.pressTo;
+ }
+ if((nw.cloudNight===null||nw.cloudNight===undefined)&&
+    oldDay.cloudNight!==null&&oldDay.cloudNight!==undefined){
+  nw.cloudNight=oldDay.cloudNight;nw.cloudLabel=oldDay.cloudLabel;
+ }
 }
 function refreshForecast(){
  if(forecastInFlight)return;
@@ -1406,6 +1434,7 @@ function refreshForecast(){
      var pc=summarizePressCloud(d.press||{},d.cloud||{},nextDay?nextDay.cloud:null);
      nw.pressure9=pc.pressure9;nw.pressure21=pc.pressure21;nw.pressFrom=pc.pressFrom;nw.pressTo=pc.pressTo;nw.cloudNight=pc.cloudNight;nw.cloudLabel=pc.cloudLabel;
     nw.fetchedAtMs=nowMs;nw.rainStale=jmaStale;nw.waveStale=jmaStale;nw.rainKind=(ds in jma.popKinds)?jma.popKinds[ds]:null;
+    if(ds===today)retainEarlierToday(WEATHER_BY_GAUGE[g][ds],nw);
     WEATHER_BY_GAUGE[g][ds]=nw;
    });
   });
