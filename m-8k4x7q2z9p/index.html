@@ -449,7 +449,7 @@ html{overscroll-behavior-y:none}
 <body class="small">
 <div class="ptr" id="ptrIndicator" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 4v13M6 11l6 6 6-6"/></svg><span class="ptr-spinner"></span><span id="ptrLabel">引っ張って更新</span></div>
 <header class="hero"><div class="hero-in">
-<h1>関西釣り日和ガイド</h1><span class="paid-badge">有料版</span><p>7エリア・26箇所</p>
+<h1>関西釣り日和ガイド</h1><span class="paid-badge">有料版</span><p id="spotCount">7エリア・26か所（随時追加）</p>
 <div class="meta"><span id="updateMeta">天気予報を読み込んでいます…</span><span id="rangeMeta"></span></div>
 </div></header>
 
@@ -483,7 +483,7 @@ html{overscroll-behavior-y:none}
 <section class="card" id="sec-best"><h2 id="bestTitle">この釣り場ならいつが良い？</h2><div id="bestBody"></div></section>
 <section class="card" id="sec-areas"><h2>エリアごとの1位</h2><p class="sec-sub" id="areasSub"></p><div id="areasBody"></div></section>
 <section class="card" id="sec-facility"><h2>施設情報</h2><div id="facilityBody"></div></section>
-<section class="card" id="sec-how"><h2>使い方</h2><p class="note" style="margin-top:0">釣り場と日付を選ぶと、判定と狙い目の時間帯が見られます。画面右下の「コンシェルジュ」から、よくある質問やキーワードでおすすめ・施設情報を探すこともできます。ページの一番上で下に引っ張ると、離したときに最新の表示に更新できます。キーワードの入力中は候補が出て、候補の場所へ移動した後も、コンシェルジュを開き直すと「候補一覧に戻る」で直前の候補に戻れます。</p><p style="margin:10px 0 0"><b>有料版で見られるもの</b></p><div class="paid-scope"><span>30日分の判定</span><span>時間帯別の天気</span><span>最近の釣果</span><span>施設情報</span><span>エリア比較</span><span>判定の内訳</span><span>家族・初心者向け／釣果重視の切替</span></div><p class="note" style="margin:0">週末レポート・釣果通知は2027年2月開始予定です（まだ始まっていません）。</p></section>
+<section class="card" id="sec-how"><h2>使い方</h2><p class="note" style="margin-top:0">釣り場と日付を選ぶと、判定と狙い目の時間帯が見られます。画面右下の「コンシェルジュ」から、よくある質問やキーワードでおすすめ・施設情報を探すこともできます。ページの一番上で下に引っ張ると、離したときに最新の表示に更新できます。キーワードの入力中は候補が出て、候補の場所へ移動した後も、コンシェルジュを開き直すと「候補一覧に戻る」で直前の候補に戻れます。</p><p style="margin:10px 0 0"><b>有料版で見られるもの</b></p><div class="paid-scope"><span id="paidSpotCount">26か所（随時追加）</span><span>30日分の判定</span><span>時間帯別の天気</span><span>最近の釣果</span><span>施設情報</span><span>エリア比較</span><span>判定の内訳</span><span>家族・初心者向け／釣果重視の切替</span></div><p class="note" style="margin:0">週末レポート・釣果通知は2027年2月開始予定です（まだ始まっていません）。</p></section>
 <section class="card" id="sec-terms"><h2>出典と注意</h2>
 <p class="note" id="forecastStatus" style="margin-top:0"></p>
 <ul class="terms">
@@ -526,7 +526,7 @@ html{overscroll-behavior-y:none}
 
 <script>
 "use strict";
-/* 有料版の範囲: 30日分の判定 / 26箇所すべて / おすすめ釣行日・休み候補の厳選表示 /
+/* 有料版の範囲: 30日分の判定 / 全釣り場（随時追加。件数はSPOTSから自動表示） / おすすめ釣行日・休み候補の厳選表示 /
    潮見表・活性★・施設情報・直近釣果・エリア別比較。 */
 var AREAS=["大阪湾奥","神戸","明石海峡","阪神間","泉南","和歌山","淡路島"];
 /* gauge=天気・波・水温の代表点(5地点)、tide=潮位の代表点(釣り場ごとに近い気象庁地点)。
@@ -560,6 +560,12 @@ var SPOTS=[
 {id:"tsubasa",area:"淡路島",name:"翼港（淡路交流の翼港）",gauge:"明石",tide:"神戸",tideNote:"満潮・干潮の時刻は神戸と十数分ずれる場合があります",type:"tsubasa",base:8,fish:"ツバス〜ブリ、サゴシ・サワラ、アジ、イワシ、カワハギ、アオリイカ、グレ、チヌ",fee:"清掃協力金 1人600円/日、普通車は車両整理協力金 1台600円/日",access:"神戸淡路鳴門自動車道 淡路IC・東浦ICから車で約10分",note:"平日8:00〜20:00、土日祝6:00〜20:00です。夜間は門が閉まります。年末年始などは開門時間が変わるため、公式サイトを確認してください。",official:{label:"淡路交流の翼港ご利用について",url:"https://www.yumebutai.co.jp/wp/wp-content/themes/yumebutai/images/map/pdf/202601_tubasakou_riyou.pdf"}},
 {id:"iwaya",area:"淡路島",name:"岩屋漁港",gauge:"明石",tide:"神戸",tideNote:"満潮・干潮の時刻は神戸と数十分ずれる場合があります",type:"open24",base:6,fish:"アジ、サバ、イワシ、ハマチ、チヌ、メバル、ガシラ、アオリイカ",fee:"駐車場は有料で24時間利用可（金額は未確認。長時間利用は控えてください）",access:"神戸淡路鳴門自動車道 淡路ICから車で約5分／淡路ジェノバライン岩屋港のりばの近く",note:"24時間として判定しています。堤防など立入禁止の場所では釣りができません。漁港の作業の妨げにならないよう、現地表示・管理者の指示に従ってください。"},
 ];
+/* 件数表示はデータから自動生成する。釣り場・エリアを増やしたら、ここの数字は自動で追随する。
+   タイトル・見出しには数字を入れない。 */
+(function(){var el=document.getElementById("spotCount");
+ if(el)el.textContent=AREAS.length+"エリア・"+SPOTS.length+"か所（随時追加）";
+ var pc=document.getElementById("paidSpotCount");
+ if(pc)pc.textContent=SPOTS.length+"か所（随時追加）";})();
 /* 直近釣果: 施設公式発表と釣具店の巡回・店舗発表のみ(2026-12-31確認)。
    個人SNS・ANGLERS個人投稿・お客様/アプリ投稿・個人名は使わない。
    latest=釣果日, source=出典名, kind=公式/釣具店, url=出典ページ。
@@ -3880,7 +3886,7 @@ function warningParts(sp,dateStr){
  if(warningState.status==="loading")return ["警報・注意報を確認しています"];
  return [];
 }
-/* ---------- render (有料版: 結論/おすすめ/30日判定/潮見表/おすすめ日/26箇所/釣果/施設/エリア比較) ---------- */
+/* ---------- render (有料版: 結論/おすすめ/30日判定/潮見表/おすすめ日/全釣り場/釣果/施設/エリア比較) ---------- */
 /* ---------- 表・グラフ表示(スマホ優先。数値・文言は従来の numbersLine と同一) ---------- */
 function scoreBarHtml(j,scale){
  if(!j||j.isClosed||j.label==="釣り禁止")return "";
@@ -4284,8 +4290,8 @@ function recommendBlock(title,dateStr,r){
  html+="<p class='sec-sub'>"+(isFamily()
   ?"家族・初心者向けの基準（風・波は厳しめ、設備の目安込み）です。"
   :"釣果重視の基準（潮・水温・最近の釣果を優先）です。")+(useRelative
-  ?"全26箇所とも見送り寄りです。点数の高い順です。"
-  :"全26箇所の中で、行けそうな候補"+r.eligible.length+"箇所の上位です。")+"</p>";
+  ?"全"+SPOTS.length+"か所とも見送り寄りです。点数の高い順です。"
+  :"全"+SPOTS.length+"か所の中で、行けそうな候補"+r.eligible.length+"か所の上位です。")+"</p>";
  var full=useRelative?r.relative:r.eligible;
  html+=list.map(function(x,i){
   var j=x.j;
@@ -5547,7 +5553,7 @@ function ccTopCards(ds,n){
  var r=rankedForDay(ds),relative=!r.eligible.length;
  var list=topWithTies(relative?r.relative:r.eligible,n||3);
  var html="";
- if(relative)html+="<p class='cc-note'>全26箇所とも見送り寄りです。点数の高い順に挙げますが、無理のない範囲でどうぞ。</p>";
+ if(relative)html+="<p class='cc-note'>全"+SPOTS.length+"か所とも見送り寄りです。点数の高い順に挙げますが、無理のない範囲でどうぞ。</p>";
  html+=list.map(function(x){
   return ccCard(x.s,ccMarkHtml(x.j)+"<br>"+ccEsc(decisiveLine(x.s,ds,x.j)),"detail",ds);
  }).join("");
