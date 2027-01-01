@@ -4804,28 +4804,6 @@ var TOILET_INFO={
 function toiletText(s){
  return TOILET_INFO[s.id]||"未確認（公式・管理者情報で確認できていません。現地・公式サイトで確認してください）";
 }
-/* レンタル竿・エサ・売店も公式・管理者情報で確認できたものだけを載せる。
-   ここにない項目は未確認として表示し、ある・ないを断定しない。
-   表示専用で、判定ロジック・安全ライン・家族向けの設備の目安の点数には使わない。 */
-var GEAR_INFO={
- nanko:{rental:"あり（1本1,000円）",bait:"あり",shop:"あり"},
- portisland:{rental:"あり",bait:"あり（アミエビ・オキアミ）",shop:"あり"},
- rokko:{rental:"あり（サビキ仕掛レンタルセット2,300円）",bait:"あり",shop:"あり"},
- suma:{rental:"あり（1,000円、仕掛け付き）",bait:"あり",shop:"あり"},
- kobeairport:{rental:"なし（公式に明記されています）",bait:"なし（公式に明記されています）",shop:"なし（公式に明記されています）"},
- azure:{rental:"なし（公式FAQ）",bait:"なし（公式FAQ）"},
- hiraiso:{rental:"あり（貸竿1,300円／セット2,000円、保証金500円）",bait:"あり",shop:"あり"},
- amagasaki:{rental:"あり（仕掛け付き1,500円／仕掛け無し1,300円）",bait:"あり",shop:"あり"},
- mukogawa:{rental:"あり（エサ・仕掛け購入者は無料）",bait:"あり",shop:"あり"},
- "kishiwada-ichimonji":{bait:"あり（受付で販売、活エサはありません）",shop:"あり"},
- marinacity:{rental:"あり（1,000円）"},
- totto:{rental:"なし",bait:"あり（アオイソメ30g 500円など）",shop:"あり"},
- tsubasa:{rental:"あり（1本2,000円、保証金3,000円。公式Instagramの案内）"}
-};
-function gearText(s,key){
- var g=GEAR_INFO[s.id];
- return (g&&g[key])||"未確認（公式・管理者情報で確認できていません。現地・公式サイトで確認してください）";
-}
 /* 最寄りの釣具店はエサが買える店を優先し、距離・時間は目安として載せる。
    表示専用で、判定ロジック・安全ライン・家族向けの設備の目安の点数には使わない。 */
 var NEAREST_SHOP={
@@ -4865,10 +4843,6 @@ function facilityUnconfirmed(s){
  if(/確認できていません|未確認|現地で確認|別途確認/.test(s.fee))list.push("料金");
  if(/確認できていません/.test(s.access))list.push("アクセス");
  if(!TOILET_INFO[s.id])list.push("トイレ");
- var g=GEAR_INFO[s.id]||{};
- if(!g.rental)list.push("レンタル");
- if(!g.bait)list.push("エサ");
- if(!g.shop)list.push("売店");
  return list;
 }
 function facilityDetail(s,ds){
@@ -4885,9 +4859,6 @@ function facilityDetail(s,ds){
   "<dt>料金</dt><dd>"+esc(s.fee)+badge("料金")+"</dd>"+
   "<dt>アクセス</dt><dd>"+esc(s.access)+badge("アクセス")+"</dd>"+
   "<dt>トイレ</dt><dd>"+esc(toiletText(s))+badge("トイレ")+"</dd>"+
-  "<dt>レンタル竿</dt><dd>"+esc(gearText(s,"rental"))+badge("レンタル")+"</dd>"+
-  "<dt>エサ</dt><dd>"+esc(gearText(s,"bait"))+badge("エサ")+"</dd>"+
-  "<dt>売店</dt><dd>"+esc(gearText(s,"shop"))+badge("売店")+"</dd>"+
   "<dt>最寄りの釣具店</dt><dd>"+esc(nearestShopText(s))+"<br><span class='note'>エサが買える店を優先しています。距離は目安です。在庫・営業時間は店舗へ要確認</span></dd>"+
   "<dt>注意</dt><dd>"+esc(s.note)+"</dd>"+
   (s.official?"<dt>公式サイト</dt><dd><a href='"+s.official.url+"' target='_blank' rel='noopener'>"+esc(s.official.label)+"</a></dd>":"")+
@@ -4898,7 +4869,7 @@ function renderFacility(){
  var ds=state.date,s=spot();
  var checkedAge=daysBetween(FACILITY_CHECKED,todayStr());
  var unconfirmed=SPOTS.filter(function(x){return x.fee.indexOf("確認できていません")===0||x.access.indexOf("確認できていません")===0}).length;
- var html="<p class='sec-sub'>"+fmtYmd(FACILITY_CHECKED)+"確認。未確認の項目は断定していません。現地の表示・管理者の案内が優先です。悪天候時は閉鎖の場合があります。下の一覧で場所名をタップすると、その場所の詳細（時間・料金・アクセス・トイレ・レンタル竿・エサ・売店・最寄りの釣具店など）がここに開きます。</p>";
+ var html="<p class='sec-sub'>"+fmtYmd(FACILITY_CHECKED)+"確認。未確認の項目は断定していません。現地の表示・管理者の案内が優先です。悪天候時は閉鎖の場合があります。下の一覧で場所名をタップすると、その場所の詳細（時間・料金・アクセス・トイレ・最寄りの釣具店など）がここに開きます。</p>";
  if(checkedAge>14)html+="<div class='stalebox'><strong>施設情報が古くなっています</strong>（確認から"+checkedAge+"日）。出発前に公式サイトを確認してください。</div>";
  html+="<div id='facilityDetail' class='facility-detail' tabindex='-1'>"+facilityDetail(s,ds)+"</div>";
  html+=AREAS.map(function(a){
