@@ -362,7 +362,9 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 /* ---------- コンシェルジュ(選択肢+FAQ検索。ガイド内データだけで案内) ---------- */
 .cc-fab,.cc-panel{--cc-offset:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
 @media(min-width:900px){.cc-fab,.cc-panel{--cc-offset:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px)}}
-@media(max-width:899px){body:has(nav.menu.open) .cc-fab,body:has(nav.menu.open) .cc-panel{--cc-offset:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}}
+/* 「その他」で開いた下部ナビは3列×4段(各段約56px+上余白)になるため、
+   コンシェルジュはその固定高さの上へ逃がす(実測値は使わない) */
+@media(max-width:899px){body:has(nav.menu.open) .cc-fab,body:has(nav.menu.open) .cc-panel{--cc-offset:calc(230px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}}
 body.date-open .cc-fab{display:none}
 .cc-fab{position:fixed;right:12px;bottom:var(--cc-offset);z-index:90;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(160deg,#083a52,#0e7c86);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 8px 22px rgba(8,58,82,.35)}
 .cc-fab svg{width:21px;height:21px;flex:none}
@@ -5832,11 +5834,9 @@ function renderControls(){
 function updateStickyHeight(){
  var sticky=document.querySelector(".sticky");
  if(sticky)document.documentElement.style.setProperty("--sticky-h",sticky.offsetHeight+"px");
- var nav=document.getElementById("mainNav");
- if(nav&&window.innerWidth<900){
-  var safe=0;
-  document.documentElement.style.setProperty("--nav-h",Math.max(62,nav.offsetHeight-safe)+"px");
- }
+ /* 下部ナビの高さ(--nav-h)はCSSの固定値62pxのままにする。ナビの実測値を
+    --nav-hへ書き戻すと、その値がナビ項目のmin-heightになるため、
+    再描画のたびにセーフエリア分ずつ高さが増え続けてしまう。 */
 }
 function renderAll(){
  saveLastSpotId();
