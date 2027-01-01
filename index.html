@@ -659,7 +659,7 @@ body.small .src-line,body.small .hourly-src{font-size:12.5px}
 <main>
 <div class="quickrow">
 <details class="legend-details"><summary>判定の見方</summary>
-<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和（75点以上・予報あり）</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>8日目からは「仮」、予報なしは「目安」で○まで。不足分は点数の幅</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>一部・前回</span><span><span class="dot dot-tide"></span>予報なし</span></div>
+<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和（75点以上・予報あり）</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>8日目からは「仮」、予報なしは「目安」で○まで。不足分は点数の幅</span><span>風は活性が高い狙い時間帯で判定。安全の上限は1日の最大風速</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>一部・前回</span><span><span class="dot dot-tide"></span>予報なし</span></div>
 </details>
 <button class="btn" id="todayBtn" type="button">今日へ</button>
 <button class="btn" id="fontBtn" type="button" aria-label="文字サイズ：標準。タップすると大に切り替わります">文字：標準 ✓</button>
@@ -4166,7 +4166,9 @@ function hourlyWindAt(sp,dateStr,hour){
  if(ec){
   if(ec[hour]&&isFinite(ec[hour].wind))return{wind:ec[hour].wind,dirDeg:ec[hour].dirDeg};
   var epts=[];
-  for(var eh=0;eh<24;eh+=3)if(ec[eh]&&isFinite(ec[eh].wind))epts.push({t:eh,wind:ec[eh].wind,dirDeg:ec[eh].dirDeg});
+  /* 前日21時(-3時)・翌日3時(27時)の発表も補間の材料にし、0時台・23時台も
+     時間帯表示(hourlyData)と同じく前後の発表値で挟めるようにする */
+  for(var eh=-3;eh<=27;eh+=3)if(ec[eh]&&isFinite(ec[eh].wind))epts.push({t:eh,wind:ec[eh].wind,dirDeg:ec[eh].dirDeg});
   var eprev=null,enext=null;
   epts.forEach(function(pt){if(pt.t<hour)eprev=pt;else if(pt.t>hour&&!enext)enext=pt});
   if(eprev&&enext&&hour-eprev.t<=6&&enext.t-hour<=6){
@@ -4247,6 +4249,47 @@ function peakHour(sp,dateStr){
  }
  for(var hr=start;hr<h[1];hr++){var a=activity(sp,dateStr,hr);if(a>best){best=a;bestHour=hr}}
  return bestHour;
+}
+/* 判定の風(案1): 1日の最大風速ではなく、活性が最も高い狙い時間帯
+   (ピークの時間とその前後1時間、計3時間)の最大風速で見る。
+   朝だけ強風で昼から弱まる日は、弱まった狙い時間帯の風で判定できる。
+   風裏の加点もこの時間帯の風向・風速で見る。
+   安全の上限(1日の最大10m/s以上で×まで、家族・初心者向けは8m/s以上で
+   △まで)は従来どおり1日の最大風速(w.wind)でかけ、緩めない。
+   時間帯別の風が利用時間の半分未満しか取れていない日
+   (前回予報の埋め込み分、ECMWFの日別だけの日など)は、
+   狙い時間帯を決められないため従来どおり1日の最大で見る。 */
+function judgeWindInfo(sp,dateStr){
+ var w=weatherFor(sp,dateStr);
+ if(!w)return null;
+ var fallback={wind:w.wind,dirDeg:w.dirDeg,dir:w.dir,dailyWind:w.wind,
+  window:false,start:null,end:null,peakHour:null};
+ var h=hours(sp,dateStr),start=h[0];
+ if(dateStr===todayStr()){
+  var nowH=+new Date().toLocaleString("sv-SE",{timeZone:"Asia/Tokyo"}).slice(11,13);
+  start=Math.max(h[0],Math.min(nowH,h[1]-1));
+ }
+ var total=h[1]-start;
+ if(total<=0)return fallback;
+ var entries=[];
+ for(var hr=start;hr<h[1];hr++){
+  var hw=hourlyWindAt(sp,dateStr,hr);
+  if(hw&&isFinite(hw.wind))
+   entries.push({hour:hr,wind:hw.wind,dirDeg:hw.dirDeg,act:activity(sp,dateStr,hr)});
+ }
+ if(entries.length<Math.ceil(total/2))return fallback;
+ var peak=entries[0];
+ entries.forEach(function(e){if(e.act>peak.act)peak=e});
+ var win=entries.filter(function(e){return Math.abs(e.hour-peak.hour)<=1});
+ var strongest=win[0];
+ win.forEach(function(e){if(e.wind>strongest.wind)strongest=e});
+ return{wind:strongest.wind,dirDeg:strongest.dirDeg,dir:dirLabel(strongest.dirDeg),
+  dailyWind:w.wind,window:true,
+  start:win[0].hour,end:win[win.length-1].hour,peakHour:peak.hour};
+}
+function judgeWindWindowLabel(jw){
+ if(!jw||!jw.window)return "";
+ return jw.start===jw.end?jw.start+"時台":jw.start+"〜"+jw.end+"時台";
 }
 function activityMissingList(sp,dateStr){
  var missing=[],w=weatherFor(sp,dateStr);
@@ -4719,20 +4762,34 @@ function judge(sp,dateStr){
  var tideScore=42+tideSize.pts+mazumePts+mzTide.pts+flowPts;
  var waterPts=0,weatherPts=0,riverPts=0,wavePts=0,rainPts=0;
  var popJudgeInfo=popInfoFor(sp,dateStr),popJudge=popJudgeInfo?popJudgeInfo.value:null;
+ var judgeWind=null;
  if(w){
+   /* 判定の風は狙い時間帯の風(judgeWindInfo)。時間帯別の風が取れていない
+      日は1日の最大に戻る。安全の上限は後段で1日の最大(w.wind)のままかける */
+   judgeWind=judgeWindInfo(sp,dateStr);
+   var jwWind=judgeWind.wind;
    var windNote=w.source==="ECMWF"?"・9時/21時時点":"";
-   if(w.wind>=8){weatherPts-=22;B(1,"風が強く、釣りにくく危険です（"+w.dir+"風 最大 約"+Math.round(w.wind)+"m/s"+windNote+"）")}
-   else if(w.wind>=6&&family){weatherPts-=18;B(1,"風が強めで、家族・初心者には釣りにくいです（"+w.dir+"風 最大 約"+Math.round(w.wind)+"m/s"+windNote+"）")}
-   else if(w.wind>=6){weatherPts-=12;B(1,"風が少し強く、仕掛けが流されやすいです（"+w.dir+"風 最大 約"+Math.round(w.wind)+"m/s"+windNote+"）")}
-   else if(w.wind>=4&&family){weatherPts-=6;B(2,"風があり、家族・初心者には少し釣りにくいです（"+w.dir+"風 最大 約"+Math.round(w.wind)+"m/s"+windNote+"）")}
-   else{weatherPts+=6;G(1,"風が弱く、釣りやすいです（"+w.dir+"風 最大 約"+Math.round(w.wind)+"m/s"+windNote+"）")}
-   var lee=leewardInfo(sp,w);
-   if(lee&&w.wind>=4){
-    var leePts=leewardPts(lee,w.wind);
+   var windText=judgeWind.window?
+    "狙い時間帯"+judgeWindWindowLabel(judgeWind)+" "+(judgeWind.dir?judgeWind.dir+"風 ":"")+"約"+Math.round(jwWind)+"m/s"+
+     (Math.round(judgeWind.dailyWind)>Math.round(jwWind)?"・1日の最大 約"+Math.round(judgeWind.dailyWind)+"m/s":""):
+    (w.dir?w.dir+"風 ":"")+"最大 約"+Math.round(w.wind)+"m/s"+windNote;
+   if(jwWind>=8){weatherPts-=22;B(1,"風が強く、釣りにくく危険です（"+windText+"）")}
+   else if(jwWind>=6&&family){weatherPts-=18;B(1,"風が強めで、家族・初心者には釣りにくいです（"+windText+"）")}
+   else if(jwWind>=6){weatherPts-=12;B(1,"風が少し強く、仕掛けが流されやすいです（"+windText+"）")}
+   else if(jwWind>=4&&family){weatherPts-=6;B(2,"風があり、家族・初心者には少し釣りにくいです（"+windText+"）")}
+   else{weatherPts+=6;G(1,"風が弱く、釣りやすいです（"+windText+"）")}
+   /* 狙い時間帯は弱くても、1日の最大が安全の上限に触れる日は理由に残す */
+   if(w.wind>=10&&jwWind<10)
+    B(1,"1日の最大風速が強く、安全のため判定は×までとしています（最大 約"+Math.round(w.wind)+"m/s）");
+   else if(family&&w.wind>=8&&jwWind<8)
+    B(1,"1日の最大風速が強く、家族・初心者向けでは安全のため判定は△までとしています（最大 約"+Math.round(w.wind)+"m/s）");
+   var lee=leewardInfo(sp,{dirDeg:judgeWind.dirDeg});
+   if(lee&&jwWind>=4){
+    var leePts=leewardPts(lee,jwWind);
     weatherPts+=leePts;
     G(2,lee.partial?
-     w.dir+"風は"+lee.zone+"のみ風裏（+"+leePts+"点）":
-     w.dir+"風の風裏で、少し楽です（+"+leePts+"点）");
+     judgeWind.dir+"風は"+lee.zone+"のみ風裏（+"+leePts+"点）":
+     judgeWind.dir+"風の風裏で、少し楽です（+"+leePts+"点）");
    }
    if(w.tmax!==null&&w.tmax!==undefined){
      if(w.tmax<=6)B(4,"かなり寒いです（最高 約"+Math.round(w.tmax)+"℃・最低 約"+Math.round(w.tmin)+"℃）");
@@ -4798,11 +4855,12 @@ function judge(sp,dateStr){
  }
  if((popJudge!==null&&popJudge!==undefined&&popJudge>=70)||(w&&w.precip!==null&&w.precip!==undefined&&w.precip>=15))
   applyCap(59,"雨が心配なため、判定は△までとしています",false,"rain");
- if(w&&w.wind>=10)applyCap(44,"風が強いため、判定は×までとしています",false,"wind");
+ /* 安全の上限は狙い時間帯ではなく1日の最大風速でかける(緩めない) */
+ if(w&&w.wind>=10)applyCap(44,"1日の最大風速が強いため、判定は×までとしています",false,"wind");
  var waveCap=waveFor(sp,dateStr);
  if(waveCap!==null&&waveCap>=2)applyCap(44,"波が高いため、判定は×までとしています",false,"wave");
  /* 家族・初心者向けは安全の上限をさらに厳しくする(緩めることはしない) */
- if(family&&w&&w.wind>=8)applyCap(59,"家族・初心者向けでは風が強いため、判定は△までとしています",false,"wind");
+ if(family&&w&&w.wind>=8)applyCap(59,"家族・初心者向けでは1日の最大風速が強いため、判定は△までとしています",false,"wind");
  if(family&&waveCap!==null&&waveCap>=1.5)applyCap(59,"家族・初心者向けでは波が高めのため、判定は△までとしています",false,"wave");
  if(w&&w.thunder){B(1,"雷の予報があります。危険なため見送りです");applyCap(44,"雷の予報があるため、判定は×までとしています",true,"thunder")}
  if(dateStr===todayStr()){
@@ -4963,7 +5021,7 @@ function judge(sp,dateStr){
   if(w&&w.source==="ECMWF"&&tier!==3)
   note+=(note&&note.slice(-1)!=="。"?"。":"")+"出発前に雷の予報も確認してください";
  function top3(list){return list.sort(function(a,b){return a[0]-b[0]}).slice(0,3).map(function(x){return x[1]})}
- return{mark:mark,label:label,score:score,cls:cls,tier:tier,good:top3(good),bad:top3(bad),note:note,cert:cert,range:range,rangeLow:rangeLow,rangeHigh:rangeHigh,tideScore:tideScore,tideSizePts:tideSize.pts,mazumePts:mazumePts,tideTypeName:tideSize.type,flowPts:flowPts,flow:flow,weatherPts:weatherPts,waterPts:waterPts,waterEstimated:wtEst!==null,waterClim:wtEst!==null&&!!waterClimFor(sp,dateStr),hasForecastData:hasForecastData,waterTemp:wt!==null?wt:wtEst,planScore:planScore,mazumeTidePts:mzTide.pts,pressurePts:pressure.pts,moonPts:moon.pts,waterDeltaPts:waterDelta.pts,factors:{pressure:pressure,moon:moon,mazumeTide:mzTide,waterDelta:waterDelta},catchBonus:catchBonus,easePts:ease.pts,ease:ease,mode:state.mode,preCap:preCap,rawTotal:rawTotal,capNotes:capNotes,isClosed:false};
+ return{mark:mark,label:label,score:score,cls:cls,tier:tier,good:top3(good),bad:top3(bad),note:note,cert:cert,range:range,rangeLow:rangeLow,rangeHigh:rangeHigh,tideScore:tideScore,tideSizePts:tideSize.pts,mazumePts:mazumePts,tideTypeName:tideSize.type,flowPts:flowPts,flow:flow,weatherPts:weatherPts,waterPts:waterPts,waterEstimated:wtEst!==null,waterClim:wtEst!==null&&!!waterClimFor(sp,dateStr),hasForecastData:hasForecastData,waterTemp:wt!==null?wt:wtEst,planScore:planScore,mazumeTidePts:mzTide.pts,pressurePts:pressure.pts,moonPts:moon.pts,waterDeltaPts:waterDelta.pts,factors:{pressure:pressure,moon:moon,mazumeTide:mzTide,waterDelta:waterDelta},catchBonus:catchBonus,easePts:ease.pts,ease:ease,mode:state.mode,preCap:preCap,rawTotal:rawTotal,capNotes:capNotes,windInfo:judgeWind,isClosed:false};
 }
 function scoreLabel(j,hideClosed){
  if(j.label==="釣り禁止")return "―";
@@ -4992,6 +5050,8 @@ function shortenReason(t){
   .replace("風が強く、釣りにくく危険です","風が強く危険")
   .replace("風が少し強く、仕掛けが流されやすいです","風が少し強い")
   .replace("風が弱く、釣りやすいです","風が弱い")
+  .replace("1日の最大風速が強く、安全のため判定は×までとしています","1日の最大風速が強く安全のため×まで")
+  .replace("1日の最大風速が強く、家族・初心者向けでは安全のため判定は△までとしています","1日の最大風速が強く安全のため△まで")
   .replace("風裏で、少し楽です","風裏で少し楽")
   .replace("波が高く、波をかぶる恐れがあります","波が高く危険")
   .replace("波が少し高めです。足元にご注意ください","波が少し高め")
@@ -5087,9 +5147,18 @@ function basisValues(sp,dateStr){
   :"満潮未取得";
  values.push({key:"tide",label:"潮",text:tideType(dateStr)+"・"+highText,warn:false});
  var w=weatherFor(sp,dateStr);
- if(w)values.push({key:"wind",label:"風",
-  text:(w.dir?w.dir+"風 ":"")+"最大"+Math.round(w.wind)+"m/s"+(w.wind>=6?" ▲":"")+(w.stale?"（前回予報）":""),
-  warn:w.wind>=6});
+ if(w){
+  /* 判定に使った狙い時間帯の風を出し、1日の最大が大きい日は併記する */
+  var jwBasis=judgeWindInfo(sp,dateStr);
+  var windWarn=jwBasis.wind>=6||w.wind>=10||(isFamily()&&w.wind>=8);
+  values.push({key:"wind",label:"風",
+   text:jwBasis.window?
+    (jwBasis.dir?jwBasis.dir+"風 ":"")+"狙い"+judgeWindWindowLabel(jwBasis)+" 約"+Math.round(jwBasis.wind)+"m/s"+
+     (Math.round(w.wind)>Math.round(jwBasis.wind)?"・最大"+Math.round(w.wind)+"m/s":"")+
+     (windWarn?" ▲":"")+(w.stale?"（前回予報）":""):
+    (w.dir?w.dir+"風 ":"")+"最大"+Math.round(w.wind)+"m/s"+(w.wind>=6?" ▲":"")+(w.stale?"（前回予報）":""),
+   warn:windWarn});
+ }
  else values.push({key:"wind",label:"風",text:"予報なし",warn:false});
  var wi=waveInfo(sp,dateStr);
  if(wi)values.push({key:"wave",label:"波",
@@ -5165,10 +5234,19 @@ function metricsHtml(sp,dateStr){
   waveRow();riverFlowRows();waterRow();warningRow();
  }else{
    row("天気",weatherIcon(w.short,w.thunder,w.precip)+"<b>"+w.short+"</b>"+(w.source==="ECMWF"?" <span class='src'>ECMWF（9時の雲量と雨量で判定）</span>":"")+(w.partialDay?" <span class='src'>残り時間の予報（"+(w.coverFrom||0)+"時〜"+(w.coverTo||24)+"時）</span>":"")+(w.stale?" <span class='src'>前回の予報</span>":""));
-  var leeMetric=leewardInfo(sp,w);
-  var leeTag=(leeMetric&&w.wind>=4)?(leeMetric.partial?"・一部区画のみ風裏":"・風裏"):"";
-  row("風","<b>"+windArrow(w.dirDeg)+w.dir+" 最大"+Math.round(w.wind)+"m/s"+(w.wind>=6?" ▲":"")+(w.source==="ECMWF"?"（9・21時）":"")+leeTag+"</b>"+
-   miniBar(w.wind/15*100,w.wind>=8?"lv-bad":w.wind>=6?"lv-mid":"lv-good"));
+  /* 判定に使った狙い時間帯の風を主に出し、1日の最大は安全の上限として併記する */
+  var jwMetric=judgeWindInfo(sp,dateStr);
+  var leeMetric=leewardInfo(sp,{dirDeg:jwMetric.dirDeg});
+  var leeTag=(leeMetric&&jwMetric.wind>=4)?(leeMetric.partial?"・一部区画のみ風裏":"・風裏"):"";
+  if(jwMetric.window){
+   row("風","<b>"+windArrow(jwMetric.dirDeg)+jwMetric.dir+" 狙い時間帯"+judgeWindWindowLabel(jwMetric)+" 約"+Math.round(jwMetric.wind)+"m/s"+(jwMetric.wind>=6?" ▲":"")+leeTag+"</b>"+
+    (Math.round(w.wind)>Math.round(jwMetric.wind)?
+     " <span class='src'>1日の最大 約"+Math.round(w.wind)+"m/s"+(w.wind>=10?" ▲（安全の上限）":isFamily()&&w.wind>=8?" ▲（家族・初心者向けの上限）":"")+"</span>":"")+
+    miniBar(jwMetric.wind/15*100,jwMetric.wind>=8?"lv-bad":jwMetric.wind>=6?"lv-mid":"lv-good"));
+  }else{
+   row("風","<b>"+windArrow(w.dirDeg)+w.dir+" 最大"+Math.round(w.wind)+"m/s"+(w.wind>=6?" ▲":"")+(w.source==="ECMWF"?"（9・21時）":"")+leeTag+"</b>"+
+    miniBar(w.wind/15*100,w.wind>=8?"lv-bad":w.wind>=6?"lv-mid":"lv-good"));
+  }
   waveRow();
    var popInfoMetric=popRow("（雨量で判定）");
    if(w.precip!==null&&w.precip!==undefined&&(!popInfoMetric||w.source==="ECMWF"))
@@ -5238,13 +5316,23 @@ function conclFactors(sp,dateStr){
  }
  if(w&&w.thunder)bad.push([0,"雷の予報があること"]);
  if(w){
-  if(w.wind>=8)bad.push([1,"風が強いこと（最大約"+Math.round(w.wind)+"m/s）"]);
-  else if(w.wind>=6&&isFamily())bad.push([1,"風が強めなこと（最大約"+Math.round(w.wind)+"m/s）"]);
-  else if(w.wind>=6)bad.push([2,"風が少し強いこと（最大約"+Math.round(w.wind)+"m/s）"]);
-  else if(w.wind>=4&&isFamily())bad.push([2,"風があること（最大約"+Math.round(w.wind)+"m/s）"]);
-  else good.push([3,"風が弱いこと（最大約"+Math.round(w.wind)+"m/s）"]);
-  var leeConcl=leewardInfo(sp,w);
-  if(leeConcl&&w.wind>=4)good.push([2,leeConcl.partial?"一部区画のみ風裏で少し楽なこと":"風裏で少し楽なこと"]);
+  /* 決め手の風も判定と同じ狙い時間帯の風。1日の最大が安全の上限に
+     触れる日は、狙い時間帯が弱くてもその旨を決め手の候補に入れる */
+  var jwConcl=judgeWindInfo(sp,dateStr);
+  var windLabel=jwConcl.window?
+   "狙い時間帯"+judgeWindWindowLabel(jwConcl)+" 約"+Math.round(jwConcl.wind)+"m/s":
+   "最大約"+Math.round(w.wind)+"m/s";
+  if(w.wind>=10&&jwConcl.wind<10)
+   bad.push([1,"1日の最大風速が強く安全のため×までとしていること（最大約"+Math.round(w.wind)+"m/s）"]);
+  else if(isFamily()&&w.wind>=8&&jwConcl.wind<8)
+   bad.push([1,"1日の最大風速が強く安全のため△までとしていること（最大約"+Math.round(w.wind)+"m/s）"]);
+  if(jwConcl.wind>=8)bad.push([1,"風が強いこと（"+windLabel+"）"]);
+  else if(jwConcl.wind>=6&&isFamily())bad.push([1,"風が強めなこと（"+windLabel+"）"]);
+  else if(jwConcl.wind>=6)bad.push([2,"風が少し強いこと（"+windLabel+"）"]);
+  else if(jwConcl.wind>=4&&isFamily())bad.push([2,"風があること（"+windLabel+"）"]);
+  else good.push([3,"風が弱いこと（"+windLabel+"）"]);
+  var leeConcl=leewardInfo(sp,{dirDeg:jwConcl.dirDeg});
+  if(leeConcl&&jwConcl.wind>=4)good.push([2,leeConcl.partial?"一部区画のみ風裏で少し楽なこと":"風裏で少し楽なこと"]);
  }
  var wave=waveFor(sp,dateStr);
  if(wave!==null){
@@ -5468,7 +5556,7 @@ function dangerNoteHtml(sp,dateStr,j){
  }
  var w=weatherFor(sp,dateStr);
  if(w&&w.thunder)parts.push("雷の予報があります");
- if(w&&w.wind>=10)parts.push("風が強い予報です");
+ if(w&&w.wind>=10)parts.push("1日の最大風速が強い予報です（最大 約"+Math.round(w.wind)+"m/s）");
  var wave=waveFor(sp,dateStr);
  if(wave!==null&&wave>=2)parts.push("波が高い予報です");
  if(!parts.length)return "";
@@ -5481,8 +5569,9 @@ function conclusionAltText(sp,dateStr,j,r){
   var top=others[0];
   if(selfEligible&&j.score>=top.j.score)return "";
   var w=weatherFor(top.s,dateStr);
-  var leeAlt=w?leewardInfo(top.s,w):null;
-  var lee=!!(leeAlt&&w.wind>=4);
+  var jwAlt=w?judgeWindInfo(top.s,dateStr):null;
+  var leeAlt=jwAlt?leewardInfo(top.s,{dirDeg:jwAlt.dirDeg}):null;
+  var lee=!!(leeAlt&&jwAlt.wind>=4);
   var name=(lee?(leeAlt.partial?"一部区画のみ風裏の":"風裏の"):"")+top.s.name;
   var peak=peakStar(top.s,dateStr),hr=peakHour(top.s,dateStr);
   var timeText=peak>=5?"。狙い目は"+hr+"時台です":"";
@@ -7154,7 +7243,8 @@ function ccAnswerWind(){
  var ds=state.date;
  var items=SPOTS.map(function(s){
   var w=weatherFor(s,ds);
-  return{s:s,w:w,j:judge(s,ds),lee:leewardInfo(s,w)};
+  var jw=w?judgeWindInfo(s,ds):null;
+  return{s:s,w:w,jw:jw,j:judge(s,ds),lee:jw?leewardInfo(s,{dirDeg:jw.dirDeg}):null};
  }).filter(function(x){return x.w&&isFinite(x.w.wind)});
  if(!items.length){
   return "<p>選択中の日付（"+ccEsc(jpDate(ds))+"）は、風の予報がまだありません。"+
@@ -7169,20 +7259,21 @@ function ccAnswerWind(){
  });
  var thunder=items.some(function(x){return x.w.thunder});
  var staleWind=items.filter(function(x){return x.w.stale}).length;
- var html="<p>選択中の日付（"+ccEsc(jpDate(ds))+"）で見ています。風の予報がある釣り場は"+items.length+"／"+SPOTS.length+"か所分"+(staleWind?"（うち"+staleWind+"か所分は前回取得）":"")+"で、最大約"+Math.round(maxWind)+
-  "m/s"+(dirs.length?"（"+ccEsc(dirs.join("・"))+"の風）":"")+"の予報です。予報のない場所は断定していません。日付を変えると答えも変わります。</p>";
+ var html="<p>選択中の日付（"+ccEsc(jpDate(ds))+"）で見ています。風の予報がある釣り場は"+items.length+"／"+SPOTS.length+"か所分"+(staleWind?"（うち"+staleWind+"か所分は前回取得）":"")+"で、1日の最大は約"+Math.round(maxWind)+
+  "m/s"+(dirs.length?"（"+ccEsc(dirs.join("・"))+"の風）":"")+"の予報です。判定の風は狙い時間帯で見ています。予報のない場所は断定していません。日付を変えると答えも変わります。</p>";
  if(thunder)html+="<p><b>雷の予報がある釣り場があります。雷の日は見送ってください。</b></p>";
  if(maxWind<4){
   html+="<p>風は強くない予報です。通常のおすすめはこちらです。</p>"+ccTopCards(ds,3);
  }else{
   var lee=items.filter(function(x){
-   return x.lee&&x.w.wind>=4&&isEligible(x.s,x.j);
+   return x.lee&&x.jw.wind>=4&&isEligible(x.s,x.j);
   }).sort(rankCompare).slice(0,5);
   if(lee.length){
-   html+="<p>風裏になる候補です。判定の点数順に挙げます。</p>"+lee.map(function(x){
+   html+="<p>狙い時間帯に風裏になる候補です。判定の点数順に挙げます。</p>"+lee.map(function(x){
     return ccCard(x.s,
      ccMarkHtml(x.j)+"<br>"+(x.lee.partial?"一部区画のみ風裏":"風裏")+
-     "・最大約"+Math.round(x.w.wind)+"m/s（"+ccEsc(dirLabel(x.w.dirDeg))+"の風）",
+     (x.jw.window?"・狙い時間帯"+judgeWindWindowLabel(x.jw)+" 約"+Math.round(x.jw.wind)+"m/s":"・最大約"+Math.round(x.w.wind)+"m/s")+
+     "（"+ccEsc(dirLabel(x.jw.dirDeg))+"の風）",
      "detail",ds);
    }).join("");
   }else{
@@ -7220,6 +7311,7 @@ function ccAnswerHowto(){
   "<li>点数は、8日目以降で天気予報がある日は「仮」、予報がない日は「目安」で○までです。"+
   "◎は直近で予報がそろい75点以上の日だけです。</li>"+
   "<li>「家族・初心者向け」は風・波を厳しめに見て設備の目安を加えます。「釣果重視」は潮・水温・最近の釣果を優先します。</li>"+
+  "<li>判定の風は、1日の最大ではなく活性が高い狙い時間帯の風で見ます。朝だけ強風で昼から弱まる日は、弱まった時間帯に合わせた判定になります。ただし安全の上限（1日の最大10m/s以上で×まで、家族・初心者向けは8m/s以上で△まで）は1日の最大風速のままです。</li>"+
   "<li>施設情報では、時間・料金・アクセス・トイレ・最寄りの釣具店を確認できます。未確認の項目は断定していません。</li>"+
   "<li>文字の大きさは「文字：小／標準／大」ボタンで切り替えられます。</li></ul>"+
   "<p class='cc-note'>出発前に公式サイトと現地の看板を確認してください。</p>"+
