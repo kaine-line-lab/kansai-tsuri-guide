@@ -3131,7 +3131,7 @@ function hourlyHtml(sp,ds,info){
    "約"+(Math.round(s.wave*10)/10)+"m"+(s.waveEstimated?"（推定）":""))+waveMark+"</span>";
   var wt=[];
   if(s.symbol&&s.symbol!=="―")wt.push(s.symbol);
-  if(s.temp!==null&&s.temp!==undefined)wt.push("約"+Math.round(s.temp)+"℃");
+  if(s.temp!==null&&s.temp!==undefined)wt.push("気温約"+Math.round(s.temp)+"℃");
   chips+="<span class='hchip'>"+weatherIcon(s.symbol,s.thunder,s.precip)+(wt.length?esc(wt.join("・")+((s.estimatedSymbol||s.estimatedTemp)?"（推定）":"")):"天気 ―")+"</span>";
   html+="<div class='hrow"+(s.candidate?" candidate":"")+(s.past?" past":"")+"'>"+
    "<div class='htime'><b>"+timeLabel+"</b><small>活性 "+starText+"</small><small>"+tideText+"</small></div>"+
@@ -5469,7 +5469,7 @@ function renderDetail(){
     factorRow("水温の差",j.factors.waterDelta)+
     "</tbody></table>";
   }
- if(breakdownHtml)html+="<details class='breakdown-details' id='breakdownDetails'"+(state.breakdownOpen?" open":"")+"><summary><span class='fold-main'>判定の内訳を見る</span><span class='fold-sub'>（潮・天気・水温・釣果などの点数）</span>"+(breakdownSummary?"<span class='fold-values'><b>点数の流れ</b>｜"+esc(breakdownSummary)+"</span>":"")+"</summary>"+breakdownHtml+"</details>";
+ if(breakdownHtml)html+="<details class='breakdown-details' id='breakdownDetails'"+(state.breakdownOpen?" open":"")+"><summary><span class='fold-main'>判定の内訳を見る</span><span class='fold-sub'>（潮・天気・水温・釣果などの点数／有料版）</span>"+(breakdownSummary?"<span class='fold-values'><b>点数の流れ</b>｜"+esc(breakdownSummary)+"</span>":"")+"</summary>"+breakdownHtml+"</details>";
   /* 理由は数値表と4要素の点数に一本化し、言い換えのリストは出さない */
  if(j.note)html+="<p class='note' style='margin:8px 0 0'>"+esc(j.note)+"</p>";
  html+=basisLineHtml(s,ds,j);
