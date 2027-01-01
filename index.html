@@ -4901,7 +4901,9 @@ function renderCatch(){
  });
 }
 /* 施設情報は確認できた項目と未確認の項目を分け、未確認は断定しない。
-   トイレは2027年1月1日に公式・管理者情報で確認できた場所だけを載せ、
+   トイレは2027年1月1日に確認できた場所を載せる。公式・管理者情報で
+   確認できた場所はそのまま書き、ネットの複数情報で確認した場所は
+   「トイレあり（現地表示を優先）」と付ける。
    利用時間が公式に明記されていない場所は時間を書かない。
    ここにない場所は未確認として表示する。 */
 var TOILET_INFO={
@@ -4920,7 +4922,17 @@ var TOILET_INFO={
  kaizuka:"二色南緑地内にトイレがあります（2026年9月設置）",
  "kansai-airport":"マーブルビーチに北・南のトイレがあります。ただし一部は故障で使用禁止のため、使えるトイレの案内を確認してください（2026年7月時点。現地でも確認してください）",
  totto:"トイレがあり、24時間利用できます（道の駅の案内）",
- tsubasa:"緑地・ターミナルにトイレがあります。夜間は閉門します"
+ tsubasa:"緑地・ターミナルにトイレがあります。夜間は閉門します",
+ suma:"トイレあり（現地表示を優先）。園内に2か所あり、バリアフリー対応のトイレもあります",
+ hiraiso:"オストメイト対応トイレが完備されています",
+ ashiyahama:"入り口門扉前と南緑地東駐車場にトイレがあります",
+ mukogawa:"トイレあり（現地表示を優先）。堤防上にトイレはなく、約1時間ごとの巡回船のトイレを利用します",
+ okadaura:"近くのりんくう南浜公園にトイレが1か所あります",
+ "waka-kitako":"園内にトイレが2棟あります（手洗いはありません）",
+ marinacity:"トイレあり（現地表示を優先）。園内に完備されています",
+ shimotsu:"トイレあり（現地表示を優先）。公園内にあります",
+ saikazaki:"トイレあり（現地表示を優先）。港内・漁協前に公衆トイレがあります",
+ iwaya:"トイレあり（現地表示を優先）。駐車場の隣に公衆トイレがあります"
 };
 function toiletText(s){
  return TOILET_INFO[s.id]||"未確認（公式・管理者情報で確認できていません。現地・公式サイトで確認してください）";
@@ -5614,8 +5626,8 @@ function ccAnswerFamily(){
 function ccAnswerToilet(){
  var confirmed=SPOTS.filter(ccToiletConfirmed);
  var unconfirmed=SPOTS.length-confirmed.length-2;
- var html="<p>公式・管理者情報でトイレが確認できている場所です（"+ccEsc(fmtYmd(FACILITY_CHECKED))+
-  "確認）。場所をタップすると施設情報へ移動します。</p>";
+ var html="<p>トイレが確認できている場所です（"+ccEsc(fmtYmd(FACILITY_CHECKED))+
+  "確認）。ネットで確認した場所は「トイレあり（現地表示を優先）」と付けています。場所をタップすると施設情報へ移動します。</p>";
  AREAS.forEach(function(area){
   var list=confirmed.filter(function(s){return s.area===area});
   if(!list.length)return;
@@ -5625,7 +5637,7 @@ function ccAnswerToilet(){
  });
  html+="<p class='cc-note'>須磨海岸は海水浴期間中のみトイレが設置されます。"+
   "神戸空港親水護岸は周辺にトイレがありません（公式に明記）。"+
-  "その他"+unconfirmed+"箇所は未確認で、「ない」とは断定していません。現地・公式サイトで確認してください。</p>";
+  (unconfirmed>0?"その他"+unconfirmed+"箇所は未確認で、「ない」とは断定していません。現地・公式サイトで確認してください。":"現地の表示・管理者の案内が優先です。")+"</p>";
  return html;
 }
 function ccAnswerOpen24(){
