@@ -357,6 +357,9 @@ svg.tide{width:100%;height:auto;display:block}
 .hchip.wind-hard .wl{color:var(--bad)}
 .hchip.cand-badge{background:var(--good);border-color:var(--good);color:var(--card);font-weight:900}
 .hchip.mazume-badge{background:rgba(115,74,0,.18);color:var(--warn);font-weight:900}
+/* 水温チップは海の色で気温チップと見分けられるようにする */
+.hchip.water-chip{background:rgba(7,95,104,.16);border-color:var(--sea2);color:var(--ink)}
+@media(prefers-color-scheme:dark){.hchip.water-chip{background:rgba(99,199,210,.18)}}
 /* 天気アイコン・風向矢印(単色SVG。絵文字は使わず、機種で崩れない形にする) */
 .wic{width:21px;height:21px;vertical-align:-5px;margin-right:3px;color:var(--sea2);flex:none}
 .wic-cloud{color:var(--sub)}.wic-rain{color:#2563eb}.wic-thunder{color:var(--bad)}
@@ -3104,6 +3107,11 @@ function hourlyHtml(sp,ds,info){
  }else{
   html+="<p class='hourly-cand'>"+(far?"暫定では、条件がそろう時間帯はありません。":"条件がそろう時間帯はありません。")+"</p>";
  }
+ /* 水温は1日の代表値。実データがある日は「水温 約○℃」、ない日は
+    過去10年の平年値からの「水温 推定○℃（目安○〜○℃）」を
+    全ての時間帯のカードに、気温チップの隣へ出す */
+ var wtDay=waterFor(sp,ds);
+ var waterChip="<span class='hchip water-chip'>水温 "+(wtDay!==null?"約"+wtDay.toFixed(1)+"℃":waterEstText(sp,ds))+"</span>";
  html+="<div class='hourly-list'>";
  info.slots.forEach(function(s){
   var timeLabel=s.h+"時";
@@ -3133,12 +3141,16 @@ function hourlyHtml(sp,ds,info){
   if(s.symbol&&s.symbol!=="―")wt.push(s.symbol);
   if(s.temp!==null&&s.temp!==undefined)wt.push("気温約"+Math.round(s.temp)+"℃");
   chips+="<span class='hchip'>"+weatherIcon(s.symbol,s.thunder,s.precip)+(wt.length?esc(wt.join("・")+((s.estimatedSymbol||s.estimatedTemp)?"（推定）":"")):"天気 ―")+"</span>";
+  chips+=waterChip;
   html+="<div class='hrow"+(s.candidate?" candidate":"")+(s.past?" past":"")+"'>"+
    "<div class='htime'><b>"+timeLabel+"</b><small>活性 "+starText+"</small><small>"+tideText+"</small></div>"+
    "<div class='hdetails'>"+chips+"</div></div>";
  });
  html+="</div>";
  var notes=[];
+ notes.push(wtDay!==null?"水温はその日の代表値です。":
+  waterClimFor(sp,ds)?"水温はその日の代表値で、過去10年の平年値からの推定です（目安は過去10年のばらつき）。":
+  "水温はその日の代表値で、時期推定です。");
  if(info.hasPrecip3||info.hasPrecip6)notes.push("雨の3時間分・6時間分は、欄に書いた時間帯の合計です。");
  if(info.estimatedCount>0||info.estimatedWave>0)notes.push("「推定」は前後の発表値から補った値です。");
  if(info.missingWave>0&&!(waveEntry&&waveEntry.status==="loading"))
@@ -5812,7 +5824,7 @@ function renderTide(){
      過去10年の平年値からの水温推定チップを全ての時間帯に出す
      (実データがある日はそちらを優先する) */
   var wtFar=waterFor(s,ds);
-  var waterChipFar="<span class='hchip'>水温 "+(wtFar!==null?"約"+wtFar.toFixed(1)+"℃":waterEstText(s,ds))+"</span>";
+  var waterChipFar="<span class='hchip water-chip'>水温 "+(wtFar!==null?"約"+wtFar.toFixed(1)+"℃":waterEstText(s,ds))+"</span>";
   html+="<h3>"+starLbl+"と潮位（1時間ごと）</h3>"+
    "<p class='note'>天気は15日目までです。"+(wtFar!==null?"水温は実データです。":waterClimFor(s,ds)?"水温は過去10年の平年値からの推定です。":"水温は時期推定です。")+"</p>"+
    "<div class='hourly-list'>";
