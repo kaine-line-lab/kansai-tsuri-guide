@@ -1157,25 +1157,25 @@ function waveInfo(sp,dateStr){
  var cands=[];
  var jw=jmaWaveFor(sp,dateStr);
  if(jw!==null&&jw!==undefined)
-  cands.push({value:jw,source:jmaStale?"気象庁・前回取得":"気象庁",live:!jmaStale,pri:0});
+  cands.push({value:jw,source:jmaStale?"気象庁・前回取得":"気象庁",live:!jmaStale,pri:0,defLabel:"日別・気象庁の予報"});
  if(v!==undefined&&v!==null){
   var waveLive=!!WAVE_LIVE[key]&&!WAVE_STALE[key]&&!WAVE_EMBEDDED[key];
   var slotOk=WAVE_SLOT_OK[key]||[];
   if(waveLive&&slotOk.length<2&&typeof waveInFlight!=="undefined"&&waveInFlight&&WAVE_PREV_SLOT_OK[key]&&WAVE_PREV_SLOT_OK[key].length===1)slotOk=WAVE_PREV_SLOT_OK[key];
   var incomplete=waveLive&&slotOk.length===1;
   cands.push({value:v,source:waveLive?"Copernicus":(WAVE_EMBEDDED[key]?"Copernicus・前回":"Copernicus・前回取得"),
-   incomplete:incomplete,slotLabel:incomplete?slotOk[0]+"のみ":"",live:waveLive,pri:1,defLabel:"9時・21時の大きい方・代表点"});
+   incomplete:incomplete,slotLabel:incomplete?slotOk[0]+"のみ":"",live:waveLive,pri:1,defLabel:"日別・9時・21時の大きい方・代表点"});
  }
  var ev=ECMWF_WAVE_BY_GAUGE[sp.gauge]?ECMWF_WAVE_BY_GAUGE[sp.gauge][dateStr]:undefined;
  if(ev!==undefined&&ev!==null){
   var ep=ECMWF_WAVE_PARTIAL[key];
   var ecWaveStale=!!ecmwfState.retained||(ECMWF_WAVE_FETCHED[key]&&Date.now()-ECMWF_WAVE_FETCHED[key]>24*3600*1000);
-  cands.push({value:ev,source:ecWaveStale?"ECMWF・前回取得":"ECMWF",incomplete:!!ep,slotLabel:ep?ep+"のみ":"",live:!ecWaveStale,pri:1.5,defLabel:"9時・21時の大きい方・代表点"});
+  cands.push({value:ev,source:ecWaveStale?"ECMWF・前回取得":"ECMWF",incomplete:!!ep,slotLabel:ep?ep+"のみ":"",live:!ecWaveStale,pri:1.5,defLabel:"日別・9時・21時の大きい方・代表点"});
  }
  if(w&&w.wave!==null&&w.wave!==undefined)
   cands.push({value:w.wave,source:(w.source==="ECMWF"?"ECMWF":"気象庁")+((w.stale||w.waveStale)?"・前回":""),
    incomplete:!!w.waveIncomplete,slotLabel:w.waveIncomplete?(w.waveSlotLabel||"片方の時刻のみ"):"",
-   live:!w.stale&&!w.waveStale,pri:2,defLabel:w.source==="ECMWF"?"9時・21時の大きい方・代表点":"気象庁の予報"});
+   live:!w.stale&&!w.waveStale,pri:2,defLabel:w.source==="ECMWF"?"日別・9時・21時の大きい方・代表点":"日別・気象庁の予報"});
  if(!cands.length)return null;
  /* 新しいデータを優先する。どれも前回データなら、安全側の大きい値を採用し出典を示す
     (例: 気象庁前回1.5mとCopernicus前回0.2mなら1.5mで判定する)。 */
@@ -1382,19 +1382,24 @@ function renderMeta(){
   if(warningState.status==="failed")ec+=warningState.retained?"／警報・注意報は前回取得分":"／警報・注意報は取得できていません";
   else if(warningState.status==="partial")ec+="／警報・注意報は一部のみ";
   else if(warningState.status==="loading")ec+="／警報・注意報を確認中…";
+  /* 上部は短く1行に収める。取得失敗の内訳は下部の出典欄
+     (forecastStatus)に詳しく出す。短い間隔で取り直している間は
+     失敗表示を出さず、更新中とだけ示す。 */
+  var warnBit=warningState.status==="failed"?(warningState.retained?"／警報・注意報は前回取得分":"／警報・注意報は取得できていません"):
+   warningState.status==="partial"?"／警報・注意報は一部のみ":"";
   if(forecastState.status==="live")u.textContent="予報 "+forecastState.fetchedAt+ec;
-  else if(forecastState.status==="partial")u.textContent="予報 "+forecastState.fetchedAt+"（一部取得できていません）"+ec;
-  else if(forecastState.status==="retained")u.textContent="前回取得の予報"+(forecastState.lastFetchedAt?" "+forecastState.lastFetchedAt:"")+"（更新できていません）"+ec;
-  else if(forecastState.status==="fallback")u.textContent="前回の予報 "+FALLBACK_AT+fallbackAgeLabel()+ec;
-  else if(forecastState.status==="failed")u.textContent="天気予報を取得できませんでした"+ec;
-  else u.textContent="予報を読み込んでいます…"+ec;
+  else if(forecastQuickRetryPending)u.textContent="予報を更新しています…";
+  else if(forecastState.status==="partial")u.textContent="予報は一部取得できていません"+warnBit;
+  else if(forecastState.status==="retained"||forecastState.status==="fallback")u.textContent="予報は前回取得分です"+warnBit;
+  else if(forecastState.status==="failed")u.textContent="予報を取得できていません"+warnBit;
+  else u.textContent="予報を読み込んでいます…";
   var updating=forecastQuickRetryPending||
    (typeof forecastInFlight!=="undefined"&&forecastInFlight)||
    (typeof warningInFlight!=="undefined"&&warningInFlight)||
    (typeof ecmwfInFlight!=="undefined"&&ecmwfInFlight)||
    (typeof waveInFlight!=="undefined"&&waveInFlight)||
    (typeof waterInFlight!=="undefined"&&waterInFlight);
-  if(updating&&forecastState.status!=="loading")u.textContent+="／更新中";
+  if(updating&&forecastState.status!=="loading"&&!forecastQuickRetryPending)u.textContent+="／更新中";
  }
  if(f)f.textContent=forecastStatusText();
 }
@@ -3188,17 +3193,30 @@ function hourlyData(sp,ds){
  var severeReasons=[];
  if(warnNames.length)severeReasons.push(warnNames.join("・")+"が発表されています"+(warningFailedFor(sp)?"（前回取得・更新できていません）":""));
  if(thunder||(w&&w.thunder))severeReasons.push("雷の予報があります");
- if(maxWind!==null&&maxWind>=10)severeReasons.push("風がとても強い予報です（時間帯の最大 約"+(Math.round(maxWind*10)/10)+"m/s）");
- if(maxWave!==null&&maxWave>=2)severeReasons.push("波が高い予報です（時間帯の最大 約"+(Math.round(maxWave*10)/10)+"m）");
- var dailyNote="";
- if(!severeReasons.length){
-  var dn=[];
-  if(dailyWind!==null&&dailyWind>=10&&(maxWind===null||maxWind<10))dn.push("日別予報では風 最大約"+(Math.round(dailyWind*10)/10)+"m/s");
-  if(dailyWave!==null&&dailyWave>=2&&(maxWave===null||maxWave<2))dn.push("日別予報では波 約"+(Math.round(dailyWave*10)/10)+"m");
-  if(dn.length)dailyNote=dn.join("／")+"です。時間帯の値で候補を見ていますが、出発前に確認してください。";
- }
+ /* 風速は画面全体で整数表示にそろえる(チップ・判定欄と同じ丸め)。
+    波は日別(1日の代表値)と時間帯別(1時間ごとの最大)を書き分ける。 */
+ if(maxWind!==null&&maxWind>=10)severeReasons.push("風がとても強い予報です（時間帯別・1時間ごとの最大 約"+Math.round(maxWind)+"m/s）");
+ if(maxWave!==null&&maxWave>=2)severeReasons.push("波が高い予報です（時間帯別・1時間ごとの最大 約"+(Math.round(maxWave*10)/10)+"m）");
  var severe=severeReasons.length>0;
  var closed=!!closedReason(sp,ds)||sp.type==="nofish";
+ var dailyNote="";
+ if(!severe){
+  var dn=[];
+  var windLoading=forecastState.status==="loading"||(ecEntry&&ecEntry.status==="loading");
+  var waveLoading=(waveEntry&&waveEntry.status==="loading")||(ecEntry&&ecEntry.status==="loading");
+  if(dailyWind!==null&&dailyWind>=10&&(maxWind===null||maxWind<10))
+   dn.push("風は日別（1日の最大）約"+Math.round(dailyWind)+"m/s、時間帯別（1時間ごと）の最大は"+
+    (maxWind===null?(windLoading?"読み込み中です":"取得できていません"):"約"+Math.round(maxWind)+"m/s"+(missingWind>0?"（取得できた時間帯の最大）":"")));
+  if(dailyWave!==null&&dailyWave>=2&&(maxWave===null||maxWave<2))
+   dn.push("波は日別（1日の代表値）約"+(Math.round(dailyWave*10)/10)+"m、時間帯別（1時間ごと）の最大は"+
+    (maxWave===null?(waveLoading?"読み込み中です":"取得できていません"):"約"+(Math.round(maxWave*10)/10)+"m"+(missingWave>0?"（取得できた時間帯の最大）":"")));
+  if(dn.length){
+   /* 候補を出していない時(休園日・時間帯予報なし)は
+      「候補を見ています」と言わない。 */
+   var candPossible=!closed&&missingWind<slots.length;
+   dailyNote=dn.join("／")+"です。"+(candPossible?"候補は時間帯別の値で見ていますが、":"")+"出発前に確認してください。";
+  }
+ }
  if(!severe&&!closed){
   slots.forEach(function(s){
    if(s.past||s.star<7)return;
@@ -3234,26 +3252,27 @@ function hourlyHtml(sp,ds,info){
   "<span class='legend-note'>"+windArrow(270)+"矢印＝風の進む向き</span></div>";
  var waveTime=waveEntry&&waveEntry.fetchedAt?waveEntry.fetchedAt:
   waveEntry&&waveEntry.status==="loading"?"読み込み中":"取得できていません";
+ var waveSrcText=info.usedEcWave?
+  (waveEntry&&waveEntry.fetchedAt?"Copernicus（"+esc(waveTime)+"取得）とECMWF波モデル":
+   "ECMWF波モデル"+(ecEntry&&ecEntry.baseLabel?"（"+esc(ecEntry.baseLabel)+"）":"")):
+  esc(waveTime);
  if(diff<=1){
-  var metTime=forecastState.fetchedAt||(fallbackUsable()?FALLBACK_AT+"（前回の予報）":"取得できていません");
-  html+="<p class='hourly-src'>取得：予報 "+esc(metTime)+(forecastState.fetchedAt&&w&&w.stale?"（前回取得分）":"")+"／波 "+esc(waveTime)+"</p>";
+  var metTime=(w&&w.stale)?(w.embedded?FALLBACK_AT+"（前回の予報）":"前回取得分"):
+   forecastState.fetchedAt||(fallbackUsable()?FALLBACK_AT+"（前回の予報）":"取得できていません");
+  html+="<p class='hourly-src'>取得：予報 "+esc(metTime)+"／波（時間帯別） "+waveSrcText+"</p>";
  }else{
   var srcBits=[];
   if(info.usedEc&&ecEntry&&ecEntry.baseLabel)srcBits.push("ECMWF（"+esc(ecEntry.baseLabel)+"、取得 "+esc(ecEntry.fetchedAt)+"）");
   else if(!(ecEntry&&ecEntry.baseLabel))srcBits.push("ECMWFは"+(ecEntry&&ecEntry.status==="loading"?"読み込み中です":"取得できていません"));
   if(info.usedMet)srcBits.push("MET Norway");
-  if(!srcBits.length)srcBits.push("取得できていません");
-  var waveSrc=info.usedEcWave?
-   (waveEntry&&waveEntry.fetchedAt?"Copernicus（"+esc(waveTime)+"取得）とECMWF波モデル":
-    "ECMWF波モデル（"+esc(ecEntry&&ecEntry.baseLabel?ecEntry.baseLabel:"")+"）"):
-   esc(waveTime);
-  html+="<p class='hourly-src'>予報："+srcBits.join("／")+"／波："+waveSrc+"</p>";
+  if(!srcBits.length)srcBits.push(ecEntry&&ecEntry.baseLabel?"この地点の時間帯値は取得できていません":"取得できていません");
+  html+="<p class='hourly-src'>予報："+srcBits.join("／")+"／波（時間帯別）："+waveSrcText+"</p>";
   if(far)html+="<p class='note' style='margin:0 0 4px'>8日目以降は暫定・傾向。出発前に再確認してください。判定は○までです。</p>";
  }
  var loading=(diff>=2&&ecEntry&&ecEntry.status==="loading")||forecastState.status==="loading";
  if(info.dailyNote)html+="<p class='note'>"+esc(info.dailyNote)+"</p>";
  if(info.severe){
-  html+="<div class='alertbox'>"+esc(info.severeReasons.join("。"))+"。候補は出していません。</div>";
+  html+="<div class='alertbox'>"+esc(info.severeReasons.join("。"))+"。候補は出していません。"+(info.closed?"休園日です。天気は参考です。":"")+"</div>";
  }else if(info.closed){
   html+="<p class='note'>休園日のため候補は出していません。天気は参考です。</p>";
  }else if(info.missingWind>=info.slots.length){
@@ -3317,8 +3336,9 @@ function hourlyHtml(sp,ds,info){
   notes.push("「データなし」「―」は未取得です。");
  if(sp.id==="denpo"||sp.id==="sumabeach"||sp.id==="kishiwada-ichimonji"||sp.id==="portisland")
   notes.push("利用時間は目安です（"+facilityTimeLabel(sp,ds)+"）。");
- notes.push((far?"暫定の候補":"候補")+"＝風・雨・波・潮・活性「釣れやすい」以上がそろう時間帯。"+
-  (info.warningUnknown?"警報・注意報が確認できていないため、出発前に確認してください。":""));
+ if(!info.severe&&!info.closed&&info.missingWind<info.slots.length)
+  notes.push((far?"暫定の候補":"候補")+"＝風・雨・波・潮・活性「釣れやすい」以上がそろう時間帯。"+
+   (info.warningUnknown&&!info.candidates.length?"警報・注意報が確認できていないため、出発前に確認してください。":""));
  html+="<p class='note'>"+notes.join("")+"</p>";
  var needRetry=(info.missingWave>0&&waveEntry&&(waveEntry.status==="failed"||waveEntry.status==="partial"))||
   (diff>=2&&ecEntry&&(ecEntry.status==="failed"||ecEntry.status==="partial"));
@@ -3671,13 +3691,22 @@ function parseJmaTideText(text,code){
  return count>=360?days:null;
 }
 function refreshTide(){
+ /* 必要な日付(-2日〜+31日)がそろっている年は取り直さない。
+    埋め込み済みの年またぎ分(2026年12月29日〜31日など)を
+    未取得とみなして毎回取得・再試行しないため。 */
+ var from=addDays(todayStr(),-2),to=addDays(todayStr(),31);
  var years={};
- years[addDays(todayStr(),-2).slice(0,4)]=1;
- years[addDays(todayStr(),31).slice(0,4)]=1;
+ years[from.slice(0,4)]=1;
+ years[to.slice(0,4)]=1;
  var jobs=[];
  TIDE_ORDER.forEach(function(g){
   Object.keys(years).forEach(function(y){
-   if(!TIDE_YEARS[g][y])jobs.push([g,+y]);
+   if(TIDE_YEARS[g][y])return;
+   var missing=false;
+   for(var ds=from;ds<=to;ds=addDays(ds,1)){
+    if(ds.slice(0,4)===y&&!(TIDE_BY_GAUGE[g]&&TIDE_BY_GAUGE[g][ds])){missing=true;break}
+   }
+   if(missing)jobs.push([g,+y]);
   });
  });
  if(!jobs.length){tideState.status="live";scheduleRetry("tide",refreshTide,false);return}
@@ -3698,7 +3727,7 @@ function refreshTide(){
     if(--pending===0){
      tideInFlight--;
      tideState.status=failed?"failed":"live";
-     tideState.failedYears=failed?jobs.map(function(j){return j[1]}):[];
+     tideState.failedYears=failed?jobs.map(function(j){return j[1]}).filter(function(y,i,a){return a.indexOf(y)===i}):[];
      scheduleRetry("tide",refreshTide,failed);
      safeRenderAll();
     }
@@ -5064,7 +5093,7 @@ function basisValues(sp,dateStr){
  else values.push({key:"wind",label:"風",text:"予報なし",warn:false});
  var wi=waveInfo(sp,dateStr);
  if(wi)values.push({key:"wave",label:"波",
-  text:wi.value+"m"+(wi.value>=1?" ▲":"")+(wi.source.indexOf("前回")>=0?"（前回）":""),
+  text:wi.value+"m（日別）"+(wi.value>=1?" ▲":"")+(wi.source.indexOf("前回")>=0?"（前回）":""),
   warn:wi.value>=1});
  else values.push({key:"wave",label:"波",text:"未確認",warn:false});
  var pop=popInfoFor(sp,dateStr);
@@ -5763,8 +5792,8 @@ function activityReasonText(sp,dateStr,stars){
   else if(hwPeak!==null&&hwPeak>=6)sup.push({pen:0.9-leeRelief,text:"少し強い風（約"+Math.round(hwPeak)+"m/s）"});
  }
  var wave=waveFor(sp,dateStr);
- if(wave!==null&&wave>=1.5)sup.push({pen:1.6,text:"高い波（約"+(Math.round(wave*10)/10)+"m）"});
- else if(wave!==null&&wave>=1)sup.push({pen:0.8,text:"少し高い波（約"+(Math.round(wave*10)/10)+"m）"});
+ if(wave!==null&&wave>=1.5)sup.push({pen:1.6,text:"高い波（日別 約"+(Math.round(wave*10)/10)+"m）"});
+ else if(wave!==null&&wave>=1)sup.push({pen:0.8,text:"少し高い波（日別 約"+(Math.round(wave*10)/10)+"m）"});
  var pop=popValueFor(sp,dateStr);
  if(pop!==null){
   if(pop>=70)sup.push({pen:1,text:"雨が降りやすい予報（降水確率"+pop+"%）"});
