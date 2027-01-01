@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" class="small">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -52,9 +52,14 @@ body.small .daycell .dc-sub.long .dc-score{font-size:8.6px}
 body.small .daycell .dc-sub.long .dc-tide{font-size:9.3px}
 body.small .hchip{font-size:13.5px}
 body.small table.metric .src,body.small table.tbl .src,body.small .starheat .sh .sh-s{font-size:12.8px}
+/* 文字「大」でも上部の選択欄は切れない大きさに抑える */
+body.large .controls select{font-size:14px}
+body.large #dateBtn{font-size:13.5px}
+body.large #spotBtn{font-size:14px}
+body.large #spotBtn.long{font-size:13px}
 /* 選択中の文字サイズは、文字そのものと✓、枠で示す(色だけに頼らない) */
 #fontBtn{border-color:var(--sea2);box-shadow:inset 0 0 0 1.5px var(--sea2)}
-.quickrow .btn{padding:0 10px}
+.quickrow .btn{padding:0 10px;font-size:.94rem;white-space:nowrap}
 button{font:inherit;color:inherit}
 a{color:var(--sea2)}
 :focus-visible{outline:3px solid var(--sea2);outline-offset:2px;border-radius:6px}
@@ -63,7 +68,7 @@ a{color:var(--sea2)}
 .hero-in{max-width:980px;margin:auto}
 .hero h1{margin:0;font-size:1.18rem;letter-spacing:.02em;display:inline}
 .paid-badge{display:inline-block;margin-left:8px;border:1px solid #ffd97a;color:#ffd97a;border-radius:999px;padding:0 10px;font-size:.78rem;font-weight:800;vertical-align:2px}
-.hero p{display:inline;margin:0 0 0 8px;opacity:.92;font-size:.85rem;white-space:nowrap}
+.hero p{display:block;margin:2px 0 0;opacity:.92;font-size:.85rem;overflow-wrap:anywhere}
 .hero .meta{clear:both;margin-top:4px;font-size:.78rem;line-height:1.5;opacity:.94}
 .hero .meta span{display:block}
 /* 更新ボタンは見出し行の右端。引っ張って更新と同じ再読み込みを行う */
@@ -138,8 +143,8 @@ main{max-width:980px;margin:auto;padding:10px 10px 40px}
 .card h3{margin:16px 0 6px;font-size:.98rem}
 .sec-sub{color:var(--sub);font-size:.86rem;margin:0 0 10px}
 .note{color:var(--sub);font-size:.88rem}
-.quickrow{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px}
-.legend-details{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.quickrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:0 0 10px}
+.legend-details{flex:1 1 118px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
 .legend-details[open]{border-radius:16px}
 .legend-details summary{cursor:pointer;font-weight:800;color:var(--sea);min-height:48px;display:flex;align-items:center;padding:0 14px;list-style:none}
 .legend-details summary::-webkit-details-marker{display:none}
@@ -156,14 +161,18 @@ main{max-width:980px;margin:auto;padding:10px 10px 40px}
 .daybox{border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
 .concl{display:flex;gap:12px;align-items:center}
 .concl>div:last-child{min-width:0}
-.concl-mark{flex:none;width:74px;height:74px;border-radius:18px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:2.7rem;font-weight:900;line-height:1}
-.concl-spot{font-size:1.24rem;font-weight:900;line-height:1.3}
+.concl-mark{flex:none;width:80px;height:80px;border-radius:18px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:3rem;font-weight:900;line-height:1}
+.concl-spot{font-size:1.36rem;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
 .concl-spot span{font-size:.85rem;color:var(--sub);font-weight:700}
-.concl-label{font-size:1.05rem;font-weight:800;line-height:1.4}
-.concl-meta{color:var(--sub);font-size:.9rem;line-height:1.55}
-.concl-text{margin:10px 0 0;font-size:1.02rem;line-height:1.7}
+.concl-label{font-size:1.28rem;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+.concl-score{color:var(--sub);font-size:1rem;font-weight:800;white-space:nowrap}
+.concl-meta{color:var(--sub);font-size:1rem;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+.target-inline{color:var(--sea);font-size:1.12rem;font-weight:900}
+.concl-text{margin:10px 0 0;font-size:1.18rem;font-weight:800;line-height:1.65;overflow-wrap:anywhere}
 .concl-alt{margin:6px 0 0;color:var(--sub);font-size:.92rem;line-height:1.6}
-.decisive{margin:10px 0 0;padding:9px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--chip);font-weight:800;line-height:1.55}
+.decisive{margin:12px 0 0;padding:11px 12px;border:2px solid var(--sea2);border-radius:12px;background:var(--chip);font-size:1.13rem;font-weight:900;line-height:1.6;overflow-wrap:anywhere}
+.target-time{margin:10px 0 0;padding:11px 12px;border:2px solid var(--good);border-radius:12px;background:rgba(13,107,65,.12);color:var(--sea);font-size:1.18rem;font-weight:900;line-height:1.55;overflow-wrap:anywhere}
+.target-time b{color:var(--good)}
 .decisive b{color:var(--sea)}
 .fishbox{margin:10px 0 0;padding:10px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);display:grid;gap:4px}
 .fishbox p{margin:0;line-height:1.65}
@@ -183,13 +192,16 @@ ul.top-reasons .sign{font-weight:900;margin-right:8px}
 .numline{color:var(--sub);font-size:.92rem;margin:10px 0 0;line-height:1.65}
 .numline b{color:var(--ink)}
 /* 判定の内訳は折りたたむ。要約・安全の注意は外に残す */
-.breakdown-details{margin-top:10px;border-top:1px solid var(--line)}
-.breakdown-details summary{cursor:pointer;font-weight:800;color:var(--sea);min-height:48px;display:flex;align-items:center;padding:0 2px;list-style:none}
-.breakdown-details summary::-webkit-details-marker{display:none}
-.breakdown-details summary::after{content:"▾";margin-left:auto;color:var(--sub)}
-.breakdown-details[open] summary::after{content:"▴"}
+.breakdown-details,.fold-details{margin-top:10px;border-top:1px solid var(--line)}
+.breakdown-details summary,.fold-details summary{cursor:pointer;font-weight:800;color:var(--sea);min-height:48px;display:flex;align-items:center;gap:8px;padding:0 2px;list-style:none;line-height:1.45}
+.breakdown-details summary::-webkit-details-marker,.fold-details summary::-webkit-details-marker{display:none}
+.breakdown-details summary::after,.fold-details summary::after{content:"▾";margin-left:auto;flex:none;color:var(--sub)}
+.breakdown-details[open] summary::after,.fold-details[open] summary::after{content:"▴"}
 .breakdown-details .numline{margin-top:2px}
 .breakdown-details table.metric{margin-top:8px}
+.fold-details table.metric{margin-top:2px}
+.facility-note{margin:8px 0 0;line-height:1.65;overflow-wrap:anywhere}
+.facility-note b{color:var(--sea)}
 /* score graph */
 .scorebar{display:block;position:relative;height:12px;background:var(--track);border-radius:999px;margin:12px 0 2px;overflow:hidden}
 .scorebar .range{position:absolute;top:0;bottom:0;background:var(--sea2);opacity:.28;border-radius:999px}
@@ -395,6 +407,8 @@ body.date-open .cc-fab,body.spot-open .cc-fab{display:none}
 .cc-fab.cc-tucked{transform:translateY(calc(100% + 26px));opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.cc-fab{transition:none}}
 .cc-fab[hidden]{display:none}
+/* スマホではアイコンだけの丸ボタンにして、本文に重なる面積を最小にする */
+@media(max-width:899px){.cc-fab{width:52px;height:52px;min-height:52px;padding:0;justify-content:center;border-radius:50%}.cc-fab span{display:none}.cc-fab svg{width:24px;height:24px}}
 .cc-panel{position:fixed;right:10px;bottom:var(--cc-offset);z-index:96;display:flex;flex-direction:column;width:min(400px,calc(100vw - 20px));height:min(640px,calc(100dvh - var(--cc-offset) - 16px));background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 14px 36px rgba(8,58,82,.3);overflow:hidden}
 @media(min-width:900px){.cc-panel{right:16px}}
 @media(prefers-color-scheme:dark){.cc-panel{box-shadow:0 14px 36px rgba(0,0,0,.55)}}
@@ -478,7 +492,8 @@ html{overscroll-behavior-y:none}
 @media print{.ptr,.refresh-btn{display:none!important}}
 </style>
 </head>
-<body class="small">
+<body>
+<script>try{var savedFont=localStorage.getItem("kansai-tsuri-biyori-paid:fontSize");if(savedFont==="small"||savedFont==="large"){document.body.classList.add(savedFont);document.documentElement.classList.add(savedFont)}}catch(e){}</script>
 <div class="ptr" id="ptrIndicator" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 4v13M6 11l6 6 6-6"/></svg><span class="ptr-spinner"></span><span id="ptrLabel">引っ張って更新</span></div>
 <header class="hero"><div class="hero-in">
 <button type="button" class="refresh-btn" id="refreshBtn" aria-label="最新の予報と釣果に更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshBtnLabel">更新</span></button>
@@ -506,7 +521,7 @@ html{overscroll-behavior-y:none}
 <div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>8日目からは「仮」、予報なしは「目安」で○まで。不足分は点数の幅で表示</span><span>◎は直近で予報がそろい75点以上の日だけ</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>一部・前回</span><span><span class="dot dot-tide"></span>予報なし</span><span>家族・初心者向けは風・波が厳しめで、設備の目安込みです</span></div>
 </details>
 <button class="btn" id="todayBtn" type="button">今日へ</button>
-<button class="btn" id="fontBtn" type="button" aria-label="文字サイズ：小。タップすると標準に切り替わります">文字：小 ✓</button>
+<button class="btn" id="fontBtn" type="button" aria-label="文字サイズ：標準。タップすると大に切り替わります">文字：標準 ✓</button>
 </div>
 <section class="card" id="sec-summary"><h2>行く？やめる？</h2><div id="summaryBody"></div></section>
 <section class="card" id="sec-recommend"><h2 id="recommendTitle">今日・明日はどこが良い？</h2><div id="recommendBody"></div></section>
@@ -519,20 +534,22 @@ html{overscroll-behavior-y:none}
 <section class="card" id="sec-how"><h2>使い方</h2><p class="note" style="margin-top:0">釣り場と日付を選ぶと判定と狙い目の時間帯が見られます。右下の「コンシェルジュ」では質問やキーワードで探せます。右上の「更新」ボタン、または一番上で下に引っ張ると更新できます。</p><p style="margin:10px 0 0"><b>有料版で見られるもの</b></p><div class="paid-scope"><span id="paidSpotCount">26か所（随時追加）</span><span>30日分の判定</span><span>時間帯別の天気</span><span>最近の釣果</span><span>施設情報</span><span>エリア比較</span><span>判定の内訳</span><span>家族・初心者向け／釣果重視の切替</span></div><p class="note" style="margin:0">週末レポートは2027年1月1日に開始しました。釣果通知は2027年2月開始予定です。メンバー登録・案内は<a href="https://note.com/kaine_line_lab/membership" target="_blank" rel="noopener">note「買値ライン研究所」</a>で。</p></section>
 <section class="card" id="sec-terms"><h2>出典と注意</h2>
 <p class="note" id="forecastStatus" style="margin-top:0"></p>
-<ul class="terms">
+<p class="alertbox" style="margin:10px 0 0">目安であり、釣果・安全・営業は保証しません。警報・雷・高波の日は見送り、立入禁止区域に入らず、ライフジャケット必須の場所では必ず着用してください。</p>
+<details class="fold-details"><summary>出典の詳細と参考リンクを見る</summary>
+<ul class="terms" style="margin-top:8px">
 <li>潮位・降水確率・警報注意報：気象庁を加工。潮位は2027年12月31日まで収録（2028年分は発表後に取得。未取得の日は点数の幅に含めます）。推算値で、船舶の運航や安全判断には使えません。潮回りは1日ずれる場合があります。警報・注意報は当日の発表分のみ確認できます。</li>
 <li>潮の流れ：海上保安庁「<a href="https://www1.kaiho.mlit.go.jp/KAN5/tyouryuu/tyouryuu.html" target="_blank" rel="noopener">潮汐・潮流情報</a>」を加工（2028年1月1日まで、アジュール舞子・平磯海づり公園のみ）。ほかの場所は点数に入れていません。</li>
 <li>天気・風・雨・波：MET Norway／ECMWF Open Data（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）、気象庁、Copernicus Marineを加工。「推定」は前後6時間以内の発表値から補った値、「未確認」「データなし」は取得できていない意味です。不足分は点数の幅に含めます。</li>
 <li>水温：Generated using E.U. Copernicus Marine Service Information（DOI: 10.48670/moi-00016／00017）を加工。実データがない日は時期推定と明記します。</li>
-<li>目安であり、釣果・安全・営業は保証しません。警報・雷・高波の日は見送り、立入禁止区域に入らず、ライフジャケット必須の場所では必ず着用してください。</li>
 <li>位置情報は使わず、選択した釣り場のみ端末に保存します。アクセス集計にGoogle Analyticsを使います。</li>
 </ul>
 <p class="note">参考：<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=OS" target="_blank" rel="noopener">気象庁 潮位表・大阪</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=KB" target="_blank" rel="noopener">神戸</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=AK" target="_blank" rel="noopener">明石</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=J2" target="_blank" rel="noopener">岸和田</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=WY" target="_blank" rel="noopener">和歌山</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=AM" target="_blank" rel="noopener">尼崎</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=J5" target="_blank" rel="noopener">西宮</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=KK" target="_blank" rel="noopener">関空島</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=TN" target="_blank" rel="noopener">淡輪</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=Z9" target="_blank" rel="noopener">海南</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=H1" target="_blank" rel="noopener">下津</a>／<a href="https://www.pref.osaka.lg.jp/o120130/suisan/ru-ru/kuiki.html" target="_blank" rel="noopener">大阪府 採捕禁止区域</a>／<a href="https://amagasaki-uoturikouen.com/guide.html" target="_blank" rel="noopener">尼崎市立魚つり公園</a>／<a href="https://www.city.kobe.lg.jp/a38702/049407250020.html" target="_blank" rel="noopener">神戸市 ポートアイランド北公園</a>／<a href="https://www.yumebutai.co.jp/wp/wp-content/themes/yumebutai/images/map/pdf/202601_tubasakou_riyou.pdf" target="_blank" rel="noopener">淡路交流の翼港ご利用について</a>／<a href="https://www.city.ashiya.lg.jp/gairoju/minamniryokuchi.html" target="_blank" rel="noopener">芦屋市 南芦屋浜・南護岸の利用時間</a>／<a href="https://www.city.kobe.lg.jp/a46366/kanko/leisure/suma_beach/index.html" target="_blank" rel="noopener">神戸市 須磨海岸</a>／<a href="https://www.city.kobe.lg.jp/a46366/kanko/leisure/suma_beach/sumakouhou/index.html" target="_blank" rel="noopener">神戸市 須磨海岸の利用ルール・マナー</a>／<a href="https://www.city.kobe.lg.jp/a42810/kouwanshisetu/tachiirikinnshi.html" target="_blank" rel="noopener">神戸市 港湾施設の使用と立入り</a>／<a href="https://www.pref.osaka.lg.jp/o120130/suisan/ru-ru/anzen.html" target="_blank" rel="noopener">大阪府 遊漁のルール</a>／<a href="http://kishiwadatosen.com/" target="_blank" rel="noopener">岸和田渡船 公式（出船状況・予約）</a>／<a href="https://www.city.akashi.lg.jp/doboku/kaigan_ka/shisetsu/koen-sports/kaigan/ookurakaigantyuushazyou.html" target="_blank" rel="noopener">明石市 大蔵海岸駐車場</a></p>
+</details>
 </section>
 <footer>出発前に公式サイトと現地の看板を確認し、立入禁止区域や係員の指示を守ってください。</footer>
 </main>
 
-<button type="button" class="cc-fab" id="ccFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="ccPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg><span>コンシェルジュ</span></button>
+<button type="button" class="cc-fab" id="ccFab" aria-label="コンシェルジュを開く" aria-haspopup="dialog" aria-expanded="false" aria-controls="ccPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg><span>コンシェルジュ</span></button>
 <section class="cc-panel" id="ccPanel" role="dialog" aria-modal="false" aria-labelledby="ccTitle" tabindex="-1" hidden>
 <div class="cc-head"><div><h2 id="ccTitle">コンシェルジュ</h2><p>ガイド内の判定・施設情報から案内します</p></div><button type="button" class="cc-close" id="ccClose" aria-label="コンシェルジュを閉じる">×</button></div>
 <div class="cc-return" id="ccReturn" hidden><button type="button" id="ccReturnBtn">← 候補一覧に戻る</button><span id="ccReturnLabel"></span></div>
@@ -2884,7 +2901,16 @@ function loadLastSpotId(){
 function saveLastSpotId(){
  try{window.localStorage.setItem(LAST_SPOT_KEY,state.spotId)}catch(e){}
 }
-var state={spotId:loadLastSpotId(),date:null,fontSize:"small",breakdownOpen:false,mode:"catch"};
+/* 文字サイズの既定は標準。切り替えた選択だけを保存し、次回もその大きさで始める */
+var FONT_SIZE_KEY="kansai-tsuri-biyori-paid:fontSize";
+function loadFontSize(){
+ try{
+  var f=window.localStorage.getItem(FONT_SIZE_KEY);
+  if(f==="small"||f==="standard"||f==="large")return f;
+ }catch(e){}
+ return "standard";
+}
+var state={spotId:loadLastSpotId(),date:null,fontSize:loadFontSize(),breakdownOpen:false,metricsOpen:false,facilityOpen:false,mode:"catch"};
 /* 見方の切替: 家族・初心者向けは風・波の基準を厳しめにし、設備の目安を点数に加える。
    釣果重視は最近の釣果の加点が大きい。雷・警報・強風・高波などの安全の上限は
    どちらでも緩めない(家族・初心者向けは上限をさらに厳しくするだけ)。 */
@@ -4980,12 +5006,14 @@ function modeRowSub(s,ds){
 function renderSummary(){
  var ds=state.date,s=spot(),j=judge(s,ds),r=rankedForDay(ds);
  var alt=conclusionAltText(s,ds,j,r);
+ var targetText=j.isClosed?"":peakText(s,ds,j.mark);
  var html=catchStaleBannerHtml()+"<div class='daybox'><div class='concl'><div class='concl-mark "+j.cls+"'>"+j.mark+"</div><div>"+
   "<div class='concl-spot'>"+esc(s.name)+" <span>"+s.area+"・"+jpDateLong(ds)+"｜"+tideType(ds)+"｜"+modeName()+"</span></div>"+
   "<div class='concl-label "+j.cls+"'>"+j.label+
-  (j.isClosed?"":" <span style='color:var(--sub);font-size:.9rem'>"+scoreLabel(j,true)+"</span>"+certDot(s,ds))+
+  (j.isClosed?"":" <span class='concl-score'>"+scoreLabel(j,true)+"</span>"+certDot(s,ds))+
   "</div></div></div>"+scoreBarHtml(j,true)+
   "<p class='decisive'><b>決め手</b>　"+esc(decisiveLine(s,ds,j))+"</p>"+
+  (targetText?"<p class='target-time'>"+targetText+"</p>":"")+
   "<p class='concl-text'>"+esc(conclusionSentences(s,ds,j).join(""))+"</p>"+dangerNoteHtml(s,ds,j)+
   fishMethodHtml(s,ds,j)+
   (alt?"<p class='concl-alt'>"+esc(alt)+"</p>":"")+"</div>";
@@ -5077,13 +5105,17 @@ function renderDetail(){
  var metaParts=[modeName()];
  if(!j.isClosed)metaParts.push(scoreLabel(j,true)+certDot(s,ds));
  metaParts.push(timePhrase(s,ds,true));
- if(!j.isClosed)metaParts.push(peakText(s,ds,j.mark));
+ if(!j.isClosed){var peakPart=peakText(s,ds,j.mark);if(peakPart)metaParts.push("<span class='target-inline'>"+peakPart+"</span>")}
  var html="<div class='daybox'><div class='concl'><div class='concl-mark "+j.cls+"'>"+j.mark+"</div><div>"+
-  "<div class='concl-label "+j.cls+"' style='font-size:1.2rem'>"+esc(s.name)+"・"+jpDate(ds)+" "+j.label+"</div>"+
+  "<div class='concl-label "+j.cls+"'>"+esc(s.name)+"・"+jpDate(ds)+" "+j.label+"</div>"+
   "<div class='concl-meta'>"+metaParts.join(" ・ ")+"</div>"+
   "</div></div>"+scoreBarHtml(j,true);
  if(j.isClosed)html+="<p class='numline'>"+(j.label==="釣り禁止"?"釣り禁止のため判定していません。":"休園日のため判定していません。")+"</p>";
- else html+=metricsHtml(s,ds);
+ else{
+  /* 雷・警報などの安全注意は折りたたみの外に残し、数値と出典の細部だけを畳む */
+  html+=dangerNoteHtml(s,ds,j);
+  html+="<details class='fold-details' id='metricsDetails'"+(state.metricsOpen?" open":"")+"><summary>判定の数値・出典の詳細を見る（未確認・推定を含む）</summary>"+metricsHtml(s,ds)+"</details>";
+ }
  var breakdownHtml="";
  if(!j.isClosed){
   function signed(v){return (v>0?"+":"")+v+"点"}
@@ -5757,7 +5789,9 @@ function facilityDetail(s,ds){
  function badge(label){return facilityBadge(s,label)}
  var fish=orderedSeasonalFish(s,ds),month=+ds.slice(5,7);
  var ez=facilityEase(s);
- return "<h3 style='margin-top:0'>"+esc(s.name)+"（"+s.area+"）</h3>"+
+ return "<h3 style='margin-top:0'>"+esc(s.name)+"（"+s.area+"）"+(s.type==="nofish"?" <span class='bad-badge'>釣り禁止</span>":facilityListBadges(s))+"</h3>"+
+  "<p class='facility-note'><b>注意</b>　"+esc(s.note)+"</p>"+
+  "<details class='fold-details' id='facilityDetails'"+(state.facilityOpen?" open":"")+"><summary>施設の詳細を見る（時間・料金・アクセス・トイレなど）</summary>"+
   "<dl class='fac'>"+
   (isFamily()?"<dt>設備の目安</dt><dd>"+esc(easeText(s))+"（点数に"+(ez.pts>0?"+":"")+ez.pts+"点）<br>柵の有無は確認できていません。トイレは下の「トイレ」欄を確認してください。</dd>":"")+
   "<dt>時間</dt><dd>"+(s.type==="nofish"?"―（釣り禁止・判定の対象外です）":closed?jpDate(ds)+"は"+esc(closed):facilityTimeLabel(s,ds)+((s.type==="mukogawa"||s.type==="kishiwada"||TIME_UNCONFIRMED[s.id])?"":"（"+jpDate(ds)+"）"))+badge("時間")+"</dd>"+
@@ -5765,10 +5799,9 @@ function facilityDetail(s,ds){
   "<dt>アクセス</dt><dd>"+esc(s.access)+badge("アクセス")+"</dd>"+
   "<dt>トイレ</dt><dd>"+esc(toiletText(s).replace("トイレあり（現地表示を優先）。","トイレあり。"))+badge("トイレ")+"</dd>"+
   "<dt>最寄りの釣具店</dt><dd>"+esc(nearestShopText(s))+badge("最寄りの釣具店")+"<br><span class='note'>エサが買える店を優先しています（"+fmtYmd(FACILITY_CHECKED)+"確認）。距離・時間は目安で、測り方は未確認です。在庫・営業時間は店舗へ要確認</span></dd>"+
-  "<dt>注意</dt><dd>"+esc(s.note)+"</dd>"+
   (s.official?"<dt>公式サイト</dt><dd><a href='"+s.official.url+"' target='_blank' rel='noopener'>"+esc(s.official.label)+"</a></dd>":"")+
   "<dt>潮位</dt><dd>気象庁・"+tideGauge(s)+"（推算値）"+(s.tideNote?"。"+esc(s.tideNote):"")+"</dd>"+
-  "<dt>狙える魚</dt><dd>"+fishListHtml(fish)+"（"+month+"月の時期の目安）</dd></dl>";
+  "<dt>狙える魚</dt><dd>"+fishListHtml(fish)+"（"+month+"月の時期の目安）</dd></dl></details>";
 }
 var facilityReturnY=null;
 function renderFacility(){
@@ -5797,6 +5830,7 @@ function renderFacility(){
  document.querySelectorAll("[data-facility-pick]").forEach(function(b){
   b.onclick=function(){
    facilityReturnY=window.scrollY;
+   state.facilityOpen=true;
    state.spotId=b.getAttribute("data-facility-pick");
    renderAll();
    var detail=document.getElementById("facilityDetail");
@@ -5923,6 +5957,10 @@ function renderAll(){
  var breakdownDetails=document.getElementById("breakdownDetails");
  if(breakdownDetails)breakdownDetails.addEventListener("toggle",function(){state.breakdownOpen=breakdownDetails.open});
  renderCatch();renderFacility();renderAreasCompare();
+ var metricsDetails=document.getElementById("metricsDetails");
+ if(metricsDetails)metricsDetails.addEventListener("toggle",function(){state.metricsOpen=metricsDetails.open});
+ var facilityDetails=document.getElementById("facilityDetails");
+ if(facilityDetails)facilityDetails.addEventListener("toggle",function(){state.facilityOpen=facilityDetails.open});
  document.querySelectorAll("[data-pick]").forEach(function(b){
   b.onclick=function(){
    state.spotId=b.getAttribute("data-pick");
@@ -6066,17 +6104,23 @@ document.getElementById("modeFamily").addEventListener("click",function(){
 document.getElementById("modeCatch").addEventListener("click",function(){
  if(state.mode!=="catch"){state.mode="catch";renderAll()}
 });
-document.getElementById("fontBtn").addEventListener("click",function(){
+var fontBtn=document.getElementById("fontBtn");
+function applyFontSize(next,save){
  var order=["small","standard","large"],labels={small:"小",standard:"標準",large:"大"};
- var next=order[(order.indexOf(state.fontSize)+1)%order.length];
  state.fontSize=next;
  document.body.classList.toggle("small",next==="small");
  document.body.classList.toggle("large",next==="large");
  document.documentElement.classList.toggle("small",next==="small");
  document.documentElement.classList.toggle("large",next==="large");
- this.textContent="文字："+labels[next]+" ✓";
- this.setAttribute("aria-label","文字サイズ："+labels[next]+"。タップすると"+labels[order[(order.indexOf(next)+1)%order.length]]+"に切り替わります");
+ fontBtn.textContent="文字："+labels[next]+" ✓";
+ fontBtn.setAttribute("aria-label","文字サイズ："+labels[next]+"。タップすると"+labels[order[(order.indexOf(next)+1)%order.length]]+"に切り替わります");
+ if(save){try{window.localStorage.setItem(FONT_SIZE_KEY,next)}catch(e){}}
  updateStickyHeight();
+}
+applyFontSize(state.fontSize,false);
+fontBtn.addEventListener("click",function(){
+ var order=["small","standard","large"];
+ applyFontSize(order[(order.indexOf(state.fontSize)+1)%order.length],true);
 });
 /* スマホの下部メニュー: 「その他」で全項目を開く。現在位置も示す。 */
 (function(){
@@ -6818,6 +6862,7 @@ function ccAnswer(action,arg){
   var s=spotById(id);
   if(!s)return;
   state.spotId=id;
+  if(target==="facility")state.facilityOpen=true;
   if(ds&&days30().indexOf(ds)>=0)state.date=ds;
   renderAll();
   closePanel(false);
