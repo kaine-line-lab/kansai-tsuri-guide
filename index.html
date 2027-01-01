@@ -185,6 +185,13 @@ main{max-width:980px;margin:auto;padding:10px 10px 40px}
 .target-time{margin:10px 0 0;padding:11px 12px;border:2px solid var(--good);border-radius:12px;background:rgba(13,107,65,.12);color:var(--sea);font-size:1.18rem;font-weight:900;line-height:1.55;overflow-wrap:anywhere}
 .target-time b{color:var(--good)}
 .decisive b{color:var(--sea)}
+/* 釣り手帳のような理由: 結論の下に○良い点と△注意点を1行ずつ、短い言葉で */
+.reason-box{margin:12px 0 0;padding:11px 12px;border-radius:12px;background:var(--chip)}
+.reason-box h3{margin:0 0 4px;font-size:.98rem;color:var(--sea)}
+.reason-line{margin:2px 0 0;font-size:1.05rem;font-weight:900;line-height:1.6;overflow-wrap:anywhere}
+.reason-good{color:var(--good)}
+.reason-bad{color:var(--warn)}
+.reason-bad.severe{color:var(--bad)}
 /* 結論の下の根拠タグ: 風・波・潮などの値を短く並べ、開かなくても理由が見える */
 .basis-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
 .basis-tag{border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:4px 11px;font-weight:800;font-size:.92rem;line-height:1.5;overflow-wrap:anywhere;min-width:0}
@@ -549,6 +556,8 @@ main{padding:12px 10px 36px}
 .concl-text{margin:8px 0 0;font-size:1.02rem;line-height:1.6}
 .concl-alt{margin:8px 0 0;font-size:.9rem;line-height:1.55}
 .decisive,.target-time{margin:10px 0 0;padding:9px 11px;border-radius:11px;font-size:1.02rem;line-height:1.55}
+.reason-box{margin:10px 0 0;padding:10px 11px;border-radius:11px}
+.reason-line{font-size:1rem;line-height:1.55}
 .scorebar{margin:10px 0 2px}
 .basis-tags{gap:5px;margin:10px 0 0}
 .basis-tag{padding:3px 9px;font-size:.88rem;line-height:1.45}
@@ -5388,7 +5397,7 @@ function conclFactors(sp,dateStr){
  function pick(list){return list.sort(function(a,b){return a[0]-b[0]}).slice(0,2).map(function(x){return x[1]})}
  return{bad:pick(bad),good:pick(good),peak:peak,peakHr:peakHr};
 }
-/* 結論は行動と狙い目だけを短く言う。理由は判定欄に一本化し、ここでは繰り返さない。 */
+/* 結論文は行動だけを短く言う。理由は結論の下の理由2行(reasonBoxHtml)に出す。 */
 function conclusionSentences(sp,dateStr,j){
  var day=dayWord(dateStr);
  if(sp.type==="nofish")return ["ここは釣り禁止のため行けず、別の釣り場を選んでください。"];
@@ -5409,7 +5418,7 @@ function conclusionSentences(sp,dateStr,j){
   j.mark==="△"?day+"は条件次第のため、無理のない範囲でどうぞ。":
   day+"は見送りが無難です。"];
 }
-/* 決め手は結論のすぐ近くに1行だけ常時出す。内訳は判定欄の折りたたみのまま。 */
+/* 決め手1行はコンシェルジュのカードで使う。画面の結論の下は理由2行(reasonBoxHtml)。 */
 function decisiveLine(sp,dateStr,j){
  if(sp.type==="nofish")return "釣り禁止の場所です。";
  var closed=closedReason(sp,dateStr);
@@ -5423,6 +5432,89 @@ function decisiveLine(sp,dateStr,j){
  if(j.tier===3)text+="（天気はまだ含みません）";
  else if(j.tier===1&&j.cert.level==="tide")text+="（天気予報はまだありません）";
  return text+"。";
+}
+/* 釣り手帳のような理由(案1): 結論の下に、○良い点と△注意点を1行ずつ。
+   各行は短い言葉を2つまで「・」でつなぐ。判定に使った値だけを使い、
+   取れていない天気は「まだなし」と書いて、良い点にはしない。
+   雷・警報・強い風・高い波は注意点の先頭に置き、赤く出す。 */
+function reasonBoxHtml(sp,dateStr,j){
+ if(j.isClosed||sp.type==="nofish")return "";
+ var good=[],bad=[],severe=false,family=isFamily(),w=weatherFor(sp,dateStr);
+ function G(pri,text){good.push([pri,text])}
+ function B(pri,text){bad.push([pri,text])}
+ if(dateStr===todayStr()){
+  var wn=effectiveWarningNames(sp);
+  if(wn.length){severe=true;B(0,wn.join("・")+"発表中")}
+ }
+ if(w&&w.thunder){severe=true;B(0,"雷の予報あり")}
+ if(w){
+  var jw=judgeWindInfo(sp,dateStr);
+  var windVal=(jw.window?"約":"最大約")+Math.round(jw.wind)+"m/s";
+  var windHead=jw.window?"狙い時間 ":"";
+  if(w.wind>=10&&jw.wind<10){severe=true;B(1,"1日の最大風速強い 約"+Math.round(w.wind)+"m/s")}
+  else if(family&&w.wind>=8&&jw.wind<8)B(1,"1日の最大風速強い 約"+Math.round(w.wind)+"m/s");
+  if(jw.wind>=8){severe=true;B(1,windHead+"風強い "+windVal)}
+  else if(jw.wind>=6)B(2,windHead+(family?"風強め ":"風少し強い ")+windVal);
+  else if(jw.wind>=4&&family)B(2,windHead+"風あり "+windVal);
+  else G(1,windHead+(jw.wind<4?"風弱い ":"風まずまず ")+windVal);
+  var lee=leewardInfo(sp,{dirDeg:jw.dirDeg});
+  if(lee&&jw.wind>=4)G(2,lee.partial?"一部区画のみ風裏":"風裏で少し楽");
+  if(w.tmax!==null&&w.tmax!==undefined){
+   if(w.tmax<=6)B(5,"かなり寒い 最高約"+Math.round(w.tmax)+"℃");
+   else if(w.tmax>=30)B(5,"かなり暑い 最高約"+Math.round(w.tmax)+"℃");
+  }
+ }
+ var wave=waveFor(sp,dateStr);
+ if(wave!==null){
+  if(wave>=2){severe=true;B(1,"波高い 約"+wave+"m・足元注意")}
+  else if(wave>=1)B(2,(family||wave>=1.5?"波高め 約":"波少し高め 約")+wave+"m・足元注意");
+  else if(wave>=0.7&&family)B(3,"波少しあり 約"+wave+"m・足元注意");
+  else G(4,(wave<0.7?"波穏やか 約":"波まずまず 約")+wave+"m");
+ }
+ var popInfo=popInfoFor(sp,dateStr),pop=popInfo?popInfo.value:null;
+ if(pop!==null&&pop!==undefined){
+  if(pop>=70)B(2,"雨降りそう 降水確率"+popValueText(popInfo));
+  else if(pop>=40)B(3,"雨の可能性 降水確率"+popValueText(popInfo));
+  else G(5,"雨の心配少ない 降水確率"+popValueText(popInfo));
+ }else if(w&&w.precip!==null&&w.precip!==undefined){
+  if(w.precip>=15)B(2,"雨多そう 約"+w.precip+"mm");
+  else if(w.precip>=5)B(3,"雨の可能性 約"+w.precip+"mm");
+  else G(5,"雨の心配少ない");
+ }
+ if(riverInfo(sp,dateStr))B(3,"河口の濁り心配");
+ var mz=mazumeOverlap(sp,dateStr);
+ if(mz.morning>=60&&mz.evening>=60)G(2,"朝夕マヅメOK");
+ else if(mz.total>=120)G(2,(mz.morning>=mz.evening?"朝":"夕")+"マヅメOK");
+ else if(mz.total>=60)G(5,(mz.morning>=mz.evening?"朝":"夕")+"マヅメ少し狙える");
+ else B(4,"マヅメ狙いにくい");
+ var ts=tideSizeInfo(sp,dateStr);
+ if(ts.type==="大潮"||ts.type==="中潮")G(3,"潮大きい "+ts.type);
+ else if(ts.type==="若潮")G(6,"潮は回復傾向 若潮");
+ else B(4,"潮小さい "+ts.type);
+ var wt=waterFor(sp,dateStr),wtEst=wt===null?waterEstimateFor(sp,dateStr):null;
+ var wtVal=wt!==null?wt:wtEst,wtText=wt!==null?"約"+wt.toFixed(1)+"℃":"推定約"+wtEst.toFixed(1)+"℃";
+ if(wtVal>=28)B(4,"水温高すぎる "+wtText);
+ else if(wtVal>=15)G(5,"水温良さそう "+wtText);
+ else if(wtVal<10)B(4,"水温かなり低い "+wtText);
+ else if(wtVal<12)B(5,"水温低い "+wtText);
+ if(family){
+  var ez=facilityEase(sp);
+  if(ez.pts>=6)G(3,"設備良さそう");
+  else if(ez.pts<0)B(3,"家族・初心者には少し不向き");
+ }else{
+  var ci=catchInfoFor(sp,dateStr);
+  if(ci&&ci.bonus>0)G(4,"最近の釣果あり");
+ }
+ if(j.tier===3)B(2,"天気予報はまだなし");
+ else if(j.tier===1&&j.cert.level==="tide")B(2,"天気予報なし");
+ else if(j.tier===2)B(6,"天気は傾向");
+ function pick(list){return list.sort(function(a,b){return a[0]-b[0]}).slice(0,2).map(function(x){return x[1]})}
+ var goodLine=pick(good),badLine=pick(bad);
+ if(!goodLine.length&&!badLine.length)return "";
+ return "<div class='reason-box'><h3>理由</h3>"+
+  (goodLine.length?"<p class='reason-line reason-good'>○ "+esc(goodLine.join("・"))+"</p>":"")+
+  (badLine.length?"<p class='reason-line reason-bad"+(severe?" severe":"")+"'>△ "+esc(badLine.join("・"))+"</p>":"")+
+  "</div>";
 }
 /* 狙える魚は各釣り場の主な魚種から、選んだ日付の月に時期が合うものだけを出す。
    時期外れの魚は出さず、釣れる保証の言い方もしない。向く釣り方は、その時期の
@@ -5607,7 +5699,8 @@ function renderSummary(){
   "<div class='concl-label "+j.cls+"'>"+j.label+
   (j.isClosed?"":" <span class='concl-score'>"+scoreLabel(j,true)+"</span>"+certDot(s,ds))+
   "</div></div></div>"+scoreBarHtml(j,true)+
-  "<p class='decisive'><b>決め手</b>　"+esc(decisiveLine(s,ds,j))+"</p>"+
+  /* 結論の下に理由2行(○良い点・△注意点)。決め手1行と重なるため、ここでは理由に置き換える */
+  reasonBoxHtml(s,ds,j)+
   (targetText?"<p class='target-time'>"+targetText+"</p>":"")+
   /* 通常日の結論文は判定ラベルと重なるため省き、予報が欠ける日・休園日だけ残す */
   ((j.isClosed||j.tier===3||(j.tier===1&&j.cert.level==="tide"))?"<p class='concl-text'>"+esc(conclusionSentences(s,ds,j).join(""))+"</p>":"")+basisTagsHtml(s,ds,j)+dangerNoteHtml(s,ds,j)+
@@ -5719,7 +5812,9 @@ function renderDetail(){
   "<span class='dh-meta'>"+metaParts.join(" ・ ")+"</span></div>";
  if(j.isClosed)html+="<p class='numline'>"+(j.label==="釣り禁止"?"釣り禁止のため判定していません。":"休園日のため判定していません。")+"</p>";
  else{
-  /* 雷・警報などの安全注意は折りたたみの外に残し、数値と出典の細部だけを畳む */
+  /* 結論の下に理由2行(○良い点・△注意点)を常時出す。数値と出典の細部だけを畳む */
+  html+=reasonBoxHtml(s,ds,j);
+  /* 雷・警報などの安全注意は折りたたみの外に残す */
   html+=dangerNoteHtml(s,ds,j);
   html+="<details class='fold-details' id='metricsDetails'"+(state.metricsOpen?" open":"")+"><summary><span class='fold-main'>判定の数値・出典</span>"+foldSummaryValues(s,ds)+"</summary>"+metricsHtml(s,ds)+basisLineHtml(s,ds,j)+"</details>";
  }
@@ -5951,7 +6046,7 @@ function activityReasonText(sp,dateStr,stars){
    }
   }
  }
- /* 狙い目の時間帯だけを短く言う。風・波・マヅメなどの理由は判定欄に一本化する。 */
+ /* 狙い目の時間帯だけを短く言う。風・波・マヅメなどの理由は理由2行に出す。 */
  var bandText=bands.map(bandLabel).join("と");
  if(peak===0)return "活性が上がる時間帯はありません（"+starLabelText(peak)+"）。";
  if(peak<=4)return "最も高いのは"+bandText+"で、最大は"+starLabelText(peak)+"です。";
