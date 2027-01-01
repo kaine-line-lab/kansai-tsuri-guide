@@ -2685,13 +2685,11 @@ function tideRange(sp,dateStr){
  day.lows.forEach(function(x){vals.push(x[1])});
  return Math.max.apply(null,vals)-Math.min.apply(null,vals);
 }
-/* 潮回り: 月齢の整数で割り当てる暦方式。その日の正午(JST)の月齢
-   (直前の新月からの日数の整数部)で決めるため、月の速度で大潮が
-   5日続いたり長潮・若潮が飛んだりしない。大潮は月齢29・0・1・2と
-   14〜17(最大4日)、中潮3〜6・12・13・18〜21・27・28、小潮7〜9・
-   22〜24、長潮10・25、若潮11・26で、大潮→中潮→小潮→長潮→若潮→
-   中潮の順序が欠落なく巡る。新月は黄経差が0になる時刻を天文計算で求める。 */
-var TIDE_TYPE_CACHE={},ELONG_CACHE={};
+/* 潮回り: 無料版と同じ旧暦方式。新月を含む日(JST)を旧暦1日とし、
+   大潮1〜3・14〜17・29〜30日、中潮4〜7・12〜13・18〜21・27〜28日、
+   小潮8〜9・22〜24日、長潮10・25日、若潮11・26日で割り当てる。
+   新月は黄経差が0になる時刻を天文計算で求める。 */
+var TIDE_TYPE_CACHE={},ELONG_CACHE={},LUNAR_DAY_CACHE={};
 /* 月の黄経の周期項(D,M,M',Fの係数と振幅。振幅は1e-6度) */
 var MOON_TERMS=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],
 [0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],
@@ -2752,21 +2750,40 @@ function newMoonJdBefore(jd){
  }
  return jd-29.53;
 }
-function moonAgeInt(dateStr){
- var jd=jdNoonJst(dateStr);
- var age=Math.floor(jd-newMoonJdBefore(jd));
- return age<0?0:(age>29?29:age);
+/* ユリウス日を日本時間の日付文字列にする */
+function jdToJstDateStr(jd){
+ var d=new Date((jd-2440587.5)*86400000+9*3600000);
+ return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+
+  "-"+String(d.getUTCDate()).padStart(2,"0");
 }
-var TIDE_TYPE_BY_AGE=["大潮","大潮","大潮","中潮","中潮","中潮","中潮",
-"小潮","小潮","小潮","長潮","若潮","中潮","中潮","大潮","大潮","大潮","大潮",
-"中潮","中潮","中潮","中潮","小潮","小潮","小潮","長潮","若潮","中潮","中潮","大潮"];
+/* 旧暦の日: 新月を含む日(JST)を1日とする。新月がその日の正午より
+   後でも1日になるよう、翌日正午までの新月も見て、日付が対象日より
+   後なら1つ前の新月で数える。 */
+function lunarDay(dateStr){
+ if(LUNAR_DAY_CACHE[dateStr]!==undefined)return LUNAR_DAY_CACHE[dateStr];
+ var nm=newMoonJdBefore(jdNoonJst(dateStr)+1);
+ var nmDate=jdToJstDateStr(nm);
+ if(nmDate>dateStr)nmDate=jdToJstDateStr(newMoonJdBefore(nm-1));
+ var p=nmDate.split("-"),q=dateStr.split("-");
+ var day=Math.round((Date.UTC(+q[0],+q[1]-1,+q[2])-
+  Date.UTC(+p[0],+p[1]-1,+p[2]))/86400000)+1;
+ LUNAR_DAY_CACHE[dateStr]=day;
+ return day;
+}
+/* 旧暦1日から30日までの潮回り(無料版と同じ割り当て) */
+var TIDE_TYPE_BY_LUNAR_DAY=["大潮","大潮","大潮","中潮","中潮","中潮","中潮",
+"小潮","小潮","長潮","若潮","中潮","中潮","大潮","大潮","大潮","大潮",
+"中潮","中潮","中潮","中潮","小潮","小潮","小潮","長潮","若潮","中潮","中潮",
+"大潮","大潮"];
 function tideType(dateStr){
  if(TIDE_TYPE_CACHE[dateStr])return TIDE_TYPE_CACHE[dateStr];
- var type=TIDE_TYPE_BY_AGE[moonAgeInt(dateStr)];
+ var day=Math.min(30,Math.max(1,lunarDay(dateStr)));
+ var type=TIDE_TYPE_BY_LUNAR_DAY[day-1];
  TIDE_TYPE_CACHE[dateStr]=type;
  return type;
 }
-/* 再発防止: 収録期間全体を全件チェックし、順序の欠落・飛び、大潮5日以上、
+/* 再発防止: 収録期間全体を全件チェックし、順序の欠落・飛び、旧暦が
+   1〜30日の範囲外、大潮6日以上(旧暦29・30・1〜3日で最大5日)、
    長潮・若潮が1日でない場合を検出する(前後40日も見て境界の連続も判定)。
    異常があればconsoleに警告し、結果はTIDE_TYPE_CHECKに残す。 */
 function checkTideTypeSequence(from,to){
@@ -2775,12 +2792,13 @@ function checkTideTypeSequence(from,to){
  var problems=[],prev=null,prevDs=null,runType=null,runLen=0,runStart=null;
  function judgeRun(endDs){
   if(!runType||runStart>to||endDs<from)return;
-  if(runType==="大潮"&&runLen>=5)problems.push(runStart+"から大潮"+runLen+"日");
+  if(runType==="大潮"&&runLen>=6)problems.push(runStart+"から大潮"+runLen+"日");
   if((runType==="長潮"||runType==="若潮")&&runLen!==1)
    problems.push(runStart+"から"+runType+runLen+"日");
  }
  for(var ds=addDays(from,-40);ds<=addDays(to,40);ds=addDays(ds,1)){
-  var t=tideType(ds);
+  var t=tideType(ds),ld=lunarDay(ds);
+  if(ds>=from&&ds<=to&&(ld<1||ld>30))problems.push(ds+" 旧暦"+ld+"日");
   if(prev&&ds>=from&&ds<=to&&allowed[prev].indexOf(t)<0)
    problems.push(ds+" "+prev+"→"+t);
   if(t===runType)runLen++;
