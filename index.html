@@ -846,6 +846,28 @@ function scheduleRetry(name,fn,failed){
  retryDelays[name]=Math.min(delay*2,30*60*1000);
  retryTimers[name]=setTimeout(function(){retryTimers[name]=null;fn()},delay);
 }
+/* 天気予報だけは、失敗直後に短い間隔で数回まで自動で取り直す。
+   取り直している間は前回取得分の注意書きを出さず、成功したら消えたままにし、
+   数回取り直しても取れなかった時だけ短い注意書きを出す。その後は通常の
+   5分〜30分間隔の取り直しに切り替わり、成功すれば注意書きは消える。 */
+var forecastQuickRetries=0,forecastQuickRetryPending=false;
+var FORECAST_QUICK_RETRY_DELAYS=[3000,8000,20000];
+function scheduleForecastRetry(failed){
+ if(!failed){
+  forecastQuickRetries=0;forecastQuickRetryPending=false;
+  scheduleRetry("forecast",refreshForecast,false);
+  return;
+ }
+ if(forecastQuickRetries<FORECAST_QUICK_RETRY_DELAYS.length){
+  var delay=FORECAST_QUICK_RETRY_DELAYS[forecastQuickRetries++];
+  forecastQuickRetryPending=true;
+  clearRetry("forecast");
+  retryTimers.forecast=setTimeout(function(){retryTimers.forecast=null;refreshForecast()},delay);
+  return;
+ }
+ forecastQuickRetryPending=false;
+ scheduleRetry("forecast",refreshForecast,true);
+}
 function safeRenderAll(){try{renderAll()}catch(e){}}
 /* 取得の途中で欠けていた日が埋まったら、完了を待たずに表示へ反映する
    (時期推定・目安のまま長く残らないため)。連続取得ではまとめる。 */
@@ -1283,16 +1305,19 @@ function tideCoverage(){
  holes=holes.filter(function(ds){return some&&ds<=some&&daysBetween(today,ds)<30});
  return{all:all,some:some,holes:holes,todayMissing:holes.indexOf(today)>=0};
 }
-function expiryNoteText(){
- var parts=[];
- if(fallbackUsable()&&fallbackAgeDays()>=2)parts.push("前回の予報は明日で使えなくなります");
- var oldest=null;
- GAUGE_ORDER.forEach(function(g){Object.keys(WEATHER_BY_GAUGE[g]||{}).forEach(function(ds){
-  var w=WEATHER_BY_GAUGE[g][ds];
-  if(w.fetchedAtMs&&(!oldest||w.fetchedAtMs<oldest))oldest=w.fetchedAtMs;
- })});
- if(oldest&&Date.now()-oldest>36*3600*1000)parts.push("保持中の予報は48時間で使えなくなります（更新できていません）");
- return parts.length?parts.join("。")+"。":"";
+/* 前回取得分の注意書きは、実際に前回分で表示している時だけ短く出す。
+   取得成功時・読み込み中・短い間隔で取り直している間は出さない
+   (埋め込み予報の期限が近いだけでは出さない)。 */
+function forecastStaleNoteText(){
+ if(forecastQuickRetryPending)return "";
+ if(forecastState.status==="retained"||forecastState.status==="fallback")return "予報は前回取得分です";
+ if(forecastState.status==="failed")return "予報を取得できていません";
+ if(forecastState.status==="partial"){
+  var previous=forecastState.retainedGauges.length||forecastState.jmaStaleOffices.length||
+   (forecastState.metFailedGauges.length&&fallbackUsable());
+  return previous?"予報は一部前回取得分です":"予報は一部取得できていません";
+ }
+ return "";
 }
 function ecmwfStatusText(){
  if(ecmwfState.status==="none")return "";
@@ -1363,7 +1388,8 @@ function renderMeta(){
   else if(forecastState.status==="fallback")u.textContent="前回の予報 "+FALLBACK_AT+fallbackAgeLabel()+ec;
   else if(forecastState.status==="failed")u.textContent="天気予報を取得できませんでした"+ec;
   else u.textContent="予報を読み込んでいます…"+ec;
-  var updating=(typeof forecastInFlight!=="undefined"&&forecastInFlight)||
+  var updating=forecastQuickRetryPending||
+   (typeof forecastInFlight!=="undefined"&&forecastInFlight)||
    (typeof warningInFlight!=="undefined"&&warningInFlight)||
    (typeof ecmwfInFlight!=="undefined"&&ecmwfInFlight)||
    (typeof waveInFlight!=="undefined"&&waveInFlight)||
@@ -1637,7 +1663,7 @@ function refreshForecast(){
    forecastState.fetchedAt=nowLabel();
    forecastState.lastFetchedAt=forecastState.fetchedAt;
   }
-  scheduleRetry("forecast",refreshForecast,forecastState.status!=="live");
+  scheduleForecastRetry(forecastState.status!=="live");
   safeRenderAll();
   refreshEcmwf();
  }).catch(function(){
@@ -1657,7 +1683,7 @@ function refreshForecast(){
    });
   });
   forecastState.status=(forecastState.retainedGauges.length&&forecastState.lastFetchedAt)?"retained":(fallbackUsable()?"fallback":"failed");
-  scheduleRetry("forecast",refreshForecast,true);
+  scheduleForecastRetry(true);
   safeRenderAll();
   refreshEcmwf();
  });
@@ -4425,9 +4451,9 @@ function catchStaleBannerHtml(){
  if(ca>7)parts.push("釣果情報が古くなっています（確認から"+ca+"日）");
  var fa=daysBetween(FACILITY_CHECKED,todayStr());
  if(fa>14)parts.push("施設情報が古くなっています（確認から"+fa+"日）");
- var ex=expiryNoteText();
- if(ex)parts.push(ex.replace(/。$/,""));
- return parts.length?"<div class='stalebox'><strong>"+esc(parts.join("。"))+"</strong>。出典元・公式サイトで最新情報を確認してください。</div>":"";
+ var ex=forecastStaleNoteText();
+ if(ex)parts.push(ex);
+ return parts.length?"<div class='stalebox'><strong>"+esc(parts.join("。"))+"</strong>。</div>":"";
 }
 /* 家族・初心者向けの「設備の目安」は、確認できている情報だけで付ける。
    トイレ情報は施設欄に表示するだけで、点数には入れない。柵の有無は断定しない。 */
@@ -7651,6 +7677,7 @@ function handleDayChange(nowDay){
  ["forecast","warnings","ecmwf","wave","water","tide"].forEach(function(name){
   clearRetry(name);retryDelays[name]=0;
  });
+ forecastQuickRetries=0;forecastQuickRetryPending=false;
  wmtsDiscardQueued("wave:");wmtsDiscardQueued("water:");wmtsDiscardQueued("hourlywave:");
  hourlyGen++;HOURLY_WAVE={};HOURLY_ECMWF={};
  pruneOldData();
@@ -7702,7 +7729,7 @@ function checkForUpdates(mode){
   return nowMs-(lastAttemptMs[name]||0)>=intervalMs;
  }
  var forecastDue=!forecastInFlight&&due("forecast",30*60*1000,forecastState.status!=="live");
- if(forecastDue){clearRetry("forecast");if(force)retryDelays.forecast=0;refreshForecast()}
+ if(forecastDue){clearRetry("forecast");if(force){retryDelays.forecast=0;forecastQuickRetries=0;forecastQuickRetryPending=false}refreshForecast()}
  if(!warningInFlight&&due("warnings",30*60*1000,warningState.status!=="live")){
   clearRetry("warnings");if(force)retryDelays.warnings=0;refreshWarnings();
  }
