@@ -49,7 +49,7 @@ body.small .catch-badge{white-space:normal;max-width:100%;overflow-wrap:anywhere
 body.small .daycell .dc-sub.long .dc-score{font-size:8.6px}
 body.small .daycell .dc-sub.long .dc-tide{font-size:9.3px}
 body.small .hchip{font-size:13.5px}
-body.small table.metric .src,body.small table.tbl .src,body.small .starheat .sh .sh-s{font-size:12.8px}
+body.small table.metric .src,body.small .starheat .sh .sh-s{font-size:12.8px}
 /* 文字「大」でも上部の選択欄は切れない大きさに抑える */
 body.large .controls select{font-size:14px}
 body.large #dateBtn{font-size:13.5px}
@@ -160,8 +160,8 @@ main{max-width:980px;margin:auto;padding:10px 10px 40px}
 .sticky-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem;color:var(--sub);padding:2px 14px 12px;line-height:1.6}
 .sticky-legend b{font-size:.95rem}
 /* ---------- judgment colors ---------- */
-.j-ex{color:var(--good)}.j-ok{color:var(--sea2)}.j-mid{color:var(--warn)}.j-no{color:var(--bad)}.j-closed{color:#54707e}.star-text-low{color:#54707e}
-@media(prefers-color-scheme:dark){.j-closed{color:#9db4bd}.star-text-low{color:#9db4bd}}
+.j-ex{color:var(--good)}.j-ok{color:var(--sea2)}.j-mid{color:var(--warn)}.j-no{color:var(--bad)}.j-closed{color:#54707e}
+@media(prefers-color-scheme:dark){.j-closed{color:#9db4bd}}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-left:5px}
 .dot-full{background:var(--good)}.dot-part{background:var(--gold)}.dot-tide{background:#9db4bd}
 /* ---------- conclusion / detail ---------- */
@@ -325,7 +325,6 @@ svg.tide{width:100%;height:auto;display:block}
 .starheat .sh .sh-h{display:block;font-size:.72rem;color:var(--sub);font-weight:700;white-space:nowrap}
 .starheat .sh .sh-s{display:block;font-size:min(.8rem,3.3vw);font-weight:900;white-space:nowrap;letter-spacing:-.04em}
 .starheat .sh .sh-n{display:block;font-size:.68rem;color:var(--sub);font-weight:700;line-height:1.25}
-table.tbl .src{color:var(--sub);font-size:.82rem;font-weight:700}
 .starheat .sh.sb-ex{background:rgba(14,138,148,.22)}.starheat .sh.sb-ok{background:rgba(61,163,93,.2)}
 .starheat .sh.sb-mid{background:rgba(227,160,8,.22)}.starheat .sh.sb-low{background:rgba(138,155,163,.24)}
 .starheat .sh.off{opacity:.55}
@@ -377,21 +376,6 @@ table.tbl .src{color:var(--sub);font-size:.82rem;font-weight:700}
 .hourly-legend .legend-note{border:0;background:none;padding-left:2px;color:var(--sub)}
 .hourly-src{color:var(--sub);font-size:.86rem;margin:6px 0}
 .hourly-cand{font-weight:800;margin:8px 0}
-/* 1時間ごとの表は無料版と同じ列の区切りと左右配置。
-   活性はラベルを左、★を右に置いて右側が空いて見えないようにする。
-   0時〜24時の25行になるので、行は少し詰めて縦の長さを抑える */
-table.tbl{width:100%;min-width:100%;table-layout:fixed;border-collapse:collapse;font-size:.94rem}
-table.tbl th,table.tbl td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:center;line-height:1.4}
-table.tbl th+th,table.tbl td+td{border-left:1px solid var(--line)}
-table.tbl th:first-child,table.tbl td:first-child{text-align:left}
-table.tbl th:last-child,table.tbl td:last-child{text-align:right}
-table.tbl td b{white-space:nowrap;font-size:min(1em,4.4vw)}
-.act-num{font-size:.82em;color:var(--sub);font-weight:700;white-space:nowrap}
-table.tbl .act-cell{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}
-table.tbl .act-num{margin-left:auto;line-height:1.35}
-table.tbl thead th{color:var(--sub);font-size:.84rem;border-bottom:2px solid var(--line)}
-table.tbl tbody tr:nth-child(even){background:var(--chip)}
-.tbl-wrap{width:100%;overflow-x:visible}
 ul.terms{margin:0;padding-left:1.2em}
 ul.terms li{margin:5px 0}
 footer{color:var(--sub);font-size:.86rem;padding:0 4px}
@@ -430,7 +414,7 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 body.date-open .cc-fab,body.spot-open .cc-fab{display:none}
 .cc-fab{position:fixed;right:10px;bottom:var(--cc-offset);z-index:90;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:linear-gradient(160deg,#083a52,#0e7c86);color:#fff;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 6px 18px rgba(8,58,82,.32);transition:transform .22s ease,opacity .22s ease}
 .cc-fab svg{width:19px;height:19px;flex:none}
-/* スクロール中は引っ込めて時間帯表など本文に重ならないようにし、止まって少ししたら戻る */
+/* スクロール中は引っ込めて時間帯カードなど本文に重ならないようにし、止まって少ししたら戻る */
 .cc-fab.cc-tucked{transform:translateY(calc(100% + 26px));opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.cc-fab{transition:none}}
 .cc-fab[hidden]{display:none}
@@ -2377,14 +2361,17 @@ function refreshWater(){
 }
 
 /* ---------- 時間帯別の天気(有料版) ----------
-   今日・明日はMET Norwayの1時間ごと、3〜15日目はECMWF Open Dataの
-   3時間ごと表示。ECMWFの発表は初期値から144時間先まで3時間ごと、
-   それより先360時間(15日)先までは6時間ごとのため、発表のない
-   時間帯は全釣り場・全日付で前後の発表値から天気・風・気温を補い
-   「推定」と明示し、雨はその時間帯を含む6時間分の合計を対象時間帯
-   付きで示す。前後のどちらかしか無い時間帯は外挿せず「―」にする。
+   全日付とも1時間ごとのカード表示(左に時刻・活性・潮位、右に
+   風・雨・波・天気気温のチップ)で統一する。今日・明日はMET Norwayの
+   1時間ごとの発表値、3〜15日目はECMWF Open Dataが主で、発表は
+   初期値から144時間先まで3時間ごと、それより先360時間(15日)先までは
+   6時間ごとのため、発表のない時間は全釣り場・全日付で前後の発表値から
+   天気・風・気温を補い「推定」と明示し、雨はその時間を含む
+   3時間分／6時間分の合計を対象時間帯付きで示す。前後のどちらかしか
+   無い時間は外挿せず「―」にする。
    8〜15日目は暫定・傾向として明記する(判定は既存どおり「仮」で○まで、
-   ◎は付けない)。16日目以降は1時間ごとの潮位・活性表だけにする。
+   ◎は付けない)。16日目以降は天気チップを出さず、同じカード形式で
+   時刻・活性・潮位(とマヅメ)だけにする。
    波はCopernicus Marine有義波高の3時間ごとの値(約10日先まで)を
    選んだ釣り場の代表点で取り、取れない先はECMWF波モデルswhで補う。
    1時間ごとの表示では、発表のある時刻の間を前後の値で補い「推定」と
@@ -2408,11 +2395,11 @@ function ensureHourlyWave(sp,ds,force){
  var gen=hourlyGen,tag="hourlywave:"+key;
  wmtsResetTag(tag);
  var p=ds.split("-"),jobs=[],ok=0,okInDay=0;
- /* 前日の21時(-3時)と翌日の0時(24時)も取り、0時台・22時台・23時台や
+ /* 前日の21時(-3時)と翌日の3時(27時)まで取り、0時台・22時台・23時台や
     欠けた時刻を前後の値で補えるようにする。約10日先より先は発表が
     なくなるため、その分はECMWF波モデルで補い、どちらも取れない
-    時間帯は「データなし」のままにする */
- for(var h=-3;h<=24;h+=3){
+    時間は「データなし」のままにする */
+ for(var h=-3;h<=27;h+=3){
   (function(hour){
    var dt=new Date(Date.UTC(+p[0],+p[1]-1,+p[2],hour-9));
    var timeIso=dt.toISOString().slice(0,19)+"Z";
@@ -2479,10 +2466,10 @@ function ensureHourlyEcmwf(ds,force){
    safeRenderAll();return;
   }
   var base=candidates[idx],slots=[];
-  /* 前日21時(-3時)と翌日0時(24時)も取り、0〜3時・21〜24時の欠けを
-     前後の発表値で挟めるようにする。発表間隔は144時間先まで3時間、
-     それより先360時間先までは6時間(実データで確認済み) */
-  for(var h=-3;h<=24;h+=3){
+  /* 前日21時(-3時)と翌日3時(27時)まで取り、0時台・22時台・23時台の
+     欠けを前後の発表値で挟めるようにする。発表間隔は144時間先まで
+     3時間、それより先360時間先までは6時間(実データで確認済み) */
+  for(var h=-3;h<=27;h+=3){
    var step=slotStep(base,h);
    if(step>=0&&step<=360&&(step<=144?step%3===0:step%6===0))slots.push({hour:h,step:step});
   }
@@ -2616,13 +2603,13 @@ function windBand(wind){
  if(r<=5)return{cls:"wind-warn",label:"注意"};
  return{cls:"wind-hard",label:"厳しい"};
 }
-/* 波は3時間ごとの発表。発表のある時刻はその値、間の時間帯や欠けた時刻は
+/* 波は3時間ごとの発表。発表のある時刻はその値、間の時間や欠けた時刻は
    前後の値から直線で補った推定値にする(表示では「推定」と付ける)。
    前後のどちらかが取れていない場合は補わず、データなしとして返す。 */
 function waveAtHour(waveVals,hour){
  if(waveVals[hour]!==undefined)return{value:waveVals[hour],estimated:false};
  var prev=null,next=null;
- for(var h=-3;h<=24;h+=3){
+ for(var h=-3;h<=27;h+=3){
   if(waveVals[h]===undefined)continue;
   if(h<hour)prev=h;
   else if(h>hour&&next===null)next=h;
@@ -2631,8 +2618,8 @@ function waveAtHour(waveVals,hour){
  var v=waveVals[prev]+(waveVals[next]-waveVals[prev])*(hour-prev)/(next-prev);
  return{value:Math.round(v*10)/10,estimated:true};
 }
-/* 雨量の対象時間帯。6時間分は合計の対象を必ず書き、3時間分はその欄の
-   3時間、1時間分(3時間ごとの表示に混ざる場合)はその1時間を書く。 */
+/* 雨量の対象時間帯。1時間ごとのカードに3時間分／6時間分の合計を
+   繰り返し出すため、合計の対象時間帯を必ず書く。 */
 function precipRangeLabel(s){
  if(!s||s.precip===null||s.precip===undefined||!s.precipHours)return "";
  function hh(t){
@@ -2642,19 +2629,23 @@ function precipRangeLabel(s){
   return t+"時";
  }
  if(s.precipHours===6)return "（"+hh(s.precipFrom)+"〜"+hh(s.precipTo)+"の6時間分）";
- if(s.precipHours===3)return "（3時間分）";
+ if(s.precipHours===3)return "（"+hh(s.precipFrom)+"〜"+hh(s.precipTo)+"の3時間分）";
  if(s.precipHours===1&&s.span!==1)return "（"+hh(s.precipFrom)+"〜"+hh(s.precipTo)+"の1時間分）";
  return "";
 }
 /* 時間帯別の値の組み立て(全釣り場・全日付で同じ扱い)。
-   3時間ごとの表示で発表のない時間帯(ECMWFの144時間先より先は6時間ごと、
-   MET Norwayが6時間ごとの発表になる継ぎ目など)は、前後の発表値の間を補って「推定」と
-   付ける。風は向きと強さをベクトルで、気温は直線で補う。天気は、その
-   時間帯を含むMET Norwayの6時間の天気、無ければ前後の天気から補う。
-   雨は補わず、その時間帯を含む6時間分の合計を対象時間帯付きで示す。
-   前後のどちらかしか無い時間帯は外挿せず「―」のままにする。 */
+   表示は全日付とも1時間ごと。発表のない時間(3〜15日目のECMWFは
+   3時間／6時間ごとの発表、MET Norwayが6時間ごとの発表になる継ぎ目など)は、
+   前後の発表値の間を補って「推定」と付ける。風は向きと強さをベクトルで、
+   気温は直線で補う。天気は、その時間を含むMET Norwayの6時間の天気、
+   無ければ前後の天気から補う。雨は補わず、その時間を含む
+   3時間分／6時間分の合計を対象時間帯付きで示す。
+   前後のどちらかしか無い時間は外挿せず「―」のままにする。
+   3日目以降にECMWFが取れている日は、風・気温の主出典をECMWFにそろえ、
+   間の時間をMET Norwayの値と混ぜない(補間で埋まらない時間だけ、
+   同じ時刻のMET Norway発表値で埋める)。 */
 function hourlyData(sp,ds){
- var diff=hourlyDiff(ds),span=diff<=1?1:3;
+ var diff=hourlyDiff(ds),span=1;
  var w=weatherFor(sp,ds);
  var met=(w&&w.hourly)?w.hourly:null;
  var prevW=weatherFor(sp,addDays(ds,-1));
@@ -2668,6 +2659,17 @@ function hourlyData(sp,ds){
  }
  var ecEntry=HOURLY_ECMWF[ds];
  var ec=(ecEntry&&ecEntry.byGauge)?ecEntry.byGauge[sp.gauge]:null;
+ var ecHas=!!(ec&&Object.keys(ec).length);
+ /* その時間を含むMET Norwayの6時間の天気(1時間分の発表が無い欄だけが対象) */
+ function coverSymbol(h){
+  for(var start=h;start>=h-5;start--){
+   var m=metAt(start);
+   if(m&&m.symbol&&m.symbol!=="―"&&
+      (m.precip===null||m.precip===undefined)&&
+      m.precip6!==null&&m.precip6!==undefined&&start+6>h)return m;
+  }
+  return null;
+ }
  var waveEntry=HOURLY_WAVE[sp.gauge+":"+ds];
  /* 波はCopernicusを優先し、取れていない時間帯だけECMWF波モデルで補う */
  var waveVals={},copWaveVals=waveEntry?waveEntry.values:{};
@@ -2677,17 +2679,19 @@ function hourlyData(sp,ds){
  Object.keys(copWaveVals).forEach(function(hh){waveVals[hh]=copWaveVals[hh]});
  var sun=sunTimesForSpot(sp,ds);
  var nowHour=diff===0?+new Date().toLocaleString("sv-SE",{timeZone:"Asia/Tokyo"}).slice(11,13):-1;
- /* 補完の材料になる発表値。前日21時と翌日3時まで含め、0〜3時や
-    21〜24時の欠けも前後で挟めるようにする */
+ /* 補完の材料になる発表値。前日21時と翌日3時まで含め、0時台や
+    23時台の欠けも前後で挟めるようにする。3日目以降にECMWFが
+    取れている日はECMWFの発表時刻だけを材料にし、間の時間を
+    MET Norwayの値と混ぜない */
  var points=[];
  {
-  for(var pt=-3;pt<=27;pt+=span){
-   var ecPt=(pt>=-3&&pt<=24&&ec)?ec[pt]:null,metPt=metAt(pt),point=null;
+  for(var pt=-3;pt<=27;pt++){
+   var ecPt=(pt>=-3&&pt<=27&&ec)?ec[pt]:null,metPt=metAt(pt),point=null;
    if(diff>=2&&ecPt&&isFinite(ecPt.wind)){
     point={t:pt,wind:ecPt.wind,dirDeg:ecPt.dirDeg,
      temp:isFinite(ecPt.temp)?ecPt.temp:(metPt?metPt.temp:null),
      symbol:metPt?metPt.symbol||"":"",thunder:metPt?!!metPt.thunder:false,src:"ECMWF"};
-   }else if(metPt&&isFinite(metPt.wind)){
+   }else if(metPt&&isFinite(metPt.wind)&&!(diff>=2&&ecHas)){
     point={t:pt,wind:metPt.wind,dirDeg:metPt.dirDeg,temp:metPt.temp,
      symbol:metPt.symbol||"",thunder:!!metPt.thunder,src:"MET"};
    }
@@ -2730,26 +2734,38 @@ function hourlyData(sp,ds){
    if(!isFinite(dirDeg)&&metSlot&&isFinite(metSlot.dirDeg)){dirDeg=metSlot.dirDeg;usedMet=true}
    if(metSlot&&metSlot.symbol&&metSlot.symbol!=="―"){symbol=metSlot.symbol;slotThunder=!!metSlot.thunder;usedMet=true}
    else{
-    var coverSym=metAt(h-3);
-    if(coverSym&&coverSym.symbol&&coverSym.symbol!=="―"&&(coverSym.precip===null||coverSym.precip===undefined)&&coverSym.precip6!==null&&coverSym.precip6!==undefined){
+    var coverSym=coverSymbol(h);
+    if(coverSym){
      symbol=coverSym.symbol;slotThunder=!!coverSym.thunder;estimatedSymbol=true;usedMet=true;
     }
    }
-  }else if(metSlot){
+  }else if(metSlot&&!(diff>=2&&ecHas)){
    src="MET";usedMet=true;wind=metSlot.wind;dirDeg=metSlot.dirDeg;temp=metSlot.temp;symbol=metSlot.symbol||"";
    slotThunder=!!metSlot.thunder;
    var metRain=rainFromMet(metSlot,h,true);
    if(metRain){precip=metRain.precip;precipHours=metRain.precipHours;precipFrom=metRain.precipFrom;precipTo=metRain.precipTo}
   }
-  var wasGap=src===null;
-  if(precip===null&&ec&&ec[h-3]&&ec[h-3].precip!==null&&ec[h-3].precip!==undefined&&ec[h-3].precipHours===6){
-   /* 6時間ごとの発表では、間の時間帯もその6時間分の合計で示す */
-   precip=ec[h-3].precip;precipHours=6;precipFrom=h-3;precipTo=h+3;usedEc=true;
+  if(precip===null&&ec){
+   /* 発表のない時間は、その時間を含むECMWFの3時間分／6時間分の
+      合計で示す(対象時間帯を欄に書く) */
+   for(var ecStart=h;ecStart>=h-5;ecStart--){
+    var ecCover=ec[ecStart];
+    if(ecCover&&ecCover.precip!==null&&ecCover.precip!==undefined&&
+       ecStart+(ecCover.precipHours||3)>h){
+     precip=ecCover.precip;precipHours=ecCover.precipHours||3;
+     precipFrom=ecStart;precipTo=ecStart+precipHours;usedEc=true;
+     break;
+    }
+   }
   }
   if(precip===null){
-   /* ECMWFの雨量だけ欠けた欄や発表のない欄は、その時間帯を含む
-      MET Norwayの6時間分の合計で示す(対象時間帯を欄に書く) */
-   var coverRain=rainFromMet(metAt(h),h,true)||rainFromMet(metAt(h-3),h-3,false)||rainFromMet(metAt(h-6),h-6,false);
+   /* ECMWFの雨量だけ欠けた時間や発表のない時間は、その時間を含む
+      MET Norwayの合計で示す(対象時間帯を欄に書く) */
+   var coverRain=rainFromMet(metAt(h),h,true);
+   for(var rainStart=h-1;!coverRain&&rainStart>=h-5;rainStart--){
+    var rainCand=rainFromMet(metAt(rainStart),rainStart,false);
+    if(rainCand&&rainStart+rainCand.precipHours>h)coverRain=rainCand;
+   }
    if(coverRain){
     precip=coverRain.precip;precipHours=coverRain.precipHours;
     precipFrom=coverRain.precipFrom;precipTo=coverRain.precipTo;usedMet=true;
@@ -2782,11 +2798,9 @@ function hourlyData(sp,ds){
     }
    }
    if(!symbol||symbol==="―"){
-    var cover=metAt(h-3);
-    if(cover&&cover.symbol&&cover.symbol!=="―"&&
-       (cover.precip===null||cover.precip===undefined)&&
-       cover.precip6!==null&&cover.precip6!==undefined){
-     /* その時間帯を含む6時間の天気 */
+    var cover=coverSymbol(h);
+    if(cover){
+     /* その時間を含む6時間の天気 */
      symbol=cover.symbol;slotThunder=!!cover.thunder;estimatedSymbol=true;usedMet=true;
     }else if(prev&&next){
      var f2=(h-prev.t)/(next.t-prev.t);
@@ -2797,6 +2811,16 @@ function hourlyData(sp,ds){
      else if(ns){symbol=ns;slotThunder=!!next.thunder;estimatedSymbol=true}
      if(estimatedSymbol)usedMet=true;
     }
+   }
+  }
+  if(wind===null&&diff>=2&&ecHas&&metSlot&&isFinite(metSlot.wind)){
+   /* ECMWFの前後の発表値で挟めず補間できない時間だけ、同じ時刻の
+      MET Norway発表値で埋める(推定ではなく発表値として出す) */
+   src="MET";usedMet=true;wind=metSlot.wind;
+   if(!isFinite(dirDeg))dirDeg=metSlot.dirDeg;
+   if(temp===null||temp===undefined||!isFinite(temp))temp=metSlot.temp;
+   if((!symbol||symbol==="―")&&metSlot.symbol&&metSlot.symbol!=="―"){
+    symbol=metSlot.symbol;slotThunder=!!metSlot.thunder;estimatedSymbol=false;
    }
   }
   var estimated=estimatedWind||estimatedTemp||estimatedSymbol;
@@ -2852,7 +2876,7 @@ function hourlyData(sp,ds){
    if(s.precip===null||s.precip>=0.1)return;
    /* 波が分からない時間帯は、条件がそろうとは言えないため候補にしない */
    if(s.wave===null||s.wave>=1)return;
-   var moveOk=s.move!==null&&Math.abs(s.move)>=(span===1?10:25);
+   var moveOk=s.move!==null&&Math.abs(s.move)>=10;
    if(!moveOk&&s.mazume<30)return;
    s.candidate=true;
    s.candidateEstimated=!!(s.estimated||s.waveEstimated);
@@ -2867,12 +2891,12 @@ function hourlyData(sp,ds){
   candidates:slots.filter(function(s){return s.candidate})};
 }
 function hourlyHtml(sp,ds,info){
- var diff=info.diff,span=info.span;
+ var diff=info.diff;
  var waveEntry=HOURLY_WAVE[sp.gauge+":"+ds];
  var ecEntry=HOURLY_ECMWF[ds];
  var w=weatherFor(sp,ds);
  var far=diff>=7; /* 8日目以降は暫定・傾向 */
- var html="<h3>時間帯別の天気と潮（"+(span===1?"1時間ごと":"3時間ごと")+(far?"・暫定／傾向":"")+"）</h3>";
+ var html="<h3>時間帯別の天気と潮（1時間ごと"+(far?"・暫定／傾向":"")+"）</h3>";
  html+="<div class='hourly-legend' aria-label='風の目安'>"+
   "<span class='hchip wind-calm'>風 約0〜3m/s <span class='wl'>快適</span></span>"+
   "<span class='hchip wind-warn'>風 約4〜5m/s <span class='wl'>▲注意</span></span>"+
@@ -2894,7 +2918,7 @@ function hourlyHtml(sp,ds,info){
     "ECMWF波モデル（"+esc(ecEntry&&ecEntry.baseLabel?ecEntry.baseLabel:"")+"）"):
    esc(waveTime);
   html+="<p class='hourly-src'>時間帯の予報："+srcBits.join("／")+
-   (info.estimatedCount>0?"（発表のない時間帯は前後の発表値から補い「推定」と表示）":"")+
+   (info.estimatedCount>0?"（発表のない時間は前後の発表値から補い「推定」と表示）":"")+
    "／波："+waveSrc+"。</p>";
   if(far)html+="<p class='note'>8日目以降の時間帯別は暫定・傾向です。近づくと変わるため、出発前に再確認してください。判定も「仮・目安」で○までです（◎は付けません）。</p>";
  }
@@ -2909,7 +2933,7 @@ function hourlyHtml(sp,ds,info){
   }else if(info.candidates.length){
   var firm=info.candidates.filter(function(s){return !s.candidateEstimated});
   var est=info.candidates.filter(function(s){return s.candidateEstimated});
-  function candLabel(list){return list.map(function(s){return span===1?s.h+"時台":s.h+"〜"+(s.h+span)+"時"}).join("、")}
+  function candLabel(list){return list.map(function(s){return s.h+"時台"}).join("、")}
   html+="<p class='hourly-cand'>"+(firm.length?(far?"暫定の候補：":"条件がそろう候補：")+candLabel(firm):"")+
    (est.length?(firm.length?"／":"")+(far?"推定を含む暫定の候補：":"推定を含む候補：")+candLabel(est):"")+
    (info.warningUnknown?"（警報・注意報は確認できていないため、出発前に確認してください）":"")+"</p>";
@@ -2918,7 +2942,7 @@ function hourlyHtml(sp,ds,info){
  }
  html+="<div class='hourly-list'>";
  info.slots.forEach(function(s){
-  var timeLabel=span===1?s.h+"時":s.h+"〜"+(s.h+span)+"時";
+  var timeLabel=s.h+"時";
   var starText=s.star<0?"―":"<b class='star-num "+starBandCls(s.star)+"'>"+starLabel(s.star)+"</b> "+starName(s.star);
   var tideText=s.tide===null?"潮位 ―":"潮位 "+s.tide+"cm"+
    (s.move===null?"":s.move>0?"・上げ "+s.move+"cm":s.move<0?"・下げ "+Math.abs(s.move)+"cm":"・動き小さい");
@@ -2951,11 +2975,11 @@ function hourlyHtml(sp,ds,info){
  });
  html+="</div>";
  var notes=[];
- if(info.hasPrecip6)notes.push("雨の6時間分は欄に書いた時間帯の合計です。");
+ if(info.hasPrecip3||info.hasPrecip6)notes.push("雨の3時間分・6時間分は、欄に書いた時間帯の合計です。");
  if(info.estimatedCount>0||info.estimatedWave>0)notes.push("「推定」は前後の発表値から補った値です。");
  if(info.missingWave>0&&!(waveEntry&&waveEntry.status==="loading"))
   notes.push("「波 データなし」は取得できていない意味です。");
- if(info.missingWind>0||info.missingRain>0)notes.push("「―」は取得できていない時間帯です。");
+ if(info.missingWind>0||info.missingRain>0)notes.push("「―」は取得できていない時間です。");
  if(sp.id==="denpo"||sp.id==="sumabeach"||sp.id==="kishiwada-ichimonji"||sp.id==="portisland")
   notes.push("利用時間は目安です（"+facilityTimeLabel(sp,ds)+"）。");
  notes.push((far?"暫定の候補":"候補")+"は風・雨・波・潮・活性「釣れやすい」以上がそろう時間帯です。"+
@@ -4022,13 +4046,6 @@ function starBandCls(st){
  if(st>=7)return"sb-ok";
  if(st>=5)return"sb-mid";
  if(st>=0)return"sb-low";
- return"";
-}
-function starTextCls(st){
- if(st>=9)return"j-ok";
- if(st>=7)return"j-ex";
- if(st>=5)return"j-mid";
- if(st>=0)return"star-text-low";
  return"";
 }
 function starName(st){
@@ -5619,19 +5636,30 @@ function renderTide(){
  }
  html+="</div>";
  if(hourlyInfo){
-  /* 15日目までは、潮位・活性と同じ並びに風・波・雨を重ねた時間帯別の表 */
+  /* 15日目までは、潮位・活性と同じ並びに風・波・雨を重ねた1時間ごとのカード */
   html+=hourlyHtml(s,ds,hourlyInfo);
  }else{
-  /* 16日目以降は時間帯別の天気を出さず、1時間ごとの潮位・活性の表にする */
-  html+="<h3>1時間ごとの表</h3><div class='tbl-wrap'><table class='tbl'><colgroup><col style='width:24%'><col style='width:30%'><col style='width:46%'></colgroup><thead><tr><th>時刻</th><th>潮位（cm）</th><th>"+starLbl+"</th></tr></thead><tbody>";
-  for(var h3=0;h3<=24;h3++){
-   var st3=h3===24?starOf(s,addDays(ds,1),0):starOf(s,ds,h3); /* 24時は翌日0時台の活性 */
-   var starCell=st3<0?"―":"<span class='act-cell'><b class='"+starTextCls(st3)+"'>"+starLabel(st3)+"</b><span class='act-num'>"+starName(st3)+"</span></span>";
-   var lv=tideLevel(s,ds,h3);
-   html+="<tr><td>"+h3+"時</td><td>"+(lv===null?"―":lv)+"</td><td>"+starCell+"</td></tr>";
+  /* 16日目以降は天気データがないため、同じカード形式で時刻・活性・潮位
+     (とマヅメ)だけを出し、天気チップは出さない */
+  html+="<h3>"+starLbl+"と潮位（1時間ごと）</h3>"+
+   "<p class='note'>天気は15日目までです。</p>"+
+   "<div class='hourly-list'>";
+  for(var h3=0;h3<24;h3++){
+   var st3=starOf(s,ds,h3);
+   var starText3=st3<0?"―":"<b class='star-num "+starBandCls(st3)+"'>"+starLabel(st3)+"</b> "+starName(st3);
+   var lv=tideLevel(s,ds,h3),lvNext=tideLevel(s,ds,h3+1);
+   var move3=(lv===null||lvNext===null)?null:lvNext-lv;
+   var tideText3=lv===null?"潮位 ―":"潮位 "+lv+"cm"+
+    (move3===null?"":move3>0?"・上げ "+move3+"cm":move3<0?"・下げ "+Math.abs(move3)+"cm":"・動き小さい");
+   function overlap3(center){return Math.max(0,Math.min((h3+1)*60,center+60)-Math.max(h3*60,center-60))}
+   var morn3=overlap3(sun.sunrise),eve3=overlap3(sun.sunset);
+   var chips3=(Math.max(morn3,eve3)>=30&&st3>=0)?
+    "<span class='hchip mazume-badge'>"+(morn3>=eve3?"朝マヅメ":"夕マヅメ")+"</span>":"";
+   html+="<div class='hrow'>"+
+    "<div class='htime'><b>"+h3+"時</b><small>"+starLbl+" "+starText3+"</small><small>"+tideText3+"</small></div>"+
+    "<div class='hdetails'>"+chips3+"</div></div>";
   }
-  html+="</tbody></table></div>"+
-   "<p class='note'>表の活性はその時間帯の値です。24時は翌日0時台の活性です。</p>";
+  html+="</div>";
  }
  document.getElementById("tideBody").innerHTML=html;
 }
