@@ -2685,9 +2685,10 @@ function tideRange(sp,dateStr){
  day.lows.forEach(function(x){vals.push(x[1])});
  return Math.max.apply(null,vals)-Math.min.apply(null,vals);
 }
-/* 潮回り: 無料版と同じ旧暦方式。新月を含む日(JST)を旧暦1日とし、
-   大潮1〜3・14〜17・29〜30日、中潮4〜7・12〜13・18〜21・27〜28日、
-   小潮8〜9・22〜24日、長潮10・25日、若潮11・26日で割り当てる。
+/* 潮回り: 旧暦方式。新月を含む日(JST)を旧暦1日とし、
+   大潮1〜3・15〜17・30日、中潮4〜6・12〜14・18〜20・27〜29日、
+   小潮7〜9・21〜24日、長潮10・25日、若潮11・26日で割り当てる。
+   29日は中潮なので、大の月(30日)でも大潮は30日と翌月1〜3日の4日まで。
    新月は黄経差が0になる時刻を天文計算で求める。 */
 var TIDE_TYPE_CACHE={},ELONG_CACHE={},LUNAR_DAY_CACHE={};
 /* 月の黄経の周期項(D,M,M',Fの係数と振幅。振幅は1e-6度) */
@@ -2770,11 +2771,11 @@ function lunarDay(dateStr){
  LUNAR_DAY_CACHE[dateStr]=day;
  return day;
 }
-/* 旧暦1日から30日までの潮回り(無料版と同じ割り当て) */
-var TIDE_TYPE_BY_LUNAR_DAY=["大潮","大潮","大潮","中潮","中潮","中潮","中潮",
-"小潮","小潮","長潮","若潮","中潮","中潮","大潮","大潮","大潮","大潮",
-"中潮","中潮","中潮","中潮","小潮","小潮","小潮","長潮","若潮","中潮","中潮",
-"大潮","大潮"];
+/* 旧暦1日から30日までの潮回り */
+var TIDE_TYPE_BY_LUNAR_DAY=["大潮","大潮","大潮","中潮","中潮","中潮",
+"小潮","小潮","小潮","長潮","若潮","中潮","中潮","中潮",
+"大潮","大潮","大潮","中潮","中潮","中潮",
+"小潮","小潮","小潮","小潮","長潮","若潮","中潮","中潮","中潮","大潮"];
 function tideType(dateStr){
  if(TIDE_TYPE_CACHE[dateStr])return TIDE_TYPE_CACHE[dateStr];
  var day=Math.min(30,Math.max(1,lunarDay(dateStr)));
@@ -2783,7 +2784,7 @@ function tideType(dateStr){
  return type;
 }
 /* 再発防止: 収録期間全体を全件チェックし、順序の欠落・飛び、旧暦が
-   1〜30日の範囲外、大潮6日以上(旧暦29・30・1〜3日で最大5日)、
+   1〜30日の範囲外、大潮5日以上(旧暦30・1〜3日で最大4日)、
    長潮・若潮が1日でない場合を検出する(前後40日も見て境界の連続も判定)。
    異常があればconsoleに警告し、結果はTIDE_TYPE_CHECKに残す。 */
 function checkTideTypeSequence(from,to){
@@ -2792,7 +2793,7 @@ function checkTideTypeSequence(from,to){
  var problems=[],prev=null,prevDs=null,runType=null,runLen=0,runStart=null;
  function judgeRun(endDs){
   if(!runType||runStart>to||endDs<from)return;
-  if(runType==="大潮"&&runLen>=6)problems.push(runStart+"から大潮"+runLen+"日");
+  if(runType==="大潮"&&runLen>=5)problems.push(runStart+"から大潮"+runLen+"日");
   if((runType==="長潮"||runType==="若潮")&&runLen!==1)
    problems.push(runStart+"から"+runType+runLen+"日");
  }
