@@ -2685,49 +2685,116 @@ function tideRange(sp,dateStr){
  day.lows.forEach(function(x){vals.push(x[1])});
  return Math.max.apply(null,vals)-Math.min.apply(null,vals);
 }
-/* 潮回り: 太陽と月の黄経差で分ける気象庁方式。その日の正午(JST)時点で
-   太陽・月の黄経を天文計算(簡易式)し、黄経差を区分に当てる。
-   大潮348〜36/168〜216、中潮36〜72/132〜168/216〜252/312〜348、
-   小潮72〜108/252〜288、長潮108〜120/288〜300、若潮120〜132/300〜312。
-   干満差からの推定はやめた(公式潮見表とずれるため)。分け方は出典により
-   異なり、月齢方式の潮見表とは1日ずれる場合がある。 */
+/* 潮回り: 月齢の整数で割り当てる暦方式。その日の正午(JST)の月齢
+   (直前の新月からの日数の整数部)で決めるため、月の速度で大潮が
+   5日続いたり長潮・若潮が飛んだりしない。大潮は月齢29・0・1・2と
+   14〜17(最大4日)、中潮3〜6・12・13・18〜21・27・28、小潮7〜9・
+   22〜24、長潮10・25、若潮11・26で、大潮→中潮→小潮→長潮→若潮→
+   中潮の順序が欠落なく巡る。新月は黄経差が0になる時刻を天文計算で求める。 */
 var TIDE_TYPE_CACHE={},ELONG_CACHE={};
-function moonElongation(dateStr){
- if(ELONG_CACHE[dateStr]!==undefined)return ELONG_CACHE[dateStr];
- var p=dateStr.split("-");
- var jd=Date.UTC(+p[0],+p[1]-1,+p[2],3,0,0)/86400000+2440587.5; /* 正午JST */
+/* 月の黄経の周期項(D,M,M',Fの係数と振幅。振幅は1e-6度) */
+var MOON_TERMS=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],
+[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],
+[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],
+[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],
+[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],
+[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],
+[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],
+[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390]];
+function elongationAtJd(jd){
  var T=(jd-2451545)/36525;
  function norm(x){return ((x%360)+360)%360}
  function rad(x){return x*Math.PI/180}
  var L0=norm(280.46646+T*(36000.76983+0.0003032*T));
  var M=357.52911+T*(35999.05029-0.0001537*T);
  var sun=L0+(1.914602-T*(0.004817+0.000014*T))*Math.sin(rad(M))
-  +(0.019993-0.000101*T)*Math.sin(rad(2*M))+0.000289*Math.sin(rad(3*M));
+  +(0.019993-0.000101*T)*Math.sin(rad(2*M))+0.000289*Math.sin(rad(3*M))
+  -0.00569-0.00478*Math.sin(rad(125.04-1934.136*T));
  var Lp=norm(218.3164477+481267.88123421*T);
  var D=norm(297.8501921+445267.1114034*T);
  var Ms=norm(357.5291092+35900.2902909*T);
  var Mm=norm(134.9633964+477198.8675055*T);
  var F=norm(93.272095+483202.0175233*T);
- var moon=Lp+6.289*Math.sin(rad(Mm))+1.274*Math.sin(rad(2*D-Mm))
-  +0.658*Math.sin(rad(2*D))+0.214*Math.sin(rad(2*Mm))
-  -0.186*Math.sin(rad(Ms))-0.114*Math.sin(rad(2*F));
- var e=norm(moon-sun);
+ var E=1-0.002516*T-0.0000074*T*T,sum=0;
+ for(var i=0;i<MOON_TERMS.length;i++){
+  var t=MOON_TERMS[i];
+  sum+=t[4]*Math.pow(E,Math.abs(t[1]))*Math.sin(rad(t[0]*D+t[1]*Ms+t[2]*Mm+t[3]*F));
+ }
+ sum+=3958*Math.sin(rad(119.75+131.849*T))
+  +1962*Math.sin(rad(Lp-F))+318*Math.sin(rad(53.09+479264.290*T));
+ return norm(Lp+sum/1000000-sun);
+}
+function jdNoonJst(dateStr){
+ var p=dateStr.split("-");
+ return Date.UTC(+p[0],+p[1]-1,+p[2],3,0,0)/86400000+2440587.5; /* 正午JST */
+}
+function moonElongation(dateStr){
+ if(ELONG_CACHE[dateStr]!==undefined)return ELONG_CACHE[dateStr];
+ var e=elongationAtJd(jdNoonJst(dateStr));
  ELONG_CACHE[dateStr]=e;
  return e;
 }
 /* 月の明るさ(輝面比)は黄経差から自前で計算する。新月で0、満月で1。 */
 function moonIllum(dateStr){return (1-Math.cos(moonElongation(dateStr)*Math.PI/180))/2}
+/* jd以前で直近の新月(黄経差0)のユリウス日 */
+function newMoonJdBefore(jd){
+ var hi=jd,eHi=elongationAtJd(hi);
+ for(var step=1;step<=40;step++){
+  var lo=jd-step,eLo=elongationAtJd(lo);
+  if(eLo>eHi+180){ /* loとhiの間に新月がある */
+   for(var i=0;i<40;i++){
+    var mid=(lo+hi)/2;
+    if(elongationAtJd(mid)>180)lo=mid;else hi=mid;
+   }
+   return hi;
+  }
+  hi=lo;eHi=eLo;
+ }
+ return jd-29.53;
+}
+function moonAgeInt(dateStr){
+ var jd=jdNoonJst(dateStr);
+ var age=Math.floor(jd-newMoonJdBefore(jd));
+ return age<0?0:(age>29?29:age);
+}
+var TIDE_TYPE_BY_AGE=["大潮","大潮","大潮","中潮","中潮","中潮","中潮",
+"小潮","小潮","小潮","長潮","若潮","中潮","中潮","大潮","大潮","大潮","大潮",
+"中潮","中潮","中潮","中潮","小潮","小潮","小潮","長潮","若潮","中潮","中潮","大潮"];
 function tideType(dateStr){
  if(TIDE_TYPE_CACHE[dateStr])return TIDE_TYPE_CACHE[dateStr];
- var e=moonElongation(dateStr),type;
- if(e>=348||e<36||(e>=168&&e<216))type="大潮";
- else if((e>=72&&e<108)||(e>=252&&e<288))type="小潮";
- else if((e>=108&&e<120)||(e>=288&&e<300))type="長潮";
- else if((e>=120&&e<132)||(e>=300&&e<312))type="若潮";
- else type="中潮";
+ var type=TIDE_TYPE_BY_AGE[moonAgeInt(dateStr)];
  TIDE_TYPE_CACHE[dateStr]=type;
  return type;
 }
+/* 再発防止: 収録期間全体を全件チェックし、順序の欠落・飛び、大潮5日以上、
+   長潮・若潮が1日でない場合を検出する(前後40日も見て境界の連続も判定)。
+   異常があればconsoleに警告し、結果はTIDE_TYPE_CHECKに残す。 */
+function checkTideTypeSequence(from,to){
+ var allowed={"大潮":["大潮","中潮"],"中潮":["中潮","小潮","大潮"],
+  "小潮":["小潮","長潮"],"長潮":["若潮"],"若潮":["中潮"]};
+ var problems=[],prev=null,prevDs=null,runType=null,runLen=0,runStart=null;
+ function judgeRun(endDs){
+  if(!runType||runStart>to||endDs<from)return;
+  if(runType==="大潮"&&runLen>=5)problems.push(runStart+"から大潮"+runLen+"日");
+  if((runType==="長潮"||runType==="若潮")&&runLen!==1)
+   problems.push(runStart+"から"+runType+runLen+"日");
+ }
+ for(var ds=addDays(from,-40);ds<=addDays(to,40);ds=addDays(ds,1)){
+  var t=tideType(ds);
+  if(prev&&ds>=from&&ds<=to&&allowed[prev].indexOf(t)<0)
+   problems.push(ds+" "+prev+"→"+t);
+  if(t===runType)runLen++;
+  else{judgeRun(prevDs);runType=t;runLen=1;runStart=ds}
+  prev=t;prevDs=ds;
+ }
+ judgeRun(prevDs);
+ return problems;
+}
+var TIDE_TYPE_CHECK={from:TIDE_BAKED_FROM,to:TIDE_BAKED_TO,
+ problems:checkTideTypeSequence(TIDE_BAKED_FROM,TIDE_BAKED_TO)};
+TIDE_TYPE_CHECK.ok=TIDE_TYPE_CHECK.problems.length===0;
+if(!TIDE_TYPE_CHECK.ok&&window.console&&console.warn)
+ console.warn("[潮回りチェック] "+TIDE_TYPE_CHECK.problems.join(" / "));
 /* 潮回りは省略せず正式名(大潮・中潮・小潮・長潮・若潮)で表示する */
 function tideCls(dateStr){
  return{"大潮":"tt-dai","中潮":"tt-chu","小潮":"tt-sho","長潮":"tt-naga","若潮":"tt-waka"}[tideType(dateStr)];
