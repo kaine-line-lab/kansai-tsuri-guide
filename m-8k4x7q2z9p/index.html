@@ -34,10 +34,13 @@ body.small .hero p{font-size:13.5px}
 body.small .hero .meta,body.small .paid-badge,body.small .move-hint,body.small .htime small{font-size:12.5px}
 body.small .bad-badge,body.small .warn-badge,body.small .ok-badge,body.small .multi-badge,body.small .fish-catch{font-size:12px}
 body.small .controls label,body.small .controls .field,body.small #bestBody .chip .rc-score{font-size:11.5px}
-body.small .controls select{font-size:15px}
-body.small #dateBtn{font-size:14.5px}
+body.small .controls select{font-size:13.5px}
+body.small #dateBtn{font-size:13px}
+body.small #spotBtn{font-size:13.5px}
+body.small #spotBtn.long{font-size:12.5px}
 body.small .date-option{font-size:15.2px}
-body.small .btn,body.small .legend-details summary,body.small .mode-btn{font-size:15px}
+body.small .btn,body.small .legend-details summary{font-size:15px}
+body.small .mode-btn{font-size:14px}
 body.small .chip{font-size:14.5px}
 body.small nav.menu a,body.small nav.menu .more-btn{font-size:13px}
 body.small nav.menu.open a,body.small nav.menu.open .more-btn{font-size:14.5px}
@@ -71,18 +74,32 @@ a{color:var(--sea2)}
 .refresh-btn.refreshing svg{animation:ptr-spin .7s linear infinite}
 /* ---------- sticky controls: one slim row ---------- */
 .sticky{position:sticky;top:0;z-index:92;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
-.sticky-in{max-width:980px;margin:auto;padding:6px 10px 8px}
-.controls{display:grid;grid-template-columns:.82fr 1.08fr 1.43fr;gap:7px}
-.controls label,.controls .field{display:flex;flex-direction:column;gap:1px;font-size:.72rem;font-weight:800;color:var(--sub);min-width:0}
-.controls select{font:inherit;font-size:.95rem;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:0 3px;min-height:50px;width:100%;min-width:0;text-overflow:ellipsis}
+.sticky-in{max-width:980px;margin:auto;padding:5px 8px 6px}
+.controls{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.36fr) minmax(0,1.11fr);gap:6px}
+.controls label,.controls .field{display:flex;flex-direction:column;gap:0;font-size:.68rem;line-height:1.25;font-weight:800;color:var(--sub);min-width:0}
+.controls select{font:inherit;font-size:.88rem;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:0 2px;min-height:44px;width:100%;min-width:0;text-overflow:ellipsis}
+/* 釣り場は折り返せるボタン式。長い名前も「シーサイ…」と切れず全文が見える。
+   一覧は釣り場欄を中心に置き、スマホ幅でも画面からはみ出さない */
+.spot-select{position:relative;display:block;min-width:0}
+#spotBtn{display:flex;align-items:center;justify-content:space-between;gap:2px;width:100%;min-width:0;min-height:44px;padding:2px 5px 2px 8px;font:inherit;font-size:.88rem;font-weight:700;line-height:1.25;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;cursor:pointer;text-align:left}
+#spotBtn.long{font-size:.8rem;line-height:1.2}
+#spotBtnMain{min-width:0;overflow-wrap:anywhere;word-break:break-all}
+.spot-caret{flex:none;color:var(--sub);font-size:.8rem}
+.spot-list{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:95;display:block;width:min(330px,calc(100vw - 20px));max-height:min(54vh,400px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(11,79,108,.22);padding:6px}
+.spot-list[hidden]{display:none}
+.spot-option{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;min-height:48px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:.95rem;color:var(--ink);line-height:1.4}
+.spot-option:hover,.spot-option:focus{background:var(--chip);outline:none}
+.spot-option[aria-selected="true"]{background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--sea2);font-weight:700}
+.spot-option .so-check{color:var(--sea2);font-weight:900;text-align:center}
+.spot-option .so-name{min-width:0;overflow-wrap:anywhere}
 /* 日付選択は無料版と同じ1行表示: ボタンは「日付 曜日 天気 記号 潮回り」、
    一覧は「日付（曜日） 潮回り 天気 記号・点数」。選択中は枠と✓で示す。
    予報のない日は天気アイコンの場所を空欄にする */
 .date-select{position:relative;display:block;min-width:0}
-#dateBtn{display:flex;align-items:center;justify-content:space-between;gap:2px;width:100%;min-width:0;min-height:50px;padding:0 6px;font:inherit;font-size:.9rem;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;cursor:pointer;text-align:left}
+#dateBtn{display:flex;align-items:center;justify-content:space-between;gap:2px;width:100%;min-width:0;min-height:44px;padding:0 5px;font:inherit;font-size:.86rem;font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;cursor:pointer;text-align:left}
 .date-btn-main{display:flex;align-items:center;gap:2px;min-width:0;white-space:nowrap}
 .date-btn-main .db-date{overflow:hidden;text-overflow:ellipsis;min-width:0}
-.date-btn-main .wic{width:16px;height:16px;margin:0;stroke-width:2.2;flex:none}
+.date-btn-main .wic{width:14px;height:14px;margin:0;stroke-width:2.2;flex:none}
 .date-btn-main .db-mark{font-weight:900;flex:none}
 .date-btn-main .db-tide{font-weight:800;font-size:.82rem;flex:none}
 .date-caret{flex:none;color:var(--sub);font-size:.8rem}
@@ -102,9 +119,9 @@ a{color:var(--sea2)}
 .date-option .do-judge{font-weight:800;text-align:right}
 .btn{border:2px solid var(--line);background:var(--chip);border-radius:999px;padding:0 16px;font-weight:800;cursor:pointer;min-height:48px;white-space:nowrap}
 /* 見方の切替(家族・初心者向け/釣果重視)は無料版と同じ2段ボタン。選択中は枠・白地・✓で示す */
-.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
-.mode-btn{min-height:48px;border:2px solid var(--line);background:var(--chip);border-radius:12px;font-weight:800;cursor:pointer;padding:4px 6px;line-height:1.3;color:var(--sub)}
-.mode-btn small{display:block;font-size:.72rem;font-weight:700;color:var(--sub)}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
+.mode-btn{min-height:40px;border:2px solid var(--line);background:var(--chip);border-radius:10px;font-weight:800;cursor:pointer;padding:2px 6px;line-height:1.2;color:var(--sub)}
+.mode-btn small{display:block;font-size:.66rem;line-height:1.25;font-weight:700;color:var(--sub)}
 .mode-btn.on{color:var(--sea);border-color:var(--sea2);box-shadow:inset 0 0 0 2px var(--sea2);background:var(--card)}
 /* ---------- bottom nav (mobile) / top nav (desktop) ---------- */
 nav.menu{position:fixed;left:0;right:0;bottom:0;max-width:100%;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(11,79,108,.14);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -366,14 +383,17 @@ footer{color:var(--sub);font-size:.86rem;padding:0 4px}
 @media(min-width:640px){.starheat .sh .sh-s{font-size:min(.8rem,1.7vw)}}
 @media(min-width:900px){.starheat .sh .sh-s{font-size:min(.8rem,1.25vw)}}
 /* ---------- コンシェルジュ(選択肢+FAQ検索。ガイド内データだけで案内) ---------- */
-.cc-fab,.cc-panel{--cc-offset:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+.cc-fab,.cc-panel{--cc-offset:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px)}
 @media(min-width:900px){.cc-fab,.cc-panel{--cc-offset:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px)}}
 /* 「その他」で開いた下部ナビは3列×4段(各段約56px+上余白)になるため、
    コンシェルジュはその固定高さの上へ逃がす(実測値は使わない) */
 @media(max-width:899px){body:has(nav.menu.open) .cc-fab,body:has(nav.menu.open) .cc-panel{--cc-offset:calc(230px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}}
-body.date-open .cc-fab{display:none}
-.cc-fab{position:fixed;right:12px;bottom:var(--cc-offset);z-index:90;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(160deg,#083a52,#0e7c86);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 8px 22px rgba(8,58,82,.35)}
-.cc-fab svg{width:21px;height:21px;flex:none}
+body.date-open .cc-fab,body.spot-open .cc-fab{display:none}
+.cc-fab{position:fixed;right:10px;bottom:var(--cc-offset);z-index:90;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:linear-gradient(160deg,#083a52,#0e7c86);color:#fff;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 6px 18px rgba(8,58,82,.32);transition:transform .22s ease,opacity .22s ease}
+.cc-fab svg{width:19px;height:19px;flex:none}
+/* スクロール中は引っ込めて時間帯表など本文に重ならないようにし、止まって少ししたら戻る */
+.cc-fab.cc-tucked{transform:translateY(calc(100% + 26px));opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.cc-fab{transition:none}}
 .cc-fab[hidden]{display:none}
 .cc-panel{position:fixed;right:10px;bottom:var(--cc-offset);z-index:96;display:flex;flex-direction:column;width:min(400px,calc(100vw - 20px));height:min(640px,calc(100dvh - var(--cc-offset) - 16px));background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 14px 36px rgba(8,58,82,.3);overflow:hidden}
 @media(min-width:900px){.cc-panel{right:16px}}
@@ -469,7 +489,7 @@ html{overscroll-behavior-y:none}
 <div class="sticky"><div class="sticky-in">
 <div class="controls">
 <label>エリア<select id="areaSel"></select></label>
-<label>釣り場<select id="spotSel"></select></label>
+<div class="field"><span>釣り場</span><span class="spot-select"><button type="button" id="spotBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="spotList"><span id="spotBtnMain"></span><span class="spot-caret" aria-hidden="true">▾</span></button><span class="spot-list" id="spotList" role="listbox" aria-label="釣り場" hidden></span></span></div>
 <div class="field"><span>日付</span><span class="date-select"><button type="button" id="dateBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="dateList"><span class="date-btn-main" id="dateBtnMain"></span><span class="date-caret" aria-hidden="true">▾</span></button><span class="date-list" id="dateList" role="listbox" aria-label="日付" hidden></span></span></div>
 </div>
 <div class="mode-row" role="group" aria-label="判定の見方を切り替え"><button type="button" class="mode-btn" id="modeFamily" aria-pressed="false"><span class="mode-name">家族・初心者向け</span><small>風・波は厳しめ／設備優先</small></button><button type="button" class="mode-btn on" id="modeCatch" aria-pressed="true"><span class="mode-name">✓ 釣果重視</span><small>潮・水温／魚・時間帯</small></button></div>
@@ -5848,10 +5868,17 @@ function renderControls(){
   mf.innerHTML="<span class='mode-name'>"+(isFamily()?"✓ ":"")+"家族・初心者向け</span><small>風・波は厳しめ／設備優先</small>";
   mc.innerHTML="<span class='mode-name'>"+(isFamily()?"":"✓ ")+"釣果重視</span><small>潮・水温／魚・時間帯</small>";
  }
- var areaSel=document.getElementById("areaSel"),spotSel=document.getElementById("spotSel");
+ var areaSel=document.getElementById("areaSel");
  areaSel.innerHTML=AREAS.map(function(a){return "<option value='"+a+"'"+(a===spot().area?" selected":"")+">"+a+"</option>"}).join("");
- spotSel.innerHTML=SPOTS.filter(function(s){return s.area===spot().area})
-  .map(function(s){return "<option value='"+s.id+"'"+(s.id===state.spotId?" selected":"")+">"+esc(s.name)+"</option>"}).join("");
+ var spotBtn=document.getElementById("spotBtn"),spotList=document.getElementById("spotList");
+ var spotListWasOpen=!spotList.hidden;
+ document.getElementById("spotBtnMain").textContent=spot().name;
+ spotBtn.classList.toggle("long",spot().name.length>12);
+ spotBtn.setAttribute("aria-label","釣り場 "+spot().name);
+ spotList.innerHTML=SPOTS.filter(function(s){return s.area===spot().area})
+  .map(function(s){return "<span class='spot-option' role='option' tabindex='-1' data-spot-option='"+s.id+"' aria-selected='"+(s.id===state.spotId)+"'><span class='so-check' aria-hidden='true'>"+(s.id===state.spotId?"✓":"")+"</span><span class='so-name'>"+esc(s.name)+"</span></span>"}).join("");
+ spotList.hidden=!spotListWasOpen;
+ spotBtn.setAttribute("aria-expanded",String(spotListWasOpen));
  var days=days30(),curSpot=spot();
  /* 日付欄の中に選んだ日の天気アイコンを入れ、開いた一覧の各日にも同じように出す */
  var dateBtn=document.getElementById("dateBtn"),dateList=document.getElementById("dateList");
@@ -5926,9 +5953,58 @@ document.getElementById("areaSel").addEventListener("change",function(){
  var first=SPOTS.filter(function(s){return s.area===area})[0];
  if(first){state.spotId=first.id;renderAll()}
 });
-document.getElementById("spotSel").addEventListener("change",function(){
- state.spotId=this.value;renderAll();
-});
+/* 釣り場欄: 開く・閉じる・選ぶ。外側を押すかEscで閉じ、矢印キーでも選べる */
+(function(){
+ var btn=document.getElementById("spotBtn"),list=document.getElementById("spotList");
+ function options(){return Array.prototype.slice.call(list.querySelectorAll("[data-spot-option]"))}
+ function selectedOption(){
+  return list.querySelector("[data-spot-option='"+state.spotId+"']")||options()[0];
+ }
+ function closeList(){
+  list.hidden=true;btn.setAttribute("aria-expanded","false");document.body.classList.remove("spot-open");
+ }
+ function openList(focusOption){
+  list.hidden=false;btn.setAttribute("aria-expanded","true");document.body.classList.add("spot-open");
+  var sel=selectedOption();
+  if(sel)list.scrollTop=Math.max(0,sel.offsetTop-list.offsetTop-list.clientHeight/2+sel.offsetHeight/2);
+  if(focusOption&&sel)sel.focus();
+ }
+ function choose(id){
+  if(!SPOTS.some(function(s){return s.id===id}))return;
+  state.spotId=id;closeList();renderAll();btn.focus();
+ }
+ btn.addEventListener("click",function(){
+  if(list.hidden)openList(false);else closeList();
+ });
+ btn.addEventListener("keydown",function(e){
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();openList(true)}
+ });
+ list.addEventListener("click",function(e){
+  var opt=e.target.closest?e.target.closest("[data-spot-option]"):null;
+  if(opt)choose(opt.getAttribute("data-spot-option"));
+ });
+ list.addEventListener("keydown",function(e){
+  var opts=options(),i=opts.indexOf(document.activeElement);
+  if(e.key==="Escape"){e.preventDefault();closeList();btn.focus()}
+  else if(e.key==="Tab"){closeList()}
+  else if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+   e.preventDefault();
+   var next=e.key==="ArrowDown"?Math.min(opts.length-1,i+1):Math.max(0,i-1);
+   if(opts[next])opts[next].focus();
+  }
+  else if(e.key==="Home"){e.preventDefault();if(opts[0])opts[0].focus()}
+  else if(e.key==="End"){e.preventDefault();if(opts[opts.length-1])opts[opts.length-1].focus()}
+  else if((e.key==="Enter"||e.key===" ")&&i>=0){
+   e.preventDefault();choose(opts[i].getAttribute("data-spot-option"));
+  }
+ });
+ document.addEventListener("click",function(e){
+  if(!list.hidden&&!e.target.closest(".spot-select"))closeList();
+ });
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!list.hidden){closeList();btn.focus()}
+ });
+})();
 /* 日付欄: 開く・閉じる・選ぶ。外側を押すかEscで閉じ、矢印キーでも選べる */
 (function(){
  var btn=document.getElementById("dateBtn"),list=document.getElementById("dateList");
@@ -6794,6 +6870,16 @@ function ccAnswer(action,arg){
   });
  }
  fab.addEventListener("click",openPanel);
+ /* スクロール中はコンシェルジュを引っ込め、止まって650ms後に戻す。
+    パネルを開いている間と、ボタンにフォーカスがある間は引っ込めない */
+ var ccTuckTimer=null;
+ window.addEventListener("scroll",function(){
+  if(!panel.hidden||document.activeElement===fab)return;
+  fab.classList.add("cc-tucked");
+  if(ccTuckTimer)clearTimeout(ccTuckTimer);
+  ccTuckTimer=setTimeout(function(){fab.classList.remove("cc-tucked")},650);
+ },{passive:true});
+ fab.addEventListener("focus",function(){fab.classList.remove("cc-tucked")});
  if(closeBtn)closeBtn.addEventListener("click",function(){closePanel(true)});
  if(returnBtn)returnBtn.addEventListener("click",returnToList);
  document.addEventListener("keydown",function(e){
