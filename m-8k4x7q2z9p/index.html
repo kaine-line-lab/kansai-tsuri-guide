@@ -379,10 +379,11 @@ table.tbl .src{color:var(--sub);font-size:.82rem;font-weight:700}
 .hourly-legend .legend-note{border:0;background:none;padding-left:2px;color:var(--sub)}
 .hourly-src{color:var(--sub);font-size:.86rem;margin:6px 0}
 .hourly-cand{font-weight:800;margin:8px 0}
-/* 3時間ごとの表は無料版と同じ列の区切りと左右配置。
-   活性はラベルを左、★を右に置いて右側が空いて見えないようにする */
-table.tbl{width:100%;min-width:100%;table-layout:fixed;border-collapse:collapse;font-size:.96rem}
-table.tbl th,table.tbl td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}
+/* 1時間ごとの表は無料版と同じ列の区切りと左右配置。
+   活性はラベルを左、★を右に置いて右側が空いて見えないようにする。
+   0時〜24時の25行になるので、行は少し詰めて縦の長さを抑える */
+table.tbl{width:100%;min-width:100%;table-layout:fixed;border-collapse:collapse;font-size:.94rem}
+table.tbl th,table.tbl td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:center;line-height:1.4}
 table.tbl th+th,table.tbl td+td{border-left:1px solid var(--line)}
 table.tbl th:first-child,table.tbl td:first-child{text-align:left}
 table.tbl th:last-child,table.tbl td:last-child{text-align:right}
@@ -2385,7 +2386,7 @@ function refreshWater(){
    「推定」と明示し、雨はその時間帯を含む6時間分の合計を対象時間帯
    付きで示す。前後のどちらかしか無い時間帯は外挿せず「―」にする。
    8〜15日目は暫定・傾向として明記する(判定は既存どおり「仮」で○まで、
-   ◎は付けない)。16日目以降は従来の3時間ごとの潮・活性表だけにする。
+   ◎は付けない)。16日目以降は1時間ごとの潮位・活性表だけにする。
    波はCopernicus Marine有義波高の3時間ごとの値(約10日先まで)を
    選んだ釣り場の代表点で取り、取れない先はECMWF波モデルswhで補う。
    1時間ごとの表示では、発表のある時刻の間を前後の値で補い「推定」と
@@ -5623,18 +5624,16 @@ function renderTide(){
   /* 15日目までは、潮位・活性と同じ並びに風・波・雨を重ねた時間帯別の表 */
   html+=hourlyHtml(s,ds,hourlyInfo);
  }else{
-  /* 16日目以降は時間帯別の天気を出さず、従来の3時間ごとの潮の表にする */
-  html+="<h3>3時間ごとの表</h3><div class='tbl-wrap'><table class='tbl'><colgroup><col style='width:24%'><col style='width:30%'><col style='width:46%'></colgroup><thead><tr><th>時刻</th><th>潮位（cm）</th><th>"+starLbl+"（最大）</th></tr></thead><tbody>";
-  for(var h3=0;h3<=24;h3+=3){
-   var best;
-   if(h3===24)best=starOf(s,addDays(ds,1),0); /* 24時は翌日0時台の活性 */
-   else{best=-1;for(var k=0;k<3;k++)best=Math.max(best,starOf(s,ds,h3+k))}
-   var starCell=best<0?"―":"<span class='act-cell'><b class='"+starTextCls(best)+"'>"+starLabel(best)+"</b><span class='act-num'>"+starName(best)+"</span></span>";
+  /* 16日目以降は時間帯別の天気を出さず、1時間ごとの潮位・活性の表にする */
+  html+="<h3>1時間ごとの表</h3><div class='tbl-wrap'><table class='tbl'><colgroup><col style='width:24%'><col style='width:30%'><col style='width:46%'></colgroup><thead><tr><th>時刻</th><th>潮位（cm）</th><th>"+starLbl+"</th></tr></thead><tbody>";
+  for(var h3=0;h3<=24;h3++){
+   var st3=h3===24?starOf(s,addDays(ds,1),0):starOf(s,ds,h3); /* 24時は翌日0時台の活性 */
+   var starCell=st3<0?"―":"<span class='act-cell'><b class='"+starTextCls(st3)+"'>"+starLabel(st3)+"</b><span class='act-num'>"+starName(st3)+"</span></span>";
    var lv=tideLevel(s,ds,h3);
    html+="<tr><td>"+h3+"時</td><td>"+(lv===null?"―":lv)+"</td><td>"+starCell+"</td></tr>";
   }
   html+="</tbody></table></div>"+
-   "<p class='note'>表の活性は3時間内の最大値です。24時は翌日0時台の活性です。</p>";
+   "<p class='note'>表の活性はその時間帯の値です。24時は翌日0時台の活性です。</p>";
  }
  document.getElementById("tideBody").innerHTML=html;
 }
