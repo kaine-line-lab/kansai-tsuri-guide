@@ -126,6 +126,15 @@ a{color:var(--sea2)}
 .mode-btn{min-height:40px;border:2px solid var(--line);background:var(--chip);border-radius:10px;font-weight:800;cursor:pointer;padding:2px 6px;line-height:1.2;color:var(--sub)}
 .mode-btn small{display:block;font-size:.66rem;line-height:1.25;font-weight:700;color:var(--sub)}
 .mode-btn.on{color:var(--sea);border-color:var(--sea2);box-shadow:inset 0 0 0 2px var(--sea2);background:var(--card)}
+/* スクロール中は上部を釣り場名と日付だけの小さな固定表示にし、本文を圧迫しない。
+   エリア・見方の切替は一番上に戻ると再び出る */
+body.context-compact .sticky-in{padding:4px 8px}
+body.context-compact .controls{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+body.context-compact .controls>label{display:none}
+body.context-compact .controls .field>span:first-child{display:none}
+body.context-compact .mode-row{display:none}
+body.context-compact #spotBtn,body.context-compact #dateBtn{min-height:38px;font-size:.84rem}
+body.context-compact #spotBtn.long{font-size:.78rem}
 /* ---------- bottom nav (mobile) / top nav (desktop) ---------- */
 nav.menu{position:fixed;left:0;right:0;bottom:0;max-width:100%;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(11,79,108,.14);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 nav.menu a,nav.menu .more-btn{display:flex;align-items:center;justify-content:center;min-height:var(--nav-h);padding:6px 2px;text-decoration:none;color:var(--sub);font-size:.86rem;font-weight:800;min-width:0;background:none;border:0;cursor:pointer;text-align:center;line-height:1.25;word-break:keep-all}
@@ -142,7 +151,7 @@ main{max-width:980px;margin:auto;padding:10px 10px 40px}
 .sec-sub{color:var(--sub);font-size:.86rem;margin:0 0 10px}
 .note{color:var(--sub);font-size:.88rem}
 .quickrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:0 0 10px}
-.legend-details{flex:1 1 118px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.legend-details{flex:1 1 190px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
 .legend-details[open]{border-radius:16px}
 .legend-details summary{cursor:pointer;font-weight:800;color:var(--sea);min-height:48px;display:flex;align-items:center;padding:0 14px;list-style:none}
 .legend-details summary::-webkit-details-marker{display:none}
@@ -196,6 +205,9 @@ ul.top-reasons .sign{font-weight:900;margin-right:8px}
 .breakdown-details summary::after,.fold-details summary::after{content:"▾";margin-left:auto;flex:none;color:var(--sub)}
 .breakdown-details[open] summary::after,.fold-details[open] summary::after{content:"▴"}
 .breakdown-details .numline{margin-top:2px}
+/* 折りたたみ見出しには中身を短く添え、開く前に何があるか分かるようにする */
+.fold-sub{color:var(--sub);font-weight:700;font-size:.88em}
+.legend-details summary{flex-wrap:wrap;gap:0 6px;padding-top:4px;padding-bottom:4px;line-height:1.4}
 .breakdown-details table.metric{margin-top:8px}
 .fold-details table.metric{margin-top:2px}
 .facility-note{margin:8px 0 0;line-height:1.65;overflow-wrap:anywhere}
@@ -287,6 +299,9 @@ table.metric .src{color:var(--sub);font-size:.8rem}
 dl.fac{display:grid;grid-template-columns:7.2em 1fr;margin:8px 0;font-size:.94rem}
 dl.fac dt{color:var(--sub);font-weight:800;padding:7px 6px 7px 0;border-bottom:1px solid var(--line)}
 dl.fac dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
+/* 時間・トイレ・駐車場は折りたたまず最初から見せる */
+dl.fac.essentials{margin:6px 0 2px}
+dl.fac.essentials dt{color:var(--sea)}
 svg.tide{width:100%;height:auto;display:block}
 .star-legend{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px;font-size:.82rem}
 .star-legend span{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--chip);font-weight:800;white-space:nowrap;max-width:100%}
@@ -515,7 +530,7 @@ html{overscroll-behavior-y:none}
 
 <main>
 <div class="quickrow">
-<details class="legend-details"><summary>判定の見方</summary>
+<details class="legend-details"><summary>判定の見方<span class="fold-sub">（◎○△×の意味・予報の確かさ）</span></summary>
 <div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>8日目からは「仮」、予報なしは「目安」で○まで。不足分は点数の幅で表示</span><span>◎は直近で予報がそろい75点以上の日だけ</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>一部・前回</span><span><span class="dot dot-tide"></span>予報なし</span><span>家族・初心者向けは風・波が厳しめで、設備の目安込みです</span></div>
 </details>
 <button class="btn" id="todayBtn" type="button">今日へ</button>
@@ -533,7 +548,7 @@ html{overscroll-behavior-y:none}
 <section class="card" id="sec-terms"><h2>出典と注意</h2>
 <p class="note" id="forecastStatus" style="margin-top:0"></p>
 <p class="alertbox" style="margin:10px 0 0">目安であり、釣果・安全・営業は保証しません。警報・雷・高波の日は見送り、立入禁止区域に入らず、ライフジャケット必須の場所では必ず着用してください。</p>
-<details class="fold-details"><summary>出典の詳細と参考リンクを見る</summary>
+<details class="fold-details"><summary>出典の詳細と参考リンクを見る<span class="fold-sub">（気象庁・MET Norwayなどの出典）</span></summary>
 <ul class="terms" style="margin-top:8px">
 <li>潮位・降水確率・警報注意報：気象庁を加工。潮位は2027年12月31日まで収録（2028年分は発表後に取得。未取得の日は点数の幅に含めます）。推算値で、船舶の運航や安全判断には使えません。潮回りは1日ずれる場合があります。警報・注意報は当日の発表分のみ確認できます。</li>
 <li>潮の流れ：海上保安庁「<a href="https://www1.kaiho.mlit.go.jp/KAN5/tyouryuu/tyouryuu.html" target="_blank" rel="noopener">潮汐・潮流情報</a>」を加工（2028年1月1日まで、アジュール舞子・平磯海づり公園のみ）。ほかの場所は点数に入れていません。</li>
@@ -5112,7 +5127,7 @@ function renderDetail(){
  else{
   /* 雷・警報などの安全注意は折りたたみの外に残し、数値と出典の細部だけを畳む */
   html+=dangerNoteHtml(s,ds,j);
-  html+="<details class='fold-details' id='metricsDetails'"+(state.metricsOpen?" open":"")+"><summary>判定の数値・出典の詳細を見る（未確認・推定を含む）</summary>"+metricsHtml(s,ds)+"</details>";
+  html+="<details class='fold-details' id='metricsDetails'"+(state.metricsOpen?" open":"")+"><summary>判定の数値・出典の詳細を見る<span class='fold-sub'>（風・波・雨・水温などの数値／未確認・推定を含む）</span></summary>"+metricsHtml(s,ds)+"</details>";
  }
  var breakdownHtml="";
  if(!j.isClosed){
@@ -5152,7 +5167,7 @@ function renderDetail(){
     factorRow("水温の差",j.factors.waterDelta)+
     "</tbody></table>";
   }
- if(breakdownHtml)html+="<details class='breakdown-details' id='breakdownDetails'"+(state.breakdownOpen?" open":"")+"><summary>判定の内訳を見る</summary>"+breakdownHtml+"</details>";
+ if(breakdownHtml)html+="<details class='breakdown-details' id='breakdownDetails'"+(state.breakdownOpen?" open":"")+"><summary>判定の内訳を見る<span class='fold-sub'>（潮・天気・水温・釣果などの点数）</span></summary>"+breakdownHtml+"</details>";
   /* 理由は数値表と4要素の点数に一本化し、言い換えのリストは出さない */
  if(j.note)html+="<p class='note' style='margin:8px 0 0'>"+esc(j.note)+"</p>";
  html+=basisLineHtml(s,ds,j);
@@ -5782,6 +5797,26 @@ function facilityBadge(s,label){
  if(lv==="multi")return" <span class='multi-badge'>複数情報で確認</span>";
  return" <span class='ok-badge'>公式確認</span>";
 }
+/* 駐車場の案内は料金・アクセス欄の文からそのまま切り出す(新しい情報は足さない)。
+   駐車に触れた文と、入出庫・現地表示など続きの文だけを残す */
+function parkingText(s){
+ var src=s.fee.indexOf("駐車")>=0?s.fee:s.access.indexOf("駐車")>=0?s.access:null;
+ if(!src){
+  var ci=s.fee.indexOf("車両整理協力金");
+  if(ci>=0)return s.fee.slice(s.fee.lastIndexOf("、",ci)+1);
+  return "未確認（公式・管理者情報で確認できていません。現地・公式サイトで確認してください）";
+ }
+ var i=src.indexOf("駐車");
+ var start=Math.max(src.lastIndexOf("（",i),src.lastIndexOf("。",i),src.lastIndexOf("、",i))+1;
+ var parts=src.slice(start).replace(/）$/,"").split("。");
+ var keep=[parts[0]];
+ for(var k=1;k<parts.length;k++)if(/駐車|入庫|出庫|現地|長時間|優先/.test(parts[k]))keep.push(parts[k]);
+ var txt=keep.join("。");
+ if(txt.indexOf("（")>=0&&txt.indexOf("）")<0)txt+="）";
+ var gate=s.access.match(/（[^）]*入庫[^）]*）/);
+ if(gate&&txt.indexOf("入庫")<0)txt+=gate[0];
+ return txt;
+}
 function facilityDetail(s,ds){
  var closed=closedReason(s,ds);
  function badge(label){return facilityBadge(s,label)}
@@ -5789,13 +5824,16 @@ function facilityDetail(s,ds){
  var ez=facilityEase(s);
  return "<h3 style='margin-top:0'>"+esc(s.name)+"（"+s.area+"）"+(s.type==="nofish"?" <span class='bad-badge'>釣り禁止</span>":facilityListBadges(s))+"</h3>"+
   "<p class='facility-note'><b>注意</b>　"+esc(s.note)+"</p>"+
-  "<details class='fold-details' id='facilityDetails'"+(state.facilityOpen?" open":"")+"><summary>施設の詳細を見る（時間・料金・アクセス・トイレなど）</summary>"+
-  "<dl class='fac'>"+
-  (isFamily()?"<dt>設備の目安</dt><dd>"+esc(easeText(s))+"（点数に"+(ez.pts>0?"+":"")+ez.pts+"点）<br>柵の有無は確認できていません。トイレは下の「トイレ」欄を確認してください。</dd>":"")+
+  /* よく見る時間・トイレ・駐車場は最初から開いて見せ、その他の詳細だけ折りたたむ */
+  "<dl class='fac essentials'>"+
   "<dt>時間</dt><dd>"+(s.type==="nofish"?"―（釣り禁止・判定の対象外です）":closed?jpDate(ds)+"は"+esc(closed):facilityTimeLabel(s,ds)+((s.type==="mukogawa"||s.type==="kishiwada"||TIME_UNCONFIRMED[s.id])?"":"（"+jpDate(ds)+"）"))+badge("時間")+"</dd>"+
+  "<dt>トイレ</dt><dd>"+esc(toiletText(s).replace("トイレあり（現地表示を優先）。","トイレあり。"))+badge("トイレ")+"</dd>"+
+  "<dt>駐車場</dt><dd>"+esc(parkingText(s))+badge("駐車場")+"</dd></dl>"+
+  "<details class='fold-details' id='facilityDetails'"+(state.facilityOpen?" open":"")+"><summary>施設のその他の詳細を見る<span class='fold-sub'>（料金・アクセス・釣具店・狙える魚など）</span></summary>"+
+  "<dl class='fac'>"+
+  (isFamily()?"<dt>設備の目安</dt><dd>"+esc(easeText(s))+"（点数に"+(ez.pts>0?"+":"")+ez.pts+"点）<br>柵の有無は確認できていません。トイレは上の「トイレ」欄を確認してください。</dd>":"")+
   "<dt>料金</dt><dd>"+esc(s.fee.replace(/（複数情報。現地表示を優先。/g,"（").replace(/複数情報。現地表示を優先。/g,""))+badge("料金")+"</dd>"+
   "<dt>アクセス</dt><dd>"+esc(s.access)+badge("アクセス")+"</dd>"+
-  "<dt>トイレ</dt><dd>"+esc(toiletText(s).replace("トイレあり（現地表示を優先）。","トイレあり。"))+badge("トイレ")+"</dd>"+
   "<dt>最寄りの釣具店</dt><dd>"+esc(nearestShopText(s))+badge("最寄りの釣具店")+"<br><span class='note'>エサが買える店を優先しています（"+fmtYmd(FACILITY_CHECKED)+"確認）。距離・時間は目安で、測り方は未確認です。在庫・営業時間は店舗へ要確認</span></dd>"+
   (s.official?"<dt>公式サイト</dt><dd><a href='"+s.official.url+"' target='_blank' rel='noopener'>"+esc(s.official.label)+"</a></dd>":"")+
   "<dt>潮位</dt><dd>気象庁・"+tideGauge(s)+"（推算値）"+(s.tideNote?"。"+esc(s.tideNote):"")+"</dd>"+
@@ -5947,6 +5985,24 @@ function updateStickyHeight(){
     --nav-hへ書き戻すと、その値がナビ項目のmin-heightになるため、
     再描画のたびにセーフエリア分ずつ高さが増え続けてしまう。 */
 }
+/* スクロール中は上部を釣り場名と日付だけに小さく固定する(現在地を見失わないため)。
+   一覧を開いている間と、隠れる操作部にフォーカスがある間は切り替えない */
+(function(){
+ var compact=false;
+ function onScroll(){
+  var y=window.scrollY||0;
+  var next=compact?y>180:y>320;
+  if(next===compact)return;
+  if(document.body.classList.contains("spot-open")||document.body.classList.contains("date-open"))return;
+  var ae=document.activeElement;
+  if(next&&ae&&(ae.id==="areaSel"||(ae.classList&&ae.classList.contains("mode-btn"))))return;
+  compact=next;
+  document.body.classList.toggle("context-compact",compact);
+  updateStickyHeight();
+ }
+ window.addEventListener("scroll",onScroll,{passive:true});
+ onScroll();
+})();
 function renderAll(){
  saveLastSpotId();
  updateStickyHeight();
