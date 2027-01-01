@@ -42,8 +42,8 @@ body.small .date-option{font-size:15.2px}
 body.small .btn,body.small .legend-details summary{font-size:15px}
 body.small .mode-btn{font-size:14px}
 body.small .chip{font-size:14.5px}
-body.small nav.menu a,body.small nav.menu .more-btn{font-size:13px}
-body.small nav.menu.open a,body.small nav.menu.open .more-btn{font-size:14.5px}
+body.small nav.menu a,body.small nav.menu .more-btn{font-size:min(13px,3.9vw)}
+body.small nav.menu.open a,body.small nav.menu.open .more-btn{font-size:min(14.5px,4.4vw)}
 body.small .daycell .dc-tide{font-size:10.5px}
 body.small .daycell .dc-score{font-size:min(9.6px,3vw)}
 body.small .starheat .sh .sh-s{font-size:min(12.8px,3.3vw)}
@@ -138,13 +138,17 @@ body.context-compact .mode-row{display:none}
 body.context-compact #spotBtn,body.context-compact #dateBtn{min-height:38px;font-size:.84rem}
 body.context-compact #spotBtn.long{font-size:.78rem}
 /* ---------- bottom nav (mobile) / top nav (desktop) ---------- */
-nav.menu{position:fixed;left:0;right:0;bottom:0;max-width:100%;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(11,79,108,.14);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-nav.menu a,nav.menu .more-btn{display:flex;align-items:center;justify-content:center;min-height:var(--nav-h);padding:6px 2px;text-decoration:none;color:var(--sub);font-size:.86rem;font-weight:800;min-width:0;background:none;border:0;cursor:pointer;text-align:center;line-height:1.25;word-break:keep-all}
+/* 列幅は文字数に合わせる(7/2/3/4/3文字)。5等分だと「行く？やめる？」が列幅を超えて左端で見切れる */
+nav.menu{position:fixed;left:0;right:0;bottom:0;max-width:100%;z-index:60;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,.8fr) minmax(0,1.05fr) minmax(0,1.25fr) minmax(0,1.05fr);background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(11,79,108,.14);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+/* 文字「大」でも7文字が最左列に収まるよう、画面幅でも上限を付ける */
+nav.menu a,nav.menu .more-btn{display:flex;align-items:center;justify-content:center;min-height:var(--nav-h);padding:6px 1px;text-decoration:none;color:var(--sub);font-size:min(.86rem,3.9vw);font-weight:800;min-width:0;background:none;border:0;cursor:pointer;text-align:center;line-height:1.25;white-space:nowrap;letter-spacing:-.02em}
 nav.menu a.on{color:var(--sea2);box-shadow:inset 0 3px 0 var(--sea2)}
 nav.menu a.extra{display:none}
 nav.menu.open{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:6px}
 nav.menu.open a.extra{display:flex}
-nav.menu.open a,nav.menu.open .more-btn{min-height:52px;font-size:.92rem}
+nav.menu.open a,nav.menu.open .more-btn{min-height:52px;font-size:min(.92rem,4.4vw)}
+/* 幅に余裕がある画面では5等分に戻す(開いた状態の3列は上の指定が優先) */
+@media(min-width:641px){nav.menu{grid-template-columns:repeat(5,minmax(0,1fr))}}
 /* ---------- layout ---------- */
 main{max-width:980px;margin:auto;padding:10px 10px 40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin:0 0 10px;padding:14px 12px;scroll-margin-top:calc(var(--sticky-h,76px) + 8px)}
@@ -2099,7 +2103,7 @@ var WARN_AREAS={
  portisland:["2811000"],rokko:["2810100"],suma:["2810700"],sumabeach:["2810700"],kobeairport:["2811000"],
  azure:["2810800"],hiraiso:["2810800"],okura:["2820300"],
  ashiyahama:["2820600"],amagasaki:["2820200"],mukogawa:["2820200","2820400"],
- kaizuka:["2720800"],"kishiwada-ichimonji":["2734100"],"kansai-airport":["2721300"],okadaura:["2722800"],totto:["2736600"],
+ kaizuka:["2720800"],"kishiwada-ichimonji":["2734100","2720200"],"kansai-airport":["2721300"],okadaura:["2722800"],totto:["2736600"],
  "waka-kitako":["3020100"],saikazaki:["3020100"],marinacity:["3020100"],shimotsu:["3020200"],
  tsubasa:["2822600"],iwaya:["2822600"]};
 /* コードは気象庁「警戒レベル等対応コード表」による（12=大雪注意報、13=風雪注意報）。 */
@@ -2112,7 +2116,10 @@ var WARN_NAMES={"02":"暴風雪警報","03":"レベル3大雨警報","04":"洪�
  "38":"レベル5高潮特別警報","39":"レベル5土砂災害特別警報","43":"レベル4大雨危険警報",
  "48":"レベル4高潮危険警報","49":"レベル4土砂災害危険警報"};
 var WARN_HARD={"02":1,"03":1,"04":1,"05":1,"06":1,"07":1,"08":1,"09":1,"32":1,"33":1,"35":1,"36":1,"37":1,"38":1,"39":1,"43":1,"48":1,"49":1};
-var WARN_SOFT={"10":1,"12":1,"13":1,"14":1,"15":1,"16":1,"17":1,"18":1,"19":1,"20":1,"21":1,"22":1,"23":1,"24":1,"25":1,"26":1,"27":1,"29":1};
+/* △上限にする注意報は海に関係するものだけ(大雨・大雪・風雪・雷・強風・波浪・洪水・高潮)。
+   融雪・濃霧・乾燥・なだれ・低温・霜・着氷・着雪・その他・土砂災害は表示のみで判定・候補を下げない。 */
+var WARN_SOFT={"10":1,"12":1,"13":1,"14":1,"15":1,"16":1,"18":1,"19":1};
+var WARN_INFO={"17":1,"20":1,"21":1,"22":1,"23":1,"24":1,"25":1,"26":1,"27":1,"29":1};
 var WARNINGS_BY_AREA={};
 var warningFetchedByOffice={},warningSuccessLabelByOffice={},warningReportByOffice={};
 var warningState={status:"loading",reportAt:"",failedOffices:[],retained:false,lastSuccessAt:""};
@@ -2125,6 +2132,10 @@ function warningsFor(sp){
 }
 function warningNames(sp){
  return warningsFor(sp).map(function(c){return WARN_NAMES[c]||("警報・注意報（コード"+c+"）")});
+}
+function effectiveWarningNames(sp){
+ return warningsFor(sp).filter(function(c){return !WARN_INFO[c]})
+  .map(function(c){return WARN_NAMES[c]||("警報・注意報（コード"+c+"）")});
 }
 function warningFailedFor(sp){
  if(warningState.status==="failed")return true;
@@ -3149,7 +3160,7 @@ function hourlyData(sp,ds){
  }
  var dailyWind=w&&w.wind!==null&&w.wind!==undefined?w.wind:null;
  var dailyWave=waveFor(sp,ds);
- var warnNames=diff===0?warningNames(sp):[];
+ var warnNames=diff===0?effectiveWarningNames(sp):[];
  var severeReasons=[];
  if(warnNames.length)severeReasons.push(warnNames.join("・")+"が発表されています"+(warningFailedFor(sp)?"（前回取得・更新できていません）":""));
  if(thunder||(w&&w.thunder))severeReasons.push("雷の予報があります");
@@ -4743,9 +4754,10 @@ function judge(sp,dateStr){
  if(w&&w.thunder){B(1,"雷の予報があります。危険なため見送りです");applyCap(44,"雷の予報があるため、判定は×までとしています",true,"thunder")}
  if(dateStr===todayStr()){
   var warnCodes=warningsFor(sp);
-   /* 未知のコードは安全側に警報として扱う */
-   var hard=warnCodes.filter(function(c){return WARN_HARD[c]||!WARN_SOFT[c]});
+   /* 未知のコードは安全側に警報として扱う。表示のみの注意報(WARN_INFO)は上限にしない */
+   var hard=warnCodes.filter(function(c){return WARN_HARD[c]||(!WARN_SOFT[c]&&!WARN_INFO[c])});
    var soft=warnCodes.filter(function(c){return WARN_SOFT[c]});
+   var infoWarn=warnCodes.filter(function(c){return WARN_INFO[c]});
   if(hard.length){
    B(1,"気象庁から"+hard.map(function(c){return WARN_NAMES[c]||("警報・注意報（コード"+c+"）")}).join("・")+"が発表されています");
    applyCap(44,"警報などが発表されているため、判定は×までとしています",true);
@@ -4753,9 +4765,9 @@ function judge(sp,dateStr){
    B(1,"気象庁から"+soft.map(function(c){return WARN_NAMES[c]}).join("・")+"が発表されています");
    applyCap(59,"注意報が発表されているため、判定は△までとしています",true);
   }
-  if((hard.length||soft.length)&&warningFailedFor(sp))
+  if((hard.length||soft.length||infoWarn.length)&&warningFailedFor(sp))
    B(2,"警報・注意報は前回取得分で判定しています。更新できていないため、出発前に確認してください");
-  else if(!hard.length&&!soft.length&&warningFailedFor(sp)){
+  else if(!hard.length&&!soft.length&&!infoWarn.length&&warningFailedFor(sp)){
    B(2,"警報・注意報を取得できませんでした。出発前に確認してください");
   }else if(warningState.status==="loading"){
    B(2,"警報・注意報を確認しています。出発前に確認してください");
@@ -5168,7 +5180,7 @@ function conclFactors(sp,dateStr){
  var bad=[],good=[],w=weatherFor(sp,dateStr);
  var popInfoConcl=popInfoFor(sp,dateStr),pop=popInfoConcl?popInfoConcl.value:null;
  if(dateStr===todayStr()){
-  var wn=warningNames(sp);
+  var wn=effectiveWarningNames(sp);
   if(wn.length)bad.push([0,wn.join("・")+"が出ていること"]);
  }
  if(w&&w.thunder)bad.push([0,"雷の予報があること"]);
