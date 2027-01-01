@@ -661,7 +661,7 @@ body.small .src-line,body.small .hourly-src{font-size:12.5px}
 <main>
 <div class="quickrow">
 <details class="legend-details"><summary>判定の見方</summary>
-<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和（75点以上・予報あり）</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>8日目からは「仮」、予報なしは「目安」で○まで。不足分は点数の幅</span><span>風は活性が高い狙い時間帯で判定。安全の上限は1日の最大風速</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>一部・前回</span><span><span class="dot dot-tide"></span>予報なし</span></div>
+<div class="sticky-legend" aria-label="判定の見方"><span><b class="j-ex">◎</b>釣り日和（75点以上・予報あり）</span><span><b class="j-ok">○</b>行っても良さそう</span><span><b class="j-mid">△</b>条件次第</span><span><b class="j-no">×</b>見送り</span><span><b class="j-closed">休</b>休園日</span><span>8日目からは「仮」、予報なしは「目安」で○まで。不足分は点数の幅</span><span>風は狙う時間の風で判定（安全上限は1日の最大）</span><span><span class="dot dot-full"></span>予報あり</span><span><span class="dot dot-part"></span>一部・前回</span><span><span class="dot dot-tide"></span>予報なし</span></div>
 </details>
 <button class="btn" id="todayBtn" type="button">今日へ</button>
 <button class="btn" id="fontBtn" type="button" aria-label="文字サイズ：標準。タップすると大に切り替わります">文字：標準 ✓</button>
@@ -674,11 +674,12 @@ body.small .src-line,body.small .hourly-src{font-size:12.5px}
 <section class="card" id="sec-best"><h2 id="bestTitle">この釣り場ならいつが良い？</h2><div id="bestBody"></div></section>
 <section class="card" id="sec-areas"><h2>エリアごとの上位</h2><p class="sec-sub" id="areasSub"></p><div id="areasBody"></div></section>
 <section class="card" id="sec-facility"><h2>施設情報</h2><div id="facilityBody"></div></section>
-<section class="card" id="sec-how"><h2>使い方</h2><p class="note" style="margin:0">釣り場と日付を選ぶと、判定・理由・潮見表の順に見られます。右下のコンシェルジュで質問やキーワード検索、右上の「更新」または引っ張って更新ができます。</p><p class="note" style="margin:8px 0 0">週末レポート開始済み。釣果通知は2027年2月開始予定です。登録・案内は<a href="https://note.com/kaine_line_lab/membership" target="_blank" rel="noopener">note「買値ライン研究所」</a>で。</p></section>
+<section class="card" id="sec-how"><h2>使い方</h2><p class="note" style="margin:0">釣り場と日付を選ぶと、判定・理由・潮見表が見られます。</p><details class="fold-details"><summary><span class="fold-main">コンシェルジュ・更新・レポートの案内</span></summary><p class="note">右下のコンシェルジュで質問やキーワード検索ができます。</p><p class="note">右上の「更新」か、引っ張って更新できます。</p><p class="note">週末レポートは開始済みで、釣果通知は2027年2月開始予定です。</p><p class="note">登録・案内は<a href="https://note.com/kaine_line_lab/membership" target="_blank" rel="noopener">note「買値ライン研究所」</a>で。</p></details></section>
 <section class="card" id="sec-terms"><h2>出典と注意</h2>
-<p class="note" id="forecastStatus" style="margin-top:0"></p>
-<p class="alertbox" style="margin:10px 0 0">目安であり、釣果・安全・営業は保証しません。警報・雷・高波の日は見送り、立入禁止区域に入らず、ライフジャケット必須の場所では必ず着用してください。</p>
+<p class="note" id="forecastStatusShort" style="margin-top:0"></p>
+<p class="alertbox" style="margin:10px 0 0">目安のため釣果・安全・営業は保証せず、警報・雷・高波の日は見送り、立入禁止区域に入らず、ライフジャケット必須の場所では必ず着用してください。</p>
 <details class="fold-details"><summary><span class="fold-main">出典の詳細と参考リンク</span></summary>
+<p class="note" id="forecastStatus"></p>
 <ul class="terms" style="margin-top:8px">
 <li>潮位・降水確率・警報注意報：気象庁を加工。潮位は2027年12月31日まで収録（2028年分は発表後に取得。未取得の日は点数の幅に含めます）。推算値で、船舶の運航や安全判断には使えません。潮回りは1日ずれる場合があります。警報・注意報は当日の発表分のみ確認できます。</li>
 <li>潮の流れ：海上保安庁「<a href="https://www1.kaiho.mlit.go.jp/KAN5/tyouryuu/tyouryuu.html" target="_blank" rel="noopener">潮汐・潮流情報</a>」を加工（2028年1月1日まで、アジュール舞子・平磯海づり公園のみ）。ほかの場所は点数に入れていません。</li>
@@ -698,7 +699,7 @@ body.small .src-line,body.small .hourly-src{font-size:12.5px}
 <div class="cc-return" id="ccReturn" hidden><button type="button" id="ccReturnBtn">← 候補一覧に戻る</button><span id="ccReturnLabel"></span></div>
 <div class="cc-messages" id="ccMessages" role="log" aria-live="polite" aria-label="コンシェルジュとのやり取り">
 <div class="cc-msg cc-bot">
-<p>こんにちは。よくある質問を選ぶか、キーワードを入力してください。</p>
+<p>こんにちは、よくある質問を選ぶかキーワードを入力してください。</p>
 <div class="cc-qlist">
 <button type="button" class="cc-q" data-cc-q="weekend" data-cc-label="今週末のおすすめは？">今週末のおすすめは？</button>
 <button type="button" class="cc-q" data-cc-q="family" data-cc-label="家族向けで設備がいい場所は？">家族向けで設備がいい場所は？</button>
@@ -1404,6 +1405,11 @@ function renderMeta(){
   if(updating&&forecastState.status!=="loading"&&!forecastQuickRetryPending)u.textContent+="／更新中";
  }
  if(f)f.textContent=forecastStatusText();
+ var fs=document.getElementById("forecastStatusShort");
+ if(fs)fs.textContent=forecastState.status==="live"?"予報は"+forecastState.fetchedAt+"取得分です。":
+  forecastState.status==="partial"?"予報は一部取得できていません（詳細は下の折りたたみ）。":
+  (forecastState.status==="retained"||forecastState.status==="fallback")?"予報は前回取得分です（詳細は下の折りたたみ）。":
+  forecastState.status==="failed"?"予報を取得できていません（詳細は下の折りたたみ）。":"予報を読み込んでいます…";
 }
 function fetchJson(url){
  var ctrl=("AbortController" in window)?new AbortController():null;
@@ -3207,16 +3213,16 @@ function hourlyData(sp,ds){
   var windLoading=forecastState.status==="loading"||(ecEntry&&ecEntry.status==="loading");
   var waveLoading=(waveEntry&&waveEntry.status==="loading")||(ecEntry&&ecEntry.status==="loading");
   if(dailyWind!==null&&dailyWind>=10&&(maxWind===null||maxWind<10))
-   dn.push("風は日別（1日の最大）約"+Math.round(dailyWind)+"m/s、時間帯別（1時間ごと）の最大は"+
+   dn.push("風は日別（1日の最大）約"+Math.round(dailyWind)+"m/sで、時間帯別（1時間ごと）の最大は"+
     (maxWind===null?(windLoading?"読み込み中です":"取得できていません"):"約"+Math.round(maxWind)+"m/s"+(missingWind>0?"（取得できた時間帯の最大）":"")));
   if(dailyWave!==null&&dailyWave>=2&&(maxWave===null||maxWave<2))
-   dn.push("波は日別（1日の代表値）約"+(Math.round(dailyWave*10)/10)+"m、時間帯別（1時間ごと）の最大は"+
+   dn.push("波は日別（1日の代表値）約"+(Math.round(dailyWave*10)/10)+"mで、時間帯別（1時間ごと）の最大は"+
     (maxWave===null?(waveLoading?"読み込み中です":"取得できていません"):"約"+(Math.round(maxWave*10)/10)+"m"+(missingWave>0?"（取得できた時間帯の最大）":"")));
   if(dn.length){
    /* 候補を出していない時(休園日・時間帯予報なし)は
       「候補を見ています」と言わない。 */
    var candPossible=!closed&&missingWind<slots.length;
-   dailyNote=dn.join("／")+"です。"+(candPossible?"候補は時間帯別の値で見ていますが、":"")+"出発前に確認してください。";
+   dailyNote=dn.join("／")+"、"+(candPossible?"候補は時間帯別の値で見ており、":"")+"出発前に確認してください。";
   }
  }
  if(!severe&&!closed){
@@ -3269,14 +3275,14 @@ function hourlyHtml(sp,ds,info){
   if(info.usedMet)srcBits.push("MET Norway");
   if(!srcBits.length)srcBits.push(ecEntry&&ecEntry.baseLabel?"この地点の時間帯値は取得できていません":"取得できていません");
   html+="<p class='hourly-src'>予報："+srcBits.join("／")+"／波（時間帯別）："+waveSrcText+"</p>";
-  if(far)html+="<p class='note' style='margin:0 0 4px'>8日目以降は暫定・傾向。出発前に再確認してください。判定は○までです。</p>";
+  if(far)html+="<p class='note' style='margin:0 0 4px'>8日目以降は暫定・傾向で判定は○まで、出発前に再確認してください。</p>";
  }
  var loading=(diff>=2&&ecEntry&&ecEntry.status==="loading")||forecastState.status==="loading";
  if(info.dailyNote)html+="<p class='note'>"+esc(info.dailyNote)+"</p>";
  if(info.severe){
-  html+="<div class='alertbox'>"+esc(info.severeReasons.join("。"))+"。候補は出していません。"+(info.closed?"休園日です。天気は参考です。":"")+"</div>";
+  html+="<div class='alertbox'>"+esc(info.severeReasons.join("、"))+"ため、候補は出していません"+(info.closed?"（休園日で、天気は参考です）":"")+"。</div>";
  }else if(info.closed){
-  html+="<p class='note'>休園日のため候補は出していません。天気は参考です。</p>";
+  html+="<p class='note'>休園日のため候補は出しておらず、天気は参考です。</p>";
  }else if(info.missingWind>=info.slots.length){
   html+="<p class='hourly-cand'>"+(loading?"時間帯の予報を読み込んでいます。":"予報を取得できていないため、候補は出していません。")+"</p>";
   }else if(info.candidates.length){
@@ -3331,17 +3337,18 @@ function hourlyHtml(sp,ds,info){
  });
  html+="</div>";
  var notes=[];
- notes.push("水温は1日の代表値"+(wtDay!==null?"です。":waterClimFor(sp,ds)?"で推定です（過去10年の平年値）。":"で時期推定です。"));
- if(info.hasPrecip3||info.hasPrecip6)notes.push("雨の3時間分・6時間分はその時間帯の合計です。");
- if(info.estimatedCount>0||info.estimatedWave>0)notes.push("「推定」は前後の発表値から補った値です。");
+ notes.push("水温は1日の代表値"+(wtDay!==null?"":waterClimFor(sp,ds)?"で推定（過去10年の平年値）":"で時期推定"));
+ if(info.hasPrecip3||info.hasPrecip6)notes.push("雨の3時間分・6時間分はその時間帯の合計");
+ if(info.estimatedCount>0||info.estimatedWave>0)notes.push("「推定」は前後の発表値から補った値");
  if((info.missingWave>0&&!(waveEntry&&waveEntry.status==="loading"))||info.missingWind>0||info.missingRain>0)
-  notes.push("「データなし」「―」は未取得です。");
+  notes.push("「データなし」「―」は未取得");
  if(sp.id==="denpo"||sp.id==="sumabeach"||sp.id==="kishiwada-ichimonji"||sp.id==="portisland")
-  notes.push("利用時間は目安です（"+facilityTimeLabel(sp,ds)+"）。");
- if(!info.severe&&!info.closed&&info.missingWind<info.slots.length)
-  notes.push((far?"暫定の候補":"候補")+"＝風・雨・波・潮・活性「釣れやすい」以上がそろう時間帯。"+
-   (info.warningUnknown&&!info.candidates.length?"警報・注意報が確認できていないため、出発前に確認してください。":""));
- html+="<p class='note'>"+notes.join("")+"</p>";
+  notes.push("利用時間は目安（"+facilityTimeLabel(sp,ds)+"）");
+ if(!info.severe&&!info.closed&&info.missingWind<info.slots.length){
+  notes.push((far?"暫定の候補":"候補")+"は風・雨・波・潮・活性「釣れやすい」以上がそろう時間帯");
+  if(info.warningUnknown&&!info.candidates.length)notes.push("警報・注意報は未確認のため出発前に要確認");
+ }
+ html+="<p class='note'>"+notes.join("、")+"です。</p>";
  var needRetry=(info.missingWave>0&&waveEntry&&(waveEntry.status==="failed"||waveEntry.status==="partial"))||
   (diff>=2&&ecEntry&&(ecEntry.status==="failed"||ecEntry.status==="partial"));
  if(needRetry)html+="<button type='button' class='btn' data-hourly-retry='1'>時間帯の予報を取り直す</button>";
@@ -4336,7 +4343,7 @@ function certMissingText(cert,dateStr){
  if(cert.waveIncomplete)parts.push("波は片方の時刻のみ取得");
  if(cert.catchMissing)parts.push("釣果未確認のため最大"+cert.catchMaxExtra+"点分未反映");
  if(cert.stale&&cert.stale.length)parts.push("前回分で判定："+cert.stale.join("・"));
- return parts.length?parts.join("。")+"。":"";
+ return parts.length?parts.join("、")+"。":"";
 }
 function waterMissingText(dateStr){
  if(waterState.status==="loading")return "水温 読み込み中";
@@ -4413,7 +4420,7 @@ function certainty(sp,dateStr){
  if(stale.length)parts.push("前回分で判定："+stale.join("・"));
   return{level:"part",label:(missing.length||waveIncomplete||waterEstimated)?"予報は一部":"前回の予報",missing:missing,stale:stale,
    waveIncomplete:waveIncomplete,waterEstimated:waterEstimated,waterClim:waterClim,catchMissing:catchMissing,catchMaxExtra:catchMaxExtra,
-   detail:parts.join("。")+"。暫定の点数です"};
+   detail:parts.join("、")+"、暫定の点数です"};
 }
 function certDot(sp,dateStr){
  var tier=dayTier(dateStr,sp);
@@ -4527,7 +4534,7 @@ function catchStaleBannerHtml(){
  if(fa>14)parts.push("施設情報が古くなっています（確認から"+fa+"日）");
  var ex=forecastStaleNoteText();
  if(ex)parts.push(ex);
- return parts.length?"<div class='stalebox'><strong>"+esc(parts.join("。"))+"</strong>。</div>":"";
+ return parts.length?"<div class='stalebox'><strong>"+esc(parts.join("、"))+"</strong>。</div>":"";
 }
 /* 家族・初心者向けの「設備の目安」は、確認できている情報だけで付ける。
    トイレ情報は施設欄に表示するだけで、点数には入れない。柵の有無は断定しない。 */
@@ -5386,27 +5393,23 @@ function conclFactors(sp,dateStr){
 /* 結論は行動と狙い目だけを短く言う。理由は判定欄に一本化し、ここでは繰り返さない。 */
 function conclusionSentences(sp,dateStr,j){
  var day=dayWord(dateStr);
- if(sp.type==="nofish")return ["ここは釣り禁止のため、行くことはできません。別の釣り場を選んでください。"];
+ if(sp.type==="nofish")return ["ここは釣り禁止のため行けず、別の釣り場を選んでください。"];
  var closed=closedReason(sp,dateStr);
- if(closed)return [day+"は休園のため行けません（"+closed+"）。別の日か、別の釣り場を選んでください。"];
- var sentences=[];
+ if(closed)return [day+"は休園のため行けず（"+closed+"）、別の日か別の釣り場を選んでください。"];
  if(j.tier===3){
-   sentences.push(day+"は、"+(j.waterEstimated?(j.waterClim?"潮回りと水温（推定）では":"潮回りと水温（時期推定）では"):"潮回りと水温では")+(j.mark==="○"?"良さそうです":j.mark==="×"?"弱そうです":"条件次第です")+"。");
-   sentences.push(weatherMissingText(dateStr)+(j.mark==="○"?"予報が出るまでは○までで、天気が悪ければ点数と記号は下がります。":"予報が出たら付け直し、天気が悪ければ点数と記号は下がります。"));
-  return sentences;
+  return [day+"は"+(j.waterEstimated?(j.waterClim?"潮回りと水温（推定）では":"潮回りと水温（時期推定）では"):"潮回りと水温では")+
+   (j.mark==="○"?"良さそうですが、予報が出るまでは○までです。":
+    j.mark==="×"?"弱そうで、予報が出たら付け直します。":"条件次第で、予報が出たら付け直します。")];
  }
  if(j.tier===1&&j.cert.level==="tide"){
-  sentences.push(j.mark==="○"?day+"は天気予報がまだないため、決めるのは予報が出てからが良さそうです。":
+  return [j.mark==="○"?day+"は天気予報がまだないため、決めるのは予報が出てからが良さそうです。":
    j.mark==="△"?day+"は天気予報がまだなく、潮だけでは条件次第の目安です。":
-   day+"は天気予報がまだなく、潮だけでも弱めの目安です。見送り寄りで考えてください。");
-  return sentences;
+   day+"は天気予報がまだなく、潮だけでも弱めの目安のため見送り寄りで考えてください。"];
  }
- sentences.push(j.mark==="◎"?day+"は行くのがおすすめです。":
+ return [j.mark==="◎"?day+"は行くのがおすすめです。":
   j.mark==="○"?day+"は行っても良さそうです。":
-  j.mark==="△"?day+"は条件次第です。無理のない範囲でどうぞ。":
-  day+"は見送りが無難です。");
- if(j.tier===2)sentences.push("天気は傾向です。");
- return sentences;
+  j.mark==="△"?day+"は条件次第のため、無理のない範囲でどうぞ。":
+  day+"は見送りが無難です。"];
 }
 /* 決め手は結論のすぐ近くに1行だけ常時出す。内訳は判定欄の折りたたみのまま。 */
 function decisiveLine(sp,dateStr,j){
@@ -5418,10 +5421,10 @@ function decisiveLine(sp,dateStr,j){
  if(j.mark==="×"||j.mark==="△"||severe)parts=f.bad.slice(0,2);
  else parts=f.good.slice(0,2);
  if(!parts.length)parts=(j.mark==="◎"||j.mark==="○"?f.bad:f.good).slice(0,2);
- var text=parts.length?parts.map(function(x){return x.replace(/こと(?=（|$)/,"")}).join("、")+"。":"条件がそろいきっていません。";
- if(j.tier===3)text+="天気はまだ含みません。";
- else if(j.tier===1&&j.cert.level==="tide")text+="天気予報はまだありません。";
- return text;
+ var text=parts.length?parts.map(function(x){return x.replace(/こと(?=（|$)/,"")}).join("、"):"条件がそろいきっていません";
+ if(j.tier===3)text+="（天気はまだ含みません）";
+ else if(j.tier===1&&j.cert.level==="tide")text+="（天気予報はまだありません）";
+ return text+"。";
 }
 /* 狙える魚は各釣り場の主な魚種から、選んだ日付の月に時期が合うものだけを出す。
    時期外れの魚は出さず、釣れる保証の言い方もしない。向く釣り方は、その時期の
@@ -5533,10 +5536,10 @@ function fishMethodHtml(sp,dateStr,j){
  }
  methods=methods.slice(0,3);
  /* 狙い目の時間帯は結論の「狙い目」表示に一本化し、ここでは繰り返さない */
- var tie=(sp.type==="nofish"||j.isClosed)?"行ける日の目安です。":
-  j.mark==="×"?"見送り寄りのため、条件の良い日の目安です。":"";
+ var tie=(sp.type==="nofish"||j.isClosed)?"行ける日の目安":
+  j.mark==="×"?"見送り寄りのため条件の良い日の目安":"";
  var fishLine="<p><b>狙える魚</b>（"+month+"月の目安）　"+fishListHtml(orderedFish,5)+"</p>";
- var methodLine=methods.length?"<p><b>向く釣り方</b>"+(isFamily()?"（簡単な順）":"")+"　"+esc(methods.join("／"))+(tie?"。"+esc(tie):"")+"</p>":"";
+ var methodLine=methods.length?"<p><b>向く釣り方</b>"+(isFamily()?"（簡単な順）":"")+"　"+esc(methods.join("／"))+(tie?"（"+esc(tie)+"）":"")+"</p>":"";
  var extraLine;
  if(isFamily()){
   extraLine="<p><b>設備の目安</b>　"+esc(easeText(sp))+"</p>";
@@ -5562,7 +5565,7 @@ function dangerNoteHtml(sp,dateStr,j){
  var wave=waveFor(sp,dateStr);
  if(wave!==null&&wave>=2)parts.push("波が高い予報です");
  if(!parts.length)return "";
- return "<p class='alertbox' style='margin:10px 0 0'>注意："+esc(parts.join("。"))+"。</p>";
+ return "<p class='alertbox' style='margin:10px 0 0'>注意："+esc(parts.join("、"))+"。</p>";
 }
 function conclusionAltText(sp,dateStr,j,r){
  var selfEligible=isEligible(sp,j);
@@ -5576,7 +5579,7 @@ function conclusionAltText(sp,dateStr,j,r){
   var lee=!!(leeAlt&&jwAlt.wind>=4);
   var name=(lee?(leeAlt.partial?"一部区画のみ風裏の":"風裏の"):"")+top.s.name;
   var peak=peakStar(top.s,dateStr),hr=peakHour(top.s,dateStr);
-  var timeText=peak>=5?"。狙い目は"+hr+"時台です":"";
+  var timeText=peak>=5?"、狙い目は"+hr+"時台です":"";
   if(j.tier===3||top.j.tier===3)
    return "ほかの候補では、目安の点数で"+name+"（"+top.s.area+"）が上です。";
   if(j.tier===1&&(j.cert.level==="tide"||top.j.cert.level==="tide"))
@@ -5691,6 +5694,21 @@ function basisLineHtml(sp,dateStr,j){
   "／施設 "+fmtYmd(FACILITY_CHECKED)+"確認";
  return "<p class='src-line'><b>判定の根拠</b>　"+esc(weatherText)+"／"+esc(waterText)+"／"+esc(catchText)+"／"+esc(extra)+"</p>";
 }
+/* 判定欄の外は1文だけ。不足・推定・未確認の内訳は折りたたみの中に残す */
+function judgeNoteShort(sp,dateStr,j){
+ if(j.isClosed)return "";
+ var parts=[];
+ if(j.tier===3)parts.push("天気は含まない目安です"+(j.waterEstimated?(j.waterClim?"（水温は推定）":"（水温は時期推定）"):""));
+ else if(j.tier===2)parts.push("天気は傾向です"+(j.waterEstimated?(j.waterClim?"（水温は推定）":"（水温は時期推定）"):""));
+ else if(j.cert.level==="tide")parts.push("天気予報なしの目安です");
+ else if(j.cert.level==="part")parts.push("不足・推定があるため暫定です");
+ var unc=closedUncertain(sp,dateStr);
+ if(unc)parts.push(unc.replace(/。/g,"、"));
+ var w=weatherFor(sp,dateStr);
+ if(w&&w.source==="ECMWF"&&j.tier!==3)parts.push("雷は未確認のため出発前に確認してください");
+ if(!parts.length)return "";
+ return parts.map(function(x,i){return i<parts.length-1?x.replace(/です$/,""):x}).join("、")+"。";
+}
 function renderDetail(){
  var s=spot(),ds=state.date,j=judge(s,ds);
  document.getElementById("detailTitle").textContent="判定・理由："+s.name;
@@ -5705,7 +5723,7 @@ function renderDetail(){
  else{
   /* 雷・警報などの安全注意は折りたたみの外に残し、数値と出典の細部だけを畳む */
   html+=dangerNoteHtml(s,ds,j);
-  html+="<details class='fold-details' id='metricsDetails'"+(state.metricsOpen?" open":"")+"><summary><span class='fold-main'>判定の数値・出典</span>"+foldSummaryValues(s,ds)+"</summary>"+metricsHtml(s,ds)+"</details>";
+  html+="<details class='fold-details' id='metricsDetails'"+(state.metricsOpen?" open":"")+"><summary><span class='fold-main'>判定の数値・出典</span>"+foldSummaryValues(s,ds)+"</summary>"+metricsHtml(s,ds)+basisLineHtml(s,ds,j)+"</details>";
  }
  var breakdownHtml="",breakdownSummary="";
  if(!j.isClosed){
@@ -5724,7 +5742,7 @@ function renderDetail(){
    }
    else if(j.cert.level==="tide"||j.tier===3){
    var knownAdj=j.weatherPts+j.waterPts+j.pressurePts+j.moonPts+j.waterDeltaPts;
-   breakdownHtml+="<p class='numline'>内訳："+baseText+"＋取得できている雨・波・水温"+(j.waterEstimated?(j.waterClim?"（推定）":"（時期推定）"):"")+"など <b>"+signed(knownAdj)+"</b>"+easePart+catchPart+"＝"+j.rawTotal+"点"+clampText+capText+"。風・気温は含みません。</p>";
+   breakdownHtml+="<p class='numline'>内訳："+baseText+"＋取得できている雨・波・水温"+(j.waterEstimated?(j.waterClim?"（推定）":"（時期推定）"):"")+"など <b>"+signed(knownAdj)+"</b>"+easePart+catchPart+"＝"+j.rawTotal+"点"+clampText+capText+"（風・気温は含みません）</p>";
    breakdownSummary="基礎"+j.tideScore+"点・雨・波・水温など"+signed(knownAdj)+extraSummary+" → 合計"+j.score+"点（風・気温は含みません）";
   }
   else{
@@ -5749,10 +5767,11 @@ function renderDetail(){
     factorRow("水温の差",j.factors.waterDelta)+
     "</tbody></table>";
   }
+ if(j.note)breakdownHtml+="<p class='numline'>"+esc(j.note)+"</p>";
  if(breakdownHtml)html+="<details class='breakdown-details' id='breakdownDetails'"+(state.breakdownOpen?" open":"")+"><summary><span class='fold-main'>判定の内訳</span>"+(breakdownSummary?"<span class='fold-values'><b>点数の流れ</b>｜"+esc(breakdownSummary)+"</span>":"")+"</summary>"+breakdownHtml+"</details>";
-  /* 理由は数値表と4要素の点数に一本化し、言い換えのリストは出さない */
- if(j.note)html+="<p class='note' style='margin:8px 0 0'>"+esc(j.note)+"</p>";
- html+=basisLineHtml(s,ds,j);
+ var shortNote=judgeNoteShort(s,ds,j);
+ if(shortNote)html+="<p class='note' style='margin:8px 0 0'>"+esc(shortNote)+"</p>";
+ if(j.isClosed)html+=basisLineHtml(s,ds,j);
  html+="</div>";
  document.getElementById("detailBody").innerHTML=html;
 }
@@ -5769,7 +5788,7 @@ function starMissingNote(sp,dateStr){
  if(waterFor(sp,dateStr)===null)parts.push(waterEstNote(sp,dateStr));
  if(missing.length>=3)parts.push("★は7まで");
  else if(missing.indexOf("潮位")>=0||missing.indexOf("風・天気")>=0)parts.push("★は8まで");
- return parts.length?parts.join("。")+"。":"";
+ return parts.length?parts.join("、")+"。":"";
 }
 /* 潮位グラフ下の活性の理由: その釣り場・その日の★の山の時間帯と、
    判定に使った要素(マヅメ・潮の動き・干満差・風・波・雨・河口の濁り・流れ)から
@@ -5777,9 +5796,7 @@ function starMissingNote(sp,dateStr){
 function activityReasonText(sp,dateStr,stars){
  if(sp.type==="nofish")return "この付近は釣り禁止のため、"+starNameLabel(dateStr,sp)+"は表示していません。";
  var closed=closedReason(sp,dateStr);
- if(closed)return closed.indexOf("。")>=0?
-  closed+"。"+starNameLabel(dateStr,sp)+"は表示していません。":
-  "この日は"+closed+"のため、"+starNameLabel(dateStr,sp)+"は表示していません。";
+ if(closed)return "この日は"+closed.replace(/。/g,"、")+"のため、"+starNameLabel(dateStr,sp)+"は表示していません。";
  var valid=[],h;
  for(h=0;h<24;h++)if(stars[h]>=0)valid.push(h);
  if(!valid.length)return "この日は利用できる時間帯がないため、"+starNameLabel(dateStr,sp)+"は表示していません。";
@@ -6123,8 +6140,11 @@ function renderTide(){
   "<span><i class='sw sw-ok'></i>釣れやすい ★7〜8</span>"+
   "<span><i class='sw sw-mid'></i>普通 ★5〜6</span>"+
   "<span><i class='sw sw-low'></i>きびしめ ★0〜4</span></div>"+
-  (function(){var n=(catchTimeLabel(s,ds)?"直近釣果の"+catchTimeLabel(s,ds)+"を活性に反映。":"")+(starMissingNote(s,ds)||"")+(typeof tideEndNote!=="undefined"?tideEndNote:"");
-   return n?"<p class='note' style='margin:0 0 4px'>"+n+"</p>":""})()+
+  (function(){var ps=[];
+   if(catchTimeLabel(s,ds))ps.push("直近釣果の"+catchTimeLabel(s,ds)+"を活性に反映");
+   if(starMissingNote(s,ds))ps.push(starMissingNote(s,ds).replace(/。$/,""));
+   if(typeof tideEndNote!=="undefined"&&tideEndNote)ps.push(tideEndNote.replace(/。$/,""));
+   return ps.length?"<p class='note' style='margin:0 0 4px'>"+ps.join("、")+"。</p>":""})()+
   "<div class='starheat'>";
  for(var h2=0;h2<24;h2++){
   var st=starOf(s,ds,h2);
@@ -6145,7 +6165,7 @@ function renderTide(){
   var wtFar=waterFor(s,ds);
   var waterChipFar="<span class='hchip water-chip'>水温 "+(wtFar!==null?"約"+wtFar.toFixed(1)+"℃":waterEstText(s,ds))+"</span>";
   html+="<h3>"+starLbl+"と潮位（1時間ごと）</h3>"+
-   "<p class='note' style='margin:0 0 4px'>天気は15日目まで。水温は"+(wtFar!==null?"実データです。":waterClimFor(s,ds)?"推定です（過去10年の平年値）。":"時期推定です。")+"</p>"+
+   "<p class='note' style='margin:0 0 4px'>天気は15日目までで、水温は"+(wtFar!==null?"実データです。":waterClimFor(s,ds)?"推定です（過去10年の平年値）。":"時期推定です。")+"</p>"+
    "<div class='hourly-list'>";
   for(var h3=0;h3<24;h3++){
    var st3=starOf(s,ds,h3);
@@ -6275,12 +6295,12 @@ function renderBest(){
  var farDays=all.filter(function(x){return !weatherFor(s,x.ds)});
  document.getElementById("bestBody").innerHTML=
    block("天気予報がある日",
-    "◎・○優先、点数の幅の下限順。8日目からは「仮」。",
+    "◎・○優先、点数の幅の下限順で、8日目からは「仮」です。",
     nearDays,function(x){return x.j.rangeLow*1000+x.j.score},function(x){return scoreLabel(x.j)},false,
     "おすすめできる日がありません（見送り・休園のみ）。",
     "◎・○が少ないため△も含みます。")+
    block("天気予報がない日（潮と水温の目安）",
-    "休み候補の目安。◎・○優先、下限順。予報が出るまで○まで。"+(farDays.some(function(x){return x.j.waterEstimated})?(farDays.some(function(x){return x.j.waterClim})?"水温は推定（過去10年の平年値）。":"水温は時期推定。"):""),
+    "休み候補の目安で、◎・○優先・下限順、予報が出るまで○まで"+(farDays.some(function(x){return x.j.waterEstimated})?(farDays.some(function(x){return x.j.waterClim})?"、水温は推定（過去10年の平年値）です。":"、水温は時期推定です。"):"です。"),
     farDays,function(x){return x.j.rangeLow*1000+x.j.score},
    function(x){return "目安"+x.j.score+"点（"+x.j.rangeLow+"〜"+x.j.rangeHigh+"）・"+tideType(x.ds)},true,
    "潮と水温の良い日がありません（休園のみ）。",
@@ -6292,7 +6312,7 @@ function renderCatch(){
  var s=spot(),info=catchRecordFor(s,state.date);
  document.getElementById("catchTitle").textContent=(info&&info.old?"古い釣果（参考）：":"最近の釣果：")+s.name;
  var checkedAge=daysBetween(CATCH_CHECKED,todayStr());
- var html="<p class='sec-sub'>施設・釣具店の発表のみ（"+fmtYmd(CATCH_CHECKED)+"確認）。確認できた場所 "+Object.keys(CATCHES).length+"／"+SPOTS.length+"か所</p>";
+ var html="<p class='sec-sub'>施設・釣具店の発表のみ（"+fmtYmd(CATCH_CHECKED)+"確認、確認できた場所 "+Object.keys(CATCHES).length+"／"+SPOTS.length+"か所）。</p>";
  if(info){
   html+="<p class='catch-head'>"+
    "<span class='catch-badge "+(info.fresh?"fresh":"old")+"'>"+(info.old?"古い釣果（参考）・点数には反映なし":info.bonus>0?catchBracketLabel(info.age)+"・点数に+"+info.bonus+"点（"+modeName()+"）":"15日以上・点数には反映なし")+"</span>"+
@@ -6303,7 +6323,7 @@ function renderCatch(){
     (/朝方|朝まずめ/.test(info.text)?"<p class='note' style='margin:6px 0 0'>「朝方」等は時刻が曖昧なため活性に未反映です。</p>":""));
  }else{
   html+="<div class='daybox'><p style='margin:0'><strong>直近情報なし（公式・釣具店で確認できず）</strong></p>"+
-   "<p class='note' style='margin:6px 0 0'>未確認のため最大"+(isFamily()?2:6)+"点分未反映（点数の幅内）。釣れていない意味ではありません。</p></div>";
+   "<p class='note' style='margin:6px 0 0'>未確認のため最大"+(isFamily()?2:6)+"点分未反映で（点数の幅内）、釣れていない意味ではありません。</p></div>";
  }
  var allWithCatch=Object.keys(CATCHES).map(function(id){return spotById(id)})
   .filter(function(x){return x&&catchRecordFor(x,state.date)});
@@ -6462,24 +6482,43 @@ function parkingText(s){
  if(gate&&txt.indexOf("入庫")<0)txt+=gate[0];
  return txt;
 }
+/* 施設の注意は外に安全・未確認の要点だけ1文で出し、全文は折りたたみの中に残す */
+function facilityNoteShort(s){
+ var sentences=s.note.split("。").filter(function(x){return x.trim()});
+ var picked=sentences.filter(function(x){
+  return /禁止|必須|ライフジャケット|立入|足場|荒天|悪天候|警報|雷|閉鎖|閉園|休園|休業|退場|看板|指示|未確認|食い違|海水浴|門が閉/.test(x);
+ }).sort(function(a,b){
+  function pri(x){return /必須|ライフジャケット|悪天候|警報|雷|荒天/.test(x)?0:/禁止|立入/.test(x)?1:2}
+  return pri(a)-pri(b);
+ }).slice(0,2);
+ if(!picked.length)picked=sentences.slice(0,1);
+ return picked.map(function(x){
+  x=x.replace(/。/g,"、");
+  if(x.indexOf("（")>=0&&x.indexOf("）")<0){
+   var cut=x.slice(x.lastIndexOf("（"));
+   x=x.slice(0,x.lastIndexOf("（"))+(cut.indexOf("未確認")>=0?"（未確認）":"");
+  }
+  return x;
+ }).join("、")+"。";
+}
 function facilityDetail(s,ds){
  var closed=closedReason(s,ds);
  function badge(label){return facilityBadge(s,label)}
  var fish=orderedSeasonalFish(s,ds),month=+ds.slice(5,7);
  var ez=facilityEase(s);
  return "<h3 style='margin-top:0'>"+esc(s.name)+"（"+s.area+"）"+(s.type==="nofish"?" <span class='bad-badge'>釣り禁止</span>":facilityListBadges(s))+"</h3>"+
-  "<p class='facility-note'><b>注意</b>　"+esc(s.note)+"</p>"+
+  "<p class='facility-note'><b>注意</b>　"+esc(facilityNoteShort(s))+"</p>"+
   /* よく見る時間・トイレ・駐車場は横並びの小カードで最初から見せ、その他の詳細だけ折りたたむ */
   "<div class='fac-cards'>"+
   "<div class='fac-card'><h4>時間</h4><p>"+(s.type==="nofish"?"―（釣り禁止・判定の対象外です）":closed?jpDate(ds)+"は"+esc(closed):facilityTimeLabel(s,ds)+((s.type==="mukogawa"||s.type==="kishiwada"||TIME_UNCONFIRMED[s.id])?"":"（"+jpDate(ds)+"）"))+badge("時間")+"</p></div>"+
-  "<div class='fac-card'><h4>トイレ</h4><p>"+esc(toiletText(s).replace("トイレあり（現地表示を優先）。","トイレあり。"))+badge("トイレ")+"</p></div>"+
-  "<div class='fac-card'><h4>駐車場</h4><p>"+esc(parkingText(s))+badge("駐車場")+"</p></div></div>"+
-  "<details class='fold-details' id='facilityDetails'"+(state.facilityOpen?" open":"")+"><summary><span class='fold-main'>料金・アクセス・釣具店・狙える魚</span><span class='fold-values'><b>釣具店・魚</b>｜最寄り "+esc(nearestShopText(s))+"・狙える魚 "+esc(fish.fish.length?fish.fish.slice(0,3).join("、")+(fish.fish.length>3?" ほか":""):"時期の目安なし")+"</span></summary>"+
-  "<dl class='fac'>"+
-  (isFamily()?"<dt>設備の目安</dt><dd>"+esc(easeText(s))+"（点数に"+(ez.pts>0?"+":"")+ez.pts+"点）<br>柵の有無は確認できていません。トイレは上の「トイレ」欄を確認してください。</dd>":"")+
+  "<div class='fac-card'><h4>トイレ</h4><p>"+esc(toiletText(s).replace("トイレあり（現地表示を優先）。","トイレあり。").replace(/。(?=.)/g,"、"))+badge("トイレ")+"</p></div>"+
+  "<div class='fac-card'><h4>駐車場</h4><p>"+esc(parkingText(s).replace(/。(?=.)/g,"、"))+badge("駐車場")+"</p></div></div>"+
+  "<details class='fold-details' id='facilityDetails'"+(state.facilityOpen?" open":"")+"><summary><span class='fold-main'>注意・料金・アクセス・釣具店・狙える魚</span><span class='fold-values'><b>釣具店・魚</b>｜最寄り "+esc(nearestShopText(s))+"・狙える魚 "+esc(fish.fish.length?fish.fish.slice(0,3).join("、")+(fish.fish.length>3?" ほか":""):"時期の目安なし")+"</span></summary>"+
+  "<dl class='fac'><dt>注意</dt><dd>"+esc(s.note)+"</dd>"+
+  (isFamily()?"<dt>設備の目安</dt><dd>"+esc(easeText(s))+"（点数に"+(ez.pts>0?"+":"")+ez.pts+"点）<br>柵の有無は未確認で、トイレは上の「トイレ」欄を確認してください。</dd>":"")+
   "<dt>料金</dt><dd>"+esc(s.fee.replace(/（複数情報。現地表示を優先。/g,"（").replace(/複数情報。現地表示を優先。/g,""))+badge("料金")+"</dd>"+
   "<dt>アクセス</dt><dd>"+esc(s.access)+badge("アクセス")+"</dd>"+
-  "<dt>最寄りの釣具店</dt><dd>"+esc(nearestShopText(s))+badge("最寄りの釣具店")+"<br><span class='note'>エサが買える店を優先しています（"+fmtYmd(FACILITY_CHECKED)+"確認）。距離・時間は目安で、測り方は未確認です。在庫・営業時間は店舗へ要確認</span></dd>"+
+  "<dt>最寄りの釣具店</dt><dd>"+esc(nearestShopText(s))+badge("最寄りの釣具店")+"<br><span class='note'>エサが買える店を優先し（"+fmtYmd(FACILITY_CHECKED)+"確認）、距離・時間は目安で測り方は未確認、在庫・営業時間は店舗へ要確認です。</span></dd>"+
   (s.official?"<dt>公式サイト</dt><dd><a href='"+s.official.url+"' target='_blank' rel='noopener'>"+esc(s.official.label)+"</a></dd>":"")+
   "<dt>潮位</dt><dd>気象庁・"+tideGauge(s)+"（推算値）"+(s.tideNote?"。"+esc(s.tideNote):"")+"</dd>"+
   "<dt>狙える魚</dt><dd>"+fishListHtml(fish)+"（"+month+"月の時期の目安）</dd></dl></details>";
@@ -6489,7 +6528,7 @@ function renderFacility(){
  var ds=state.date,s=spot();
  var checkedAge=daysBetween(FACILITY_CHECKED,todayStr());
  var unconfirmed=SPOTS.filter(function(x){return x.fee.indexOf("確認できていません")===0||x.access.indexOf("確認できていません")===0}).length;
- var html="<p class='sec-sub'>"+fmtYmd(FACILITY_CHECKED)+"確認。現地の表示・管理者の案内が優先です。場所名をタップすると詳細が開きます。</p>";
+ var html="<p class='sec-sub'>"+fmtYmd(FACILITY_CHECKED)+"確認で現地の表示が優先、場所名をタップすると詳細が開きます。</p>";
  html+="<div id='facilityDetail' class='facility-detail' tabindex='-1'>"+facilityDetail(s,ds)+
   (facilityReturnY!==null?"<button type='button' class='btn' id='facilityReturnBtn'>← 一覧に戻る</button>":"")+"</div>";
  html+=AREAS.map(function(a){
@@ -6524,7 +6563,7 @@ function renderFacility(){
 }
 function renderAreasCompare(){
  var ds=state.date;
- document.getElementById("areasSub").textContent=jpDate(ds)+"・"+modeName()+"。潮の流れはアジュール舞子・平磯のみ点数に含みます。";
+ document.getElementById("areasSub").textContent=jpDate(ds)+"・"+modeName()+"で、潮の流れはアジュール舞子・平磯のみ点数に含みます。";
  document.getElementById("areasBody").innerHTML=AREAS.map(function(a){
   var list=SPOTS.filter(function(s){return s.area===a})
    .map(function(s){return{s:s,j:judge(s,ds)}});
@@ -7054,7 +7093,7 @@ function ccFaqListHtml(intro){
 }
 function ccFacilityFreshNote(){
  var age=daysBetween(FACILITY_CHECKED,todayStr());
- return "<p class='cc-note'>施設情報は"+ccEsc(fmtYmd(FACILITY_CHECKED))+"確認"+(age>14?"（古くなっています。公式サイトで最新情報を確認してください）":"")+"。現地の表示・管理者の案内が優先です。</p>";
+ return "<p class='cc-note'>施設情報は"+ccEsc(fmtYmd(FACILITY_CHECKED))+"確認"+(age>14?"（古いため公式サイトで最新情報を確認してください）":"")+"で、現地の表示・管理者の案内が優先です。</p>";
 }
 function ccSecBtns(list){
  return "<div class='cc-secbtns'>"+list.map(function(x){
@@ -7139,7 +7178,7 @@ function ccTopCards(ds,n){
  var r=rankedForDay(ds),relative=!r.eligible.length;
  var list=topWithTies(relative?r.relative:r.eligible,n||3);
  var html="";
- if(relative)html+="<p class='cc-note'>全"+SPOTS.length+"か所とも見送り寄りです。点数の高い順に挙げますが、無理のない範囲でどうぞ。</p>";
+ if(relative)html+="<p class='cc-note'>全"+SPOTS.length+"か所とも見送り寄りのため、点数の高い順に挙げますが無理のない範囲でどうぞ。</p>";
  html+=list.map(function(x){
   return ccCard(x.s,ccMarkHtml(x.j)+"<br>"+ccEsc(decisiveLine(x.s,ds,x.j)),"detail",ds);
  }).join("");
@@ -7158,7 +7197,7 @@ function ccWeekendDates(){
 }
 function ccAnswerWeekend(){
  var dates=ccWeekendDates();
- var html="<p>今週末のおすすめです。現在の見方は「"+ccEsc(modeName())+"」で、判定は予報の更新で変わります。場所をタップすると、その日の判定へ移動します。</p>";
+ var html="<p>今週末のおすすめで、見方は「"+ccEsc(modeName())+"」、判定は予報の更新で変わり、場所をタップするとその日の判定へ移動します。</p>";
  dates.forEach(function(ds){
   var dow=parse(ds).getDay();
   html+=ccDayBlock(ds,ds===todayStr()?"今日":dow===6?"土曜":"日曜");
@@ -7166,7 +7205,7 @@ function ccAnswerWeekend(){
  return html;
 }
 function ccAnswerToday(){
- return "<p>今日・明日のおすすめです。現在の見方は「"+ccEsc(modeName())+"」です。</p>"+
+ return "<p>今日・明日のおすすめで、見方は「"+ccEsc(modeName())+"」です。</p>"+
   ccDayBlock(todayStr(),"今日")+ccDayBlock(addDays(todayStr(),1),"明日");
 }
 function ccAnswerFamily(){
@@ -7226,7 +7265,7 @@ function ccAnswerOpen24(){
  var official=spots.filter(function(s){return facilityLevel(s,"時間")==="official"});
  var multi=spots.filter(function(s){return facilityLevel(s,"時間")==="multi"});
  var judged=spots.filter(function(s){return facilityLevel(s,"時間")==="unknown"});
- var html="<p>24時間利用できる案内がある場所です（公式確認"+official.length+"か所・複数情報で確認"+multi.length+"か所・未確認"+judged.length+"か所）。釣り可能な範囲や門の時間など条件は各行に書いています。</p>"+ccFacilityFreshNote();
+ var html="<p>24時間利用できる案内がある場所で（公式確認"+official.length+"か所・複数情報で確認"+multi.length+"か所・未確認"+judged.length+"か所）、条件は各行に書いています。</p>"+ccFacilityFreshNote();
  if(official.length)html+="<h3 class='cc-h'>公式確認</h3>"+official.map(function(s){
   return ccRow(s,"24時間・"+ccEsc(s.note.split("。")[0])+"・"+ccEsc(ccToiletStatus(s)),"facility",state.date);
  }).join("");
@@ -7235,7 +7274,7 @@ function ccAnswerOpen24(){
  }).join("");
  if(judged.length){
   html+="<h3 class='cc-h'>未確認（24時間として判定）</h3>"+
-   "<p class='cc-note'>利用時間は未確認です。現地の表示・管理者の案内が優先です。</p>"+
+   "<p class='cc-note'>利用時間は未確認のため、現地の表示・管理者の案内が優先です。</p>"+
    judged.map(function(s){
     return ccRow(s,"24時間として判定（利用時間は未確認）・"+ccEsc(ccToiletStatus(s)),"facility",state.date);
    }).join("");
@@ -7262,17 +7301,17 @@ function ccAnswerWind(){
  });
  var thunder=items.some(function(x){return x.w.thunder});
  var staleWind=items.filter(function(x){return x.w.stale}).length;
- var html="<p>選択中の日付（"+ccEsc(jpDate(ds))+"）で見ています。風の予報がある釣り場は"+items.length+"／"+SPOTS.length+"か所分"+(staleWind?"（うち"+staleWind+"か所分は前回取得）":"")+"で、1日の最大は約"+Math.round(maxWind)+
-  "m/s"+(dirs.length?"（"+ccEsc(dirs.join("・"))+"の風）":"")+"の予報です。判定の風は狙い時間帯で見ています。予報のない場所は断定していません。日付を変えると答えも変わります。</p>";
- if(thunder)html+="<p><b>雷の予報がある釣り場があります。雷の日は見送ってください。</b></p>";
+ var html="<p>選択中の日付（"+ccEsc(jpDate(ds))+"）で、風の予報がある釣り場は"+items.length+"／"+SPOTS.length+"か所分"+(staleWind?"（うち"+staleWind+"か所分は前回取得）":"")+"、1日の最大は約"+Math.round(maxWind)+
+  "m/s"+(dirs.length?"（"+ccEsc(dirs.join("・"))+"の風）":"")+"の予報で、判定の風は狙い時間帯で見ています（予報のない場所は未確認です）。</p>";
+ if(thunder)html+="<p><b>雷の予報がある釣り場があるため、雷の日は見送ってください。</b></p>";
  if(maxWind<4){
-  html+="<p>風は強くない予報です。通常のおすすめはこちらです。</p>"+ccTopCards(ds,3);
+  html+="<p>風は強くない予報のため、通常のおすすめはこちらです。</p>"+ccTopCards(ds,3);
  }else{
   var lee=items.filter(function(x){
    return x.lee&&x.jw.wind>=4&&isEligible(x.s,x.j);
   }).sort(rankCompare).slice(0,5);
   if(lee.length){
-   html+="<p>狙い時間帯に風裏になる候補です。判定の点数順に挙げます。</p>"+lee.map(function(x){
+   html+="<p>狙い時間帯に風裏になる候補を、判定の点数順に挙げます。</p>"+lee.map(function(x){
     return ccCard(x.s,
      ccMarkHtml(x.j)+"<br>"+(x.lee.partial?"一部区画のみ風裏":"風裏")+
      (x.jw.window?"・狙い時間帯"+judgeWindWindowLabel(x.jw)+" 約"+Math.round(x.jw.wind)+"m/s":"・最大約"+Math.round(x.w.wind)+"m/s")+
@@ -7280,18 +7319,18 @@ function ccAnswerWind(){
      "detail",ds);
    }).join("");
   }else{
-   html+="<p>風裏で候補になる場所はありません。判定の上位でも条件次第です。無理せず見送りも考えてください。</p>"+
+   html+="<p>風裏で候補になる場所はなく、判定の上位でも条件次第のため無理せず見送りも考えてください。</p>"+
     ccTopCards(ds,3);
   }
  }
- html+="<p class='cc-note'>風裏でも安全の上限は緩めていません。警報・雷・高波の日は見送ってください。出発前に公式サイトと現地の看板も確認してください。</p>";
+ html+="<p class='cc-note'>風裏でも安全の上限は緩めず、警報・雷・高波の日は見送り、出発前に公式サイトと現地の看板も確認してください。</p>";
  return html;
 }
 function ccAnswerRain(){
  var ds=state.date;
  var items=SPOTS.map(function(s){return{s:s,w:weatherFor(s,ds)}})
   .filter(function(x){return x.w});
- var html="<p>屋根や雨よけの情報はガイドにありません。選択中の日付（"+ccEsc(jpDate(ds))+
+ var html="<p>屋根や雨よけの情報はガイドになく、選択中の日付（"+ccEsc(jpDate(ds))+
   "）の判定の上位を挙げます。</p>";
  if(items.length){
   var wet=items.filter(function(x){
@@ -7299,10 +7338,10 @@ function ccAnswerRain(){
     (x.w.precip!==null&&x.w.precip!==undefined&&x.w.precip>=1);
   }).length;
   var staleRain=items.filter(function(x){return x.w.stale}).length;
-  html+="<p class='cc-note'>天気予報がある釣り場は"+items.length+"／"+SPOTS.length+"か所分"+(staleRain?"（うち"+staleRain+"か所分は前回取得）":"")+"で、"+(wet?"雨の予報がある地点があります。":"雨の予報は目立ちません。")+
-   "予報のない場所は断定していません。雷の予報がある日は見送ってください。</p>";
+  html+="<p class='cc-note'>天気予報がある釣り場は"+items.length+"／"+SPOTS.length+"か所分"+(staleRain?"（うち"+staleRain+"か所分は前回取得）":"")+"で、"+(wet?"雨の予報がある地点があり、":"雨の予報は目立たず、")+
+   "予報のない場所は断定せず、雷の予報がある日は見送ってください。</p>";
  }else{
-  html+="<p class='cc-note'>この日は天気予報がまだありません。判定は潮と水温の目安です。</p>";
+  html+="<p class='cc-note'>この日は天気予報がまだないため、判定は潮と水温の目安です。</p>";
  }
  return html+ccTopCards(ds,3);
 }
@@ -7311,11 +7350,10 @@ function ccAnswerHowto(){
   "<li>画面上部でエリア・釣り場・日付を選ぶと、その日の判定と狙い目の時間帯が見られます。</li>"+
   "<li>判定は <b class='j-ex'>◎</b>釣り日和、<b class='j-ok'>○</b>行っても良さそう、"+
   "<b class='j-mid'>△</b>条件次第、<b class='j-no'>×</b>見送り、<b class='j-closed'>休</b>休園日です。</li>"+
-  "<li>点数は、8日目以降で天気予報がある日は「仮」、予報がない日は「目安」で○までです。"+
-  "◎は直近で予報がそろい75点以上の日だけです。</li>"+
-  "<li>「家族・初心者向け」は風・波を厳しめに見て設備の目安を加えます。「釣果重視」は潮・水温・最近の釣果を優先します。</li>"+
-  "<li>判定の風は、1日の最大ではなく活性が高い狙い時間帯の風で見ます。朝だけ強風で昼から弱まる日は、弱まった時間帯に合わせた判定になります。ただし安全の上限（1日の最大10m/s以上で×まで、家族・初心者向けは8m/s以上で△まで）は1日の最大風速のままです。</li>"+
-  "<li>施設情報では、時間・料金・アクセス・トイレ・最寄りの釣具店を確認できます。未確認の項目は断定していません。</li>"+
+  "<li>点数は、8日目以降で天気予報がある日は「仮」、予報がない日は「目安」で○まで、◎は直近で予報がそろい75点以上の日だけです。</li>"+
+  "<li>「家族・初心者向け」は風・波を厳しめに見て設備の目安を加え、「釣果重視」は潮・水温・最近の釣果を優先します。</li>"+
+  "<li>風は狙う時間の風で判定し、安全上限だけ1日の最大で見ます（10m/s以上で×まで、家族・初心者向けは8m/s以上で△まで）。</li>"+
+  "<li>施設情報では時間・料金・アクセス・トイレ・最寄りの釣具店を確認でき、未確認の項目は断定していません。</li>"+
   "<li>文字の大きさは「文字：小／標準／大」ボタンで切り替えられます。</li></ul>"+
   "<p class='cc-note'>出発前に公式サイトと現地の看板を確認してください。</p>"+
   ccSecBtns([["sec-how","使い方へ"],["sec-detail","判定へ"],["sec-facility","施設情報へ"]]);
@@ -7327,9 +7365,9 @@ function ccAnswerCatch(){
  }).filter(function(x){return x&&x.info&&!x.info.old})
   .sort(function(a,b){return a.info.age-b.info.age}).slice(0,6);
  var html="<p>施設・釣具店の発表で、判定日時点で30日以内の釣果が確認できている場所です（"+
-  ccEsc(fmtYmd(CATCH_CHECKED))+"確認）。新しい順に挙げます。</p>";
+  ccEsc(fmtYmd(CATCH_CHECKED))+"確認）を新しい順に挙げます。</p>";
  if(daysBetween(CATCH_CHECKED,todayStr())>7){
-  html+="<p class='cc-note'>釣果情報が古くなっています。出典元で最新情報を確認してください。</p>";
+  html+="<p class='cc-note'>釣果情報が古いため、出典元で最新情報を確認してください。</p>";
  }
  if(!items.length)return html+"<p>直近情報なし（公式・釣具店で確認できず）</p>";
  html+=items.map(function(x){
@@ -7338,14 +7376,14 @@ function ccAnswerCatch(){
  }).join("");
  var noCatch=SPOTS.filter(function(sp){var r=catchRecordFor(sp,state.date);return !r||r.old}).length;
  if(noCatch)html+="<p class='cc-note'>残り"+noCatch+"か所は直近情報なし（公式・釣具店で確認できず）です。</p>";
- return html+"<p class='cc-note'>場所をタップすると最近の釣果へ移動します。釣果を保証するものではありません。</p>";
+ return html+"<p class='cc-note'>場所をタップすると最近の釣果へ移動しますが、釣果を保証するものではありません。</p>";
 }
 function ccAnswerFree(){
  var list=SPOTS.filter(function(s){
   return /入園は無料|入園無料|入場無料|釣り場自体は無料/.test(s.fee);
  });
  var feeUnknown=SPOTS.filter(function(x){return facilityLevelOf(x,"fee")==="unknown"}).length;
- var html="<p>入場・入園が無料と案内されている場所です（"+list.length+"か所）。駐車場は有料の場合があります。料金が未確認の場所は"+feeUnknown+"か所あります。</p>"+ccFacilityFreshNote();
+ var html="<p>入場・入園が無料と案内されている場所で（"+list.length+"か所）、駐車場は有料の場合があり、料金が未確認の場所は"+feeUnknown+"か所あります。</p>"+ccFacilityFreshNote();
  html+=list.map(function(s){
   return ccRow(s,ccEsc(s.fee.replace(/（複数情報。現地表示を優先。/g,"（")),"facility",state.date);
  }).join("");
@@ -7356,7 +7394,7 @@ function ccAnswerParking(){
  var multi=SPOTS.filter(function(s){return parkingStatus(s)==="multi"});
  var conflict=SPOTS.filter(function(s){return parkingStatus(s)==="conflict"});
  var unknown=SPOTS.filter(function(s){return parkingStatus(s)==="unknown"});
- var html="<p>駐車場が公式確認の場所です（"+official.length+"箇所）。料金や入出庫の時間は場所ごとに違います。</p>"+ccFacilityFreshNote();
+ var html="<p>駐車場が公式確認の場所で（"+official.length+"箇所）、料金や入出庫の時間は場所ごとに違います。</p>"+ccFacilityFreshNote();
  AREAS.forEach(function(area){
   var spots=official.filter(function(s){return s.area===area});
   if(!spots.length)return;
@@ -7377,9 +7415,9 @@ function ccAnswerParking(){
 }
 function ccAnswerShop(){
  var s=spot();
- return "<p>選択中の釣り場（"+ccEsc(s.name)+"）の最寄りの釣具店です。エサが買える店を優先しています。</p>"+
+ return "<p>選択中の釣り場（"+ccEsc(s.name)+"）の最寄りの釣具店で、エサが買える店を優先しています。</p>"+
   ccCard(s,ccEsc(nearestShopText(s)),"facility",state.date)+
-  "<p class='cc-note'>距離は目安で、測り方は未確認です。在庫・営業時間は店舗へ確認してください。</p>"+ccFacilityFreshNote()+
+  "<p class='cc-note'>距離は目安で測り方は未確認のため、在庫・営業時間は店舗へ確認してください。</p>"+ccFacilityFreshNote()+
   ccSecBtns([["sec-facility","施設情報へ"]]);
 }
 function ccAnswerAccess(){
@@ -7393,7 +7431,7 @@ function ccAnswerHours(){
  return "<p>選択中の釣り場（"+ccEsc(s.name)+"）の時間です。</p>"+
   ccCard(s,ccEsc(jpDate(ds))+"："+ccEsc(closed?closed:facilityTimeLabel(s,ds))+
    "<br>"+ccEsc(s.note),"facility",ds)+
-  "<p class='cc-note'>悪天候時は閉鎖の場合があります。出発前に公式サイトを確認してください。</p>"+ccFacilityFreshNote()+
+  "<p class='cc-note'>悪天候時は閉鎖の場合があるため、出発前に公式サイトを確認してください。</p>"+ccFacilityFreshNote()+
   ccSecBtns([["sec-facility","施設情報へ"]]);
 }
 function ccAnswerTide(){
@@ -7443,7 +7481,7 @@ function ccAnswerArea(area){
  var list=topWithTies(eligible.length?eligible:relative,3);
  var html="<p>"+ccEsc(area)+"・"+ccEsc(jpDate(ds))+"のおすすめです。現在の見方は「"+
   ccEsc(modeName())+"」です。</p>";
- if(!eligible.length)html+="<p class='cc-note'>このエリアは見送り寄りです。点数の高い順に挙げます。</p>";
+ if(!eligible.length)html+="<p class='cc-note'>このエリアは見送り寄りのため、点数の高い順に挙げます。</p>";
  html+=list.map(function(x){
   return ccCard(x.s,ccMarkHtml(x.j)+"<br>"+ccEsc(decisiveLine(x.s,ds,x.j)),"detail",ds);
  }).join("");
@@ -7680,7 +7718,7 @@ function ccAnswer(action,arg){
   addUser(query);
   var candidates=ccSearch(query);
   if(candidates.length){
-   addBot("<p>近い質問はこちらです。選んでください。</p>"+ccQListHtml(candidates));
+   addBot("<p>近い質問はこちらから選んでください。</p>"+ccQListHtml(candidates));
   }else{
    var near=ccNearQuestions(query,5);
    var hasNear=near.some(function(x){return x.score>0});
