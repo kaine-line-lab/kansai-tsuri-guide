@@ -32,7 +32,7 @@ body.small .note,body.small .sec-sub,body.small footer{font-size:13.5px}
 body.small .sticky-legend,body.small .star-legend,body.small .hourly-legend,body.small .row-name small,body.small .row-mark{font-size:13px}
 body.small .hero p{font-size:13.5px}
 body.small .hero .meta,body.small .paid-badge,body.small .move-hint,body.small .htime small{font-size:12.5px}
-body.small .bad-badge,body.small .warn-badge,body.small .ok-badge,body.small .cond-badge,body.small .fish-catch{font-size:12px}
+body.small .bad-badge,body.small .warn-badge,body.small .ok-badge,body.small .multi-badge,body.small .fish-catch{font-size:12px}
 body.small .controls label,body.small .controls .field,body.small #bestBody .chip .rc-score{font-size:11.5px}
 body.small .controls select{font-size:15px}
 body.small #dateBtn{font-size:14.5px}
@@ -200,7 +200,7 @@ table.metric .src{color:var(--sub);font-size:.8rem}
 .bad-badge{font-size:.74rem;color:var(--bad);font-weight:800;border:1px solid var(--bad);border-radius:999px;padding:0 7px;white-space:nowrap}
 .warn-badge{display:inline-block;max-width:100%;font-size:.74rem;color:var(--warn);font-weight:800;border:1px solid var(--warn);border-radius:999px;padding:0 7px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;line-height:1.55}
 .ok-badge{font-size:.74rem;color:var(--good);font-weight:800;border:1px solid var(--good);border-radius:999px;padding:0 7px;white-space:nowrap}
-.cond-badge{display:inline-block;max-width:100%;font-size:.74rem;color:var(--sea);font-weight:800;border:1px solid var(--sea2);border-radius:999px;padding:0 7px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;line-height:1.55}
+.multi-badge{display:inline-block;max-width:100%;font-size:.74rem;color:var(--sea);font-weight:800;border:1px solid var(--sea2);border-radius:999px;padding:0 7px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;line-height:1.55}
 .src-line{color:var(--sub);font-size:.82rem;margin:10px 0 0;line-height:1.6;border-top:1px solid var(--line);padding-top:8px}
 .src-line b{color:var(--sea)}
 .paid-scope{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
@@ -557,9 +557,9 @@ var SPOTS=[
 {id:"kaizuka",area:"泉南",name:"貝塚人工島",gauge:"岸和田",tide:"岸和田",type:"open24",base:7,fish:"ブリ・メジロ・ハマチ、サワラ・サゴシ、タチウオ、アジ、サバ、チヌ、スズキ、カワハギ",fee:"釣り場自体は無料（複数情報。現地表示を優先。沖向き二色南緑地駐車場は1時間まで300円・6時間まで600円・12時間まで1,200円、24時間入出庫可）",access:"南海貝塚駅から水鉄バス「海浜緑地公園・国華園前」下車／阪神高速4号湾岸線 貝塚出口から車",note:"釣り可能な場所のみ24時間釣りができます（複数情報）。ただし車両の進入は22:00〜5:00禁止です。看板を確認してください。"},
 {id:"kishiwada-ichimonji",area:"泉南",name:"岸和田一文字",gauge:"岸和田",tide:"岸和田",type:"kishiwada",base:8,fish:"ハマチ〜ブリ、サゴシ・サワラ、アジ、サバ、イワシ、タチウオ、チヌ、メバル、ガシラ",fee:"渡船料 大人男性3,500円・大人女性2,500円・小中学生1,500円・未就学児無料（ライフジャケットのレンタルは大人300円〜、中学生以下は無料）",access:"忠岡漁港（泉北郡忠岡町新浜1丁目8-11、忠岡漁協2階が受付）。送迎用駐車場は無料です（港側の駐車は未確認）。車1台で1人の場合は、フィッシングマックス泉大津第3駐車場からバス送迎になる場合があります",note:"岸和田渡船で沖一文字・旧一文字・中波止へ渡ります。予約は前日正午からネット予約（大人のみ）、乗船料は当日受付払い。現在は午前のみ営業で午後便はありません。出船3:50〜5:30ごろ、巡回は約2時間おき。最終引き上げ時刻は未確認のため判定は4〜12時台が目安です。悪天候・強風時は休船・撤収の場合があります。ライフジャケット必須。出船状況とバス送迎は公式サイトで確認してください。",official:{label:"岸和田渡船 公式（出船状況・予約）",url:"http://kishiwadatosen.com/"}},
 {id:"kansai-airport",area:"泉南",name:"関西空港周辺（りんくうタウン・マーブルビーチ）",gauge:"岸和田",tide:"関空島",type:"open24",base:6,fish:"アジ、サバ、イワシ、タチウオ、ツバス・ハマチ、チヌ、メバル、ガシラ",fee:"マーブルビーチは釣り場自体は無料。りんくう公園は24時間・入園無料（駐車場 平日1時間190円・最大800円、土日祝1時間310円・最大1,490円）",access:"りんくう公園（泉佐野市りんくう往来北1-271）／マーブルビーチ（泉佐野市りんくう往来南7-1）",note:"りんくうタウンとマーブルビーチは釣りができます（24時間・無料は複数情報）。連絡橋寄りの外海側護岸・テトラ帯とマーブルビーチ周辺が釣り場で、内海の針釣りや芝生・護岸上部は禁止です。工事による部分閉鎖やトイレ停止もあるため、釣りができるエリアを確認してください。"},
-{id:"okadaura",area:"泉南",name:"岡田浦漁港",gauge:"岸和田",tide:"関空島",type:"open24",base:5,fish:"アジ、イワシ、チヌ、シーバス、キス、カレイ、メバル、ガシラ",fee:"釣り場自体は無料（複数情報。現地表示を優先。駐車場は未確認で、無料という情報と関係者以外駐車禁止という情報が食い違っています）",access:"南海岡田浦駅から徒歩約10〜15分",note:"24時間利用できます（複数情報）。一部に釣り禁止・立入禁止の場所があり、外海側のテトラは足場が悪くなっています。漁港の作業の妨げにならないよう、現地表示に従ってください。"},
+{id:"okadaura",area:"泉南",name:"岡田浦漁港",gauge:"岸和田",tide:"関空島",type:"open24",base:5,fish:"アジ、イワシ、チヌ、シーバス、キス、カレイ、メバル、ガシラ",fee:"釣り場自体は無料（複数情報。現地表示を優先。駐車場は、無料という情報と関係者以外駐車禁止という情報が食い違っています）",access:"南海岡田浦駅から徒歩約10〜15分",note:"24時間利用できます（複数情報）。一部に釣り禁止・立入禁止の場所があり、外海側のテトラは足場が悪くなっています。漁港の作業の妨げにならないよう、現地表示に従ってください。"},
 {id:"totto",area:"泉南",name:"とっとパーク小島",gauge:"岸和田",tide:"淡輪",type:"totto",base:8,fish:"マダイ、チヌ、アジ、ハマチ・メジロ、タチウオ、アオリイカ、メバル、カワハギ",fee:"大人1,500円・小中学生750円（15時以降は大人1,000円・小中学生500円）、駐車場無料",access:"南海多奈川線 多奈川駅から岬町コミュニティバス約10分「海釣り公園とっとパーク小島」下車",note:"金曜は休園です（祝日は開園）。12月31日〜1月2日も休園です。3〜11月は6:00〜20:00、12〜2月は7:00〜18:00。"},
-{id:"waka-kitako",area:"和歌山",name:"和歌山北港海つり公園",gauge:"和歌山",tide:"和歌山",type:"fixed",fixed:[9,15],base:6,fish:"アジ、サバ、チヌ、グレ、マダイ、ハマチ、タチウオ、ガシラ",fee:"18歳以上1,000円・18歳未満（小学生以下を除く）500円・小学生以下無料（電子決済のみ、駐車場無料）",access:"電車・バスの案内はありません。和歌山市湊1850番地。入口の場所を公式の図で確認し、車でお越しください",note:"土曜・日曜・祝日は休園です（休園日は月ごとの公式カレンダーで確認してください）。利用時間は9:00〜15:00の案内ですが、公式内に5:30〜20:30の表記もあり、開園時間の表記が食い違っているため未確認です。出発前に公式カレンダーで確認してください。誓約書をご持参ください。当日先着60名で、一度退場すると再入場できません。"},
+{id:"waka-kitako",area:"和歌山",name:"和歌山北港海つり公園",gauge:"和歌山",tide:"和歌山",type:"fixed",fixed:[9,15],base:6,fish:"アジ、サバ、チヌ、グレ、マダイ、ハマチ、タチウオ、ガシラ",fee:"18歳以上1,000円・18歳未満（小学生以下を除く）500円・小学生以下無料（電子決済のみ、駐車場無料）",access:"電車・バスの案内はありません。和歌山市湊1850番地。入口の場所を公式の図で確認し、車でお越しください",note:"土曜・日曜・祝日は休園です（休園日は月ごとの公式カレンダーで確認してください）。利用時間は9:00〜15:00の案内ですが、公式内に5:30〜20:30の表記もあり、開園時間の表記が食い違っています。出発前に公式カレンダーで確認してください。誓約書をご持参ください。当日先着60名で、一度退場すると再入場できません。"},
 {id:"saikazaki",area:"和歌山",name:"雑賀崎漁港",gauge:"和歌山",tide:"和歌山",type:"open24",base:6,fish:"アジ、サバ、イワシ、タチウオ、アオリイカ、メバル、ガシラ、カマス",fee:"釣り場自体は無料（複数情報。現地表示を優先。駐車場は普通車520円/日、7・8月は620円/日）",access:"JR和歌山駅・南海和歌山市駅から和歌山バス雑賀崎方面行き約30〜40分、「雑賀崎」または「雑賀崎遊園」下車",note:"24時間利用できます（複数情報）。漁港の作業や鮮魚直売の時間帯は混雑します。外向きのテトラは足場が悪くなっています。現地表示に従ってください。"},
 {id:"marinacity",area:"和歌山",name:"和歌山マリーナシティ（海釣り公園）",gauge:"和歌山",tide:"海南",type:"fixed",fixed:[7,17],base:6,fish:"アジ、チヌ、グレ、キス、ガシラ、キビレ、ヘダイ、アイゴ",fee:"大人（中学生以上）1,000円・小人（小学生）600円、レンタル竿1,000円（駐車場は1日1,500円、複数情報。現地表示を優先）",access:"JR海南駅・JR和歌山駅から和歌山バス マリーナシティ行き、終点下車徒歩約5分",note:"火曜は休園です（祝日や年末年始などは、その月の公式のお知らせを確認してください）。1月1日も休園です。2027年1月18日〜22日はメンテナンス休業の案内があります。利用時間は7:00〜17:00です。"},
 {id:"shimotsu",area:"和歌山",name:"釣り公園シモツピアーランド",gauge:"和歌山",tide:"下津",type:"shimotsu",base:7,fish:"アジ、チヌ、グレ、カワハギ、ハマチ〜ブリ、アオリイカ、タチウオ、スズキ",fee:"桟橋 大人1,400円・小中学生700円（1日分、現金のみ。駐車場は無料、複数情報。現地表示を優先）",access:"JR加茂郷駅から車で約10分（駅からのバスの案内はありません）",note:"毎月第2水曜は休園です（祝日は開園）。12月27日〜1月1日も休園です。台風や波浪警報・注意報の発表時も休園します。利用時間は6〜8月5:00〜19:00、4・5・9・10月5:00〜18:00、11〜3月6:00〜17:00です。",official:{label:"下津ピアーランド 釣果情報",url:"https://www.shimotsu-pialand.com/fishing"}},
@@ -3018,13 +3018,13 @@ function timeDetailLabel(sp,dateStr){
 }
 /* 施設情報の「時間」欄用。渡船の2か所は、その日の判定時刻だけでなく
    釣りができる時間の目安を明記する。公式の時間案内がない淀川河口・須磨海岸と、
-   開園時間の表記が食い違う和歌山北港は未確認と明記する。
+   開園時間の表記が食い違う和歌山北港は食い違いと明記する。
    表示専用で、判定ロジック(hours)は変えない。 */
 function facilityTimeLabel(sp,dateStr){
  if(sp.type==="mukogawa")return"釣りができる時間 1〜3月6:00〜19:00、4〜12月5:00〜19:00目安";
  if(sp.type==="kishiwada")return"釣りができる時間 現在午前のみ営業（判定は4〜12時台目安、最終引き上げ時刻は未確認。午後は要確認）";
  if(sp.id==="denpo"||sp.id==="sumabeach")return"利用時間は未確認（判定は24時間で計算、時間は目安）";
- if(sp.id==="waka-kitako")return"9:00〜15:00の案内（開園時間の表記に食い違いがあり未確認、時間は目安）";
+ if(sp.id==="waka-kitako")return"9:00〜15:00の案内（開園時間の表記が食い違っています。時間は目安）";
  if(sp.id==="portisland")return hoursLabel(sp,dateStr)+"（公式と運営者の案内に食い違いがあり、時間は目安）";
  if(sp.id==="ashiyahama")return hoursLabel(sp,dateStr)+"（試行期間中、終了時期は未確認）";
  return timeDetailLabel(sp,dateStr);
@@ -3943,61 +3943,65 @@ function catchStaleBannerHtml(){
 /* 家族・初心者向けの「設備の目安」は、確認できている情報だけで付ける。
    トイレ情報は施設欄に表示するだけで、点数には入れない。柵の有無は断定しない。 */
 var MANAGED_TYPES={amagasaki:1,hiraiso:1,nanko:1,portisland:1,rokko:1,shimotsu:1,suma:1,totto:1,tsubasa:1,fixed:1};
-/* 施設の確認区分はここで一本化する(official=公式確認 / cond=複数情報・条件あり /
-   unknown=未確認 / none=なしと公式明記)。バッジ・トイレ・駐車場・コンシェルジュは
+/* 施設の確認区分はここで一本化する。区分は出典の確かさだけを示し、
+   official=公式確認 / multi=複数情報で確認 / conflict=情報が食い違う /
+   unknown=未確認 / none=なしと公式明記。門の時間・試行期間・巡回船の
+   トイレなどの利用条件は区分に入れず、本文(note・料金・アクセス・
+   トイレ欄)に書く。バッジ・一覧・設備の目安・コンシェルジュは
    すべてこの表を見る。本文キーワードでは判定しない。 */
 var FACILITY_LEVELS={
- cosmo:{time:"cond",fee:"cond",access:"official",toilet:"official",parking:"official"},
- maishima:{time:"cond",fee:"cond",access:"official",toilet:"official",parking:"official"},
+ cosmo:{time:"multi",fee:"multi",access:"official",toilet:"official",parking:"official"},
+ maishima:{time:"multi",fee:"multi",access:"official",toilet:"official",parking:"official"},
  nanko:{time:"official",fee:"official",access:"official",toilet:"official",parking:"official"},
- denpo:{time:"unknown",fee:"unknown",access:"cond",toilet:"official",parking:"unknown"},
- portisland:{time:"cond",fee:"official",access:"official",toilet:"official",parking:"official"},
+ denpo:{time:"unknown",fee:"unknown",access:"multi",toilet:"official",parking:"unknown"},
+ portisland:{time:"conflict",fee:"official",access:"official",toilet:"official",parking:"official"},
  rokko:{time:"official",fee:"official",access:"official",toilet:"official",parking:"official"},
- suma:{time:"official",fee:"official",access:"official",toilet:"cond",parking:"official"},
- sumabeach:{time:"unknown",fee:"unknown",access:"official",toilet:"cond",parking:"official"},
- kobeairport:{time:"official",fee:"cond",access:"official",toilet:"none",parking:"official"},
- azure:{time:"official",fee:"official",access:"official",toilet:"cond",parking:"official"},
+ suma:{time:"official",fee:"official",access:"official",toilet:"multi",parking:"official"},
+ sumabeach:{time:"unknown",fee:"unknown",access:"official",toilet:"official",parking:"official"},
+ kobeairport:{time:"official",fee:"multi",access:"official",toilet:"none",parking:"official"},
+ azure:{time:"official",fee:"official",access:"official",toilet:"official",parking:"official"},
  hiraiso:{time:"official",fee:"official",access:"official",toilet:"official",parking:"official"},
- okura:{time:"cond",fee:"cond",access:"official",toilet:"official",parking:"official"},
- ashiyahama:{time:"official",fee:"cond",access:"official",toilet:"official",parking:"official"},
+ okura:{time:"multi",fee:"multi",access:"official",toilet:"official",parking:"official"},
+ ashiyahama:{time:"official",fee:"multi",access:"official",toilet:"official",parking:"official"},
  amagasaki:{time:"official",fee:"official",access:"official",toilet:"official",parking:"official"},
- mukogawa:{time:"cond",fee:"official",access:"official",toilet:"cond",parking:"official"},
- kaizuka:{time:"cond",fee:"cond",access:"official",toilet:"official",parking:"official"},
- "kishiwada-ichimonji":{time:"unknown",fee:"official",access:"cond",toilet:"cond",parking:"cond"},
- "kansai-airport":{time:"cond",fee:"cond",access:"official",toilet:"cond",parking:"official"},
- okadaura:{time:"cond",fee:"cond",access:"official",toilet:"official",parking:"cond"},
+ mukogawa:{time:"official",fee:"official",access:"official",toilet:"multi",parking:"official"},
+ kaizuka:{time:"multi",fee:"multi",access:"official",toilet:"official",parking:"official"},
+ "kishiwada-ichimonji":{time:"unknown",fee:"official",access:"official",toilet:"official",parking:"unknown"},
+ "kansai-airport":{time:"multi",fee:"multi",access:"official",toilet:"official",parking:"official"},
+ okadaura:{time:"multi",fee:"multi",access:"official",toilet:"official",parking:"conflict"},
  totto:{time:"official",fee:"official",access:"official",toilet:"official",parking:"official"},
- "waka-kitako":{time:"unknown",fee:"official",access:"official",toilet:"official",parking:"official"},
- saikazaki:{time:"cond",fee:"cond",access:"official",toilet:"cond",parking:"official"},
- marinacity:{time:"official",fee:"cond",access:"official",toilet:"cond",parking:"cond"},
- shimotsu:{time:"official",fee:"cond",access:"official",toilet:"cond",parking:"cond"},
- tsubasa:{time:"official",fee:"official",access:"official",toilet:"cond",parking:"official"},
- iwaya:{time:"cond",fee:"cond",access:"official",toilet:"cond",parking:"cond"}
+ "waka-kitako":{time:"conflict",fee:"official",access:"official",toilet:"official",parking:"official"},
+ saikazaki:{time:"multi",fee:"multi",access:"official",toilet:"multi",parking:"official"},
+ marinacity:{time:"official",fee:"multi",access:"official",toilet:"multi",parking:"multi"},
+ shimotsu:{time:"official",fee:"multi",access:"official",toilet:"multi",parking:"multi"},
+ tsubasa:{time:"official",fee:"official",access:"official",toilet:"official",parking:"official"},
+ iwaya:{time:"multi",fee:"multi",access:"official",toilet:"multi",parking:"unknown"}
 };
+/* 公式確認でも利用条件があるトイレ(期間限定・門の時間・巡回船・一部故障)。
+   区分は公式確認のまま、条件はトイレ欄の本文に書く。設備の目安と
+   コンシェルジュの記号では条件があることを示す。 */
+var TOILET_CONDITION={sumabeach:1,azure:1,"kishiwada-ichimonji":1,"kansai-airport":1,tsubasa:1};
 function facilityLevelOf(sp,key){
  var lv=FACILITY_LEVELS[sp.id];
  return lv&&lv[key]?lv[key]:"unknown";
 }
-function parkingStatus(sp){
- var lv=facilityLevelOf(sp,"parking");
- return lv==="official"?"ok":lv==="cond"?"cond":"unknown";
-}
-function toiletStatus(sp){
- var lv=facilityLevelOf(sp,"toilet");
- return lv==="official"?"ok":lv==="cond"?"cond":lv==="none"?"none":"unknown";
-}
+function parkingStatus(sp){return facilityLevelOf(sp,"parking")}
+function toiletStatus(sp){return facilityLevelOf(sp,"toilet")}
 function facilityEase(sp){
  var pts=0,good=[],bad=[];
  if(MANAGED_TYPES[sp.type]){pts+=6;good.push("管理施設・営業時間のある場所")}
  var ps=parkingStatus(sp);
- if(ps==="ok"){pts+=2;good.push("駐車場の案内あり")}
- else if(ps==="cond")bad.push("駐車場は条件・食い違いあり（点数なし）");
+ if(ps==="official"){pts+=2;good.push("駐車場は公式確認")}
+ else if(ps==="multi")bad.push("駐車場は複数情報で確認（点数なし）");
+ else if(ps==="conflict")bad.push("駐車場は情報が食い違う（点数なし）");
+ else if(sp.id==="kishiwada-ichimonji"||sp.id==="iwaya")bad.push("駐車場は一部未確認（点数なし）");
  if(/レンタル竿|竿のレンタル|レンタルロッド/.test(sp.fee)){pts+=3;good.push("竿レンタルの案内あり")}
  if(sp.type==="mukogawa"||sp.type==="kishiwada"){pts-=6;bad.push("渡船を利用")}
  if(/テトラ|足場が悪/.test(sp.note)){pts-=4;bad.push("テトラ・足場に注意")}
  if(/^確認できていません/.test(sp.fee)||/^確認できていません/.test(sp.access)){pts-=3;bad.push("料金・アクセス未確認")}
  var ts=toiletStatus(sp);
- if(ts==="cond")bad.push("トイレは条件あり");
+ if(ts==="multi")bad.push("トイレは複数情報で確認");
+ else if(ts==="official"&&TOILET_CONDITION[sp.id])bad.push("トイレは条件あり");
  else if(ts==="none")bad.push("トイレなし");
  else if(ts==="unknown")bad.push("トイレ未確認");
  return{pts:pts,good:good,bad:bad};
@@ -5583,8 +5587,9 @@ function renderCatch(){
    時間・料金は2027年1月1日に26か所全部を調べ直し、確認できた分を反映した。
    ネットの複数情報で確認した分は「複数情報。現地表示を優先」と付けた。
    未確認のままなのは、淀川河口（伝法付近）・須磨海岸の公式の時間・料金、
-   岡田浦漁港の駐車（無料と関係者以外禁止が食い違う）、岩屋漁港の駐車金額、
-   岸和田一文字の最終引き上げ時刻、和歌山北港の開園時間の表記の食い違い。
+   岩屋漁港の駐車金額、岸和田一文字の最終引き上げ時刻など。
+   情報が食い違うのは、岡田浦漁港の駐車（無料と関係者以外禁止）、
+   ポートアイランド北公園の冬季の終了時刻、和歌山北港の開園時間の表記。
    判定ロジック・時間タイプは変更していない。 */
 var TOILET_INFO={
  cosmo:"緑地内に公衆トイレがあります（多目的トイレ・ベビーシートあり）",
@@ -5650,26 +5655,34 @@ var NEAREST_SHOP={
 function nearestShopText(s){
  return NEAREST_SHOP[s.id]||"未確認";
 }
-/* 時間の未確認は、公式案内がない・表記が食い違う・最終時刻が分からない場所。
-   複数情報・条件付きは公式確認とは分け、「複数情報・条件あり」と表示する。 */
+/* 一覧のバッジは「未確認：時間・料金」「食い違い：開園時間」の形で、
+   区分が未確認・情報が食い違う項目だけを出す。一部だけ未確認の項目
+   (試行期間の終了時期・駐車場の金額など)も項目名で出す。
+   最寄りの釣具店の距離の測り方は全か所で未確認のため一覧には出さず、
+   詳細の釣具店欄に書く。 */
 var TIME_UNCONFIRMED={denpo:1,sumabeach:1,"kishiwada-ichimonji":1,"waka-kitako":1};
-function facilityUnconfirmed(s){
- var list=[];
- if(facilityLevelOf(s,"time")==="unknown")list.push("時間");
- if(facilityLevelOf(s,"fee")==="unknown")list.push("料金");
- if(facilityLevelOf(s,"access")==="unknown")list.push("アクセス");
- if(facilityLevelOf(s,"toilet")==="unknown")list.push("トイレ");
- if(facilityLevelOf(s,"parking")==="unknown")list.push("駐車場");
- if(s.id==="okadaura")list.push("駐車場（情報が食い違い）");
- if(s.id==="iwaya")list.push("駐車場の金額");
- if(s.id==="kishiwada-ichimonji")list.push("港側の駐車・最終引き上げ時刻");
- if(s.id==="ashiyahama")list.push("試行期間の終了時期");
- if(s.id==="portisland")list.push("利用時間の表記の食い違い");
- if(s.id==="waka-kitako")list.push("開園時間の表記の食い違い");
- return list;
+function facilityListBadges(s){
+ var unknown=[],conflict=[];
+ var labels={time:"時間",fee:"料金",access:"アクセス",toilet:"トイレ",parking:"駐車場"};
+ ["time","fee","access","toilet","parking"].forEach(function(key){
+  var lv=facilityLevelOf(s,key),label=labels[key];
+  if(s.id==="kishiwada-ichimonji"&&key==="time")label="最終引き上げ時刻";
+  if(s.id==="kishiwada-ichimonji"&&key==="parking")label="港側の駐車";
+  if(s.id==="iwaya"&&key==="parking")label="駐車場の金額";
+  if(s.id==="portisland"&&key==="time")label="利用時間";
+  if(s.id==="waka-kitako"&&key==="time")label="開園時間";
+  if(lv==="unknown")unknown.push(label);
+  else if(lv==="conflict")conflict.push(label);
+ });
+ if(s.id==="ashiyahama")unknown.push("試行期間の終了時期");
+ if(s.id==="sumabeach")unknown.push("期間外のトイレ");
+ var html="";
+ if(unknown.length)html+=" <span class='warn-badge'>未確認："+unknown.join("・")+"</span>";
+ if(conflict.length)html+=" <span class='warn-badge'>食い違い："+conflict.join("・")+"</span>";
+ return html;
 }
 function facilityLevel(s,label){
- if(label==="最寄りの釣具店")return"cond";
+ if(label==="最寄りの釣具店")return"multi";
  var key=label==="時間"?"time":label==="料金"?"fee":label==="アクセス"?"access":label==="トイレ"?"toilet":"parking";
  return facilityLevelOf(s,key);
 }
@@ -5677,7 +5690,8 @@ function facilityBadge(s,label){
  var lv=facilityLevel(s,label);
  if(lv==="none")return" <span class='ok-badge'>公式確認（なし）</span>";
  if(lv==="unknown")return" <span class='warn-badge'>未確認</span>";
- if(lv==="cond")return" <span class='cond-badge'>複数情報・条件あり</span>";
+ if(lv==="conflict")return" <span class='warn-badge'>情報が食い違う</span>";
+ if(lv==="multi")return" <span class='multi-badge'>複数情報で確認</span>";
  return" <span class='ok-badge'>公式確認</span>";
 }
 function facilityDetail(s,ds){
@@ -5703,15 +5717,13 @@ function renderFacility(){
  var ds=state.date,s=spot();
  var checkedAge=daysBetween(FACILITY_CHECKED,todayStr());
  var unconfirmed=SPOTS.filter(function(x){return x.fee.indexOf("確認できていません")===0||x.access.indexOf("確認できていません")===0}).length;
- var html="<p class='sec-sub'>"+fmtYmd(FACILITY_CHECKED)+"確認。現地の表示・管理者の案内が優先です。一覧の「主な未確認」は時間・料金・駐車場などの主な項目です（最寄りの釣具店の距離の測り方は全か所で未確認）。場所名をタップすると詳細がここに開きます。</p>";
+ var html="<p class='sec-sub'>"+fmtYmd(FACILITY_CHECKED)+"確認。現地の表示・管理者の案内が優先です。バッジは「公式確認」「複数情報で確認」「情報が食い違う」「未確認」の4つで、門の時間などの条件は本文に書いています。場所名をタップすると詳細がここに開きます。</p>";
  html+="<div id='facilityDetail' class='facility-detail' tabindex='-1'>"+facilityDetail(s,ds)+
   (facilityReturnY!==null?"<button type='button' class='btn' id='facilityReturnBtn'>← 一覧に戻る</button>":"")+"</div>";
  html+=AREAS.map(function(a){
   return "<h3>"+a+"</h3>"+SPOTS.filter(function(x){return x.area===a}).map(function(x){
    var closed=closedReason(x,ds);
-   var badge=x.type==="nofish"?" <span class='bad-badge'>釣り禁止</span>":
-             facilityUnconfirmed(x).length?" <span class='warn-badge'>主な未確認："+facilityUnconfirmed(x).join("・")+"</span>":
-             "";
+   var badge=x.type==="nofish"?" <span class='bad-badge'>釣り禁止</span>":facilityListBadges(x);
    return "<button type='button' class='rowbtn"+(x.id===state.spotId?" on":"")+"' data-facility-pick='"+x.id+"' aria-pressed='"+(x.id===state.spotId)+"' aria-label='"+esc(x.name)+"の施設詳細を開く'>"+
     "<span class='row-name'>"+esc(x.name)+badge+(isFamily()?"<small>設備の目安："+esc(easeText(x))+"</small>":"")+"</span>"+
     "<span class='row-mark'>"+(x.type==="nofish"?"判定の対象外":closed?"<span class='bad-badge'>休園日</span>":x.type==="open"?(x.judgeHours?"判定は"+x.judgeHours[0]+"〜"+(x.judgeHours[1]-1)+"時台で計算":"判定は24時間で計算"):facilityTimeLabel(x,ds))+"</span><span class='row-mark' style='min-width:1em'>›</span></button>";
@@ -6199,20 +6211,21 @@ function ccMarkHtml(j){
  return "<b class='"+j.cls+"'>"+ccEsc(j.mark)+"</b> "+ccEsc(j.label)+
   (j.isClosed?"":" "+ccEsc(scoreLabel(j,true)));
 }
-function ccToiletConfirmed(s){return toiletStatus(s)==="ok"}
+function ccToiletConfirmed(s){return toiletStatus(s)==="official"}
 function ccToiletStatus(s){
  var ts=toiletStatus(s);
- if(ts==="ok")return "トイレ確認済み";
- if(ts==="cond")return "トイレは条件あり（"+toiletText(s)+"）";
+ if(ts==="official")return TOILET_CONDITION[s.id]?"トイレは公式確認（"+toiletText(s)+"）":"トイレは公式確認";
+ if(ts==="multi")return "トイレは複数情報で確認（"+toiletText(s)+"）";
  if(ts==="none")return "トイレなし（公式に明記）";
  return "トイレ未確認";
 }
 function ccParkingStatus(s){
  var ps=parkingStatus(s);
- if(ps==="ok")return "駐車場の案内あり";
- if(ps==="cond")return s.id==="okadaura"?"駐車場は情報が食い違っています":
-  s.id==="kishiwada-ichimonji"?"送迎用駐車場は無料（港側の駐車は未確認）":
-  (s.id==="marinacity"||s.id==="shimotsu")?"駐車場あり（料金は複数情報）":"駐車場はありますが金額未確認";
+ if(ps==="official")return "駐車場は公式確認";
+ if(ps==="conflict")return "駐車場は情報が食い違っています";
+ if(ps==="multi")return "駐車場あり（料金は複数情報で確認）";
+ if(s.id==="kishiwada-ichimonji")return "送迎用駐車場は無料（港側の駐車は未確認）";
+ if(s.id==="iwaya")return "駐車場はありますが金額は未確認";
  return "駐車場未確認";
 }
 /* 結果カードの要点1行。判定記号・点数、トイレ、駐車場、狙える魚を、
@@ -6230,8 +6243,8 @@ function ccSummaryHtml(s,ds){
    j.cert&&j.cert.level==="part"?"暫定":"")+j.score+
   (j.rangeHigh>j.rangeLow?"（"+j.rangeLow+"〜"+j.rangeHigh+"）":"")+"点";
  var ts=toiletStatus(s),ps=parkingStatus(s);
- var toilet=ts==="ok"?"トイレ○":ts==="cond"?"トイレ△":ts==="none"?"トイレ×":"トイレ？";
- var parking=ps==="ok"?"駐車○":ps==="cond"?"駐車△":"駐車？";
+ var toilet=ts==="official"?(TOILET_CONDITION[s.id]?"トイレ△":"トイレ○"):ts==="multi"?"トイレ△":ts==="none"?"トイレ×":"トイレ？";
+ var parking=ps==="official"?"駐車○":(ps==="multi"||ps==="conflict"||s.id==="kishiwada-ichimonji"||s.id==="iwaya")?"駐車△":"駐車？";
  var full=jpDate(date)+" "+j.mark+" "+(j.isClosed?j.label:scoreLabel(j,true))+"、"+
   ccToiletStatus(s)+"、"+ccParkingStatus(s)+"、狙える魚："+
   (fish.length?fish.join("・"):"時期の目安なし");
@@ -6334,11 +6347,11 @@ function ccAnswerFamily(){
  return html;
 }
 function ccAnswerToilet(){
- var confirmed=SPOTS.filter(function(s){return toiletStatus(s)==="ok"});
- var conditional=SPOTS.filter(function(s){return toiletStatus(s)==="cond"});
+ var confirmed=SPOTS.filter(function(s){return toiletStatus(s)==="official"});
+ var multi=SPOTS.filter(function(s){return toiletStatus(s)==="multi"});
  var unconfirmed=SPOTS.filter(function(s){return toiletStatus(s)==="unknown"}).length;
- var html="<p>トイレが確認できている場所です（"+ccEsc(fmtYmd(FACILITY_CHECKED))+
-  "確認）。ネットで確認した場所は「トイレあり（現地表示を優先）」と付けています。場所をタップすると施設情報へ移動します。</p>";
+ var html="<p>トイレが公式確認の場所です（"+ccEsc(fmtYmd(FACILITY_CHECKED))+
+  "確認）。期間限定・門の時間などの条件は各行に書いています。場所をタップすると施設情報へ移動します。</p>";
  AREAS.forEach(function(area){
   var list=confirmed.filter(function(s){return s.area===area});
   if(!list.length)return;
@@ -6346,8 +6359,8 @@ function ccAnswerToilet(){
    return ccRow(s,ccEsc(toiletText(s)),"facility",state.date);
   }).join("");
  });
- if(conditional.length){
-  html+="<h3 class='cc-h'>条件付きでトイレがある場所</h3>"+conditional.map(function(s){
+ if(multi.length){
+  html+="<h3 class='cc-h'>複数情報で確認した場所</h3>"+multi.map(function(s){
    return ccRow(s,ccEsc(toiletText(s)),"facility",state.date);
   }).join("");
  }
@@ -6358,18 +6371,18 @@ function ccAnswerToilet(){
 function ccAnswerOpen24(){
  var spots=SPOTS.filter(function(s){return s.type==="open24"});
  var official=spots.filter(function(s){return facilityLevel(s,"時間")==="official"});
- var cond=spots.filter(function(s){return facilityLevel(s,"時間")==="cond"});
+ var multi=spots.filter(function(s){return facilityLevel(s,"時間")==="multi"});
  var judged=spots.filter(function(s){return facilityLevel(s,"時間")==="unknown"});
- var html="<p>24時間利用できる案内がある場所です（公式確認"+official.length+"か所・複数情報／条件あり"+cond.length+"か所・判定のみ"+judged.length+"か所）。釣り可能な範囲や門の時間など条件は各行に付けました。</p>"+ccFacilityFreshNote();
+ var html="<p>24時間利用できる案内がある場所です（公式確認"+official.length+"か所・複数情報で確認"+multi.length+"か所・未確認"+judged.length+"か所）。釣り可能な範囲や門の時間など条件は各行に書いています。</p>"+ccFacilityFreshNote();
  if(official.length)html+="<h3 class='cc-h'>公式確認</h3>"+official.map(function(s){
   return ccRow(s,"24時間・"+ccEsc(s.note.split("。")[0])+"・"+ccEsc(ccToiletStatus(s)),"facility",state.date);
  }).join("");
- if(cond.length)html+="<h3 class='cc-h'>複数情報・条件あり</h3>"+cond.map(function(s){
-  return ccRow(s,"24時間（複数情報）・"+ccEsc(s.note.split("。")[0])+"・"+ccEsc(ccToiletStatus(s)),"facility",state.date);
+ if(multi.length)html+="<h3 class='cc-h'>複数情報で確認</h3>"+multi.map(function(s){
+  return ccRow(s,"24時間（複数情報で確認）・"+ccEsc(s.note.split("。")[0])+"・"+ccEsc(ccToiletStatus(s)),"facility",state.date);
  }).join("");
  if(judged.length){
-  html+="<h3 class='cc-h'>24時間として判定している場所</h3>"+
-   "<p class='cc-note'>利用時間は公式案内で未確認です。現地の表示・管理者の案内が優先です。</p>"+
+  html+="<h3 class='cc-h'>未確認（24時間として判定）</h3>"+
+   "<p class='cc-note'>利用時間は未確認です。現地の表示・管理者の案内が優先です。</p>"+
    judged.map(function(s){
     return ccRow(s,"24時間として判定（利用時間は未確認）・"+ccEsc(ccToiletStatus(s)),"facility",state.date);
    }).join("");
@@ -6481,21 +6494,27 @@ function ccAnswerFree(){
  return html+"<p class='cc-note'>複数情報で確認した場所は施設情報のバッジで示しています。</p>";
 }
 function ccAnswerParking(){
- var ok=SPOTS.filter(function(s){return parkingStatus(s)==="ok"});
- var cond=SPOTS.filter(function(s){return parkingStatus(s)==="cond"});
- var unknown=SPOTS.filter(function(s){return parkingStatus(s)==="unknown"}).length;
- var html="<p>駐車場の案内が確認できている場所です（"+ok.length+"箇所）。料金や入出庫の時間は場所ごとに違います。</p>"+ccFacilityFreshNote();
+ var official=SPOTS.filter(function(s){return parkingStatus(s)==="official"});
+ var multi=SPOTS.filter(function(s){return parkingStatus(s)==="multi"});
+ var conflict=SPOTS.filter(function(s){return parkingStatus(s)==="conflict"});
+ var unknown=SPOTS.filter(function(s){return parkingStatus(s)==="unknown"});
+ var html="<p>駐車場が公式確認の場所です（"+official.length+"箇所）。料金や入出庫の時間は場所ごとに違います。</p>"+ccFacilityFreshNote();
  AREAS.forEach(function(area){
-  var spots=ok.filter(function(s){return s.area===area});
+  var spots=official.filter(function(s){return s.area===area});
   if(!spots.length)return;
   html+="<h3 class='cc-h'>"+ccEsc(area)+"</h3>"+spots.map(function(s){
    return ccRow(s,ccEsc(facilityTimeLabel(s,state.date))+ccClosedBadge(s,state.date),"facility",state.date);
   }).join("");
  });
- if(cond.length)html+="<h3 class='cc-h'>条件・食い違いあり</h3>"+cond.map(function(s){
+ if(multi.length)html+="<h3 class='cc-h'>複数情報で確認</h3>"+multi.map(function(s){
   return ccRow(s,ccEsc(ccParkingStatus(s))+"・"+ccEsc(facilityTimeLabel(s,state.date)),"facility",state.date);
  }).join("");
- if(unknown)html+="<p class='cc-note'>その他"+unknown+"箇所は駐車場未確認です。「ない」とは断定していません。</p>";
+ if(conflict.length)html+="<h3 class='cc-h'>情報が食い違う</h3>"+conflict.map(function(s){
+  return ccRow(s,ccEsc(ccParkingStatus(s))+"・"+ccEsc(facilityTimeLabel(s,state.date)),"facility",state.date);
+ }).join("");
+ if(unknown.length)html+="<h3 class='cc-h'>未確認</h3>"+unknown.map(function(s){
+  return ccRow(s,ccEsc(ccParkingStatus(s))+"・"+ccEsc(facilityTimeLabel(s,state.date)),"facility",state.date);
+ }).join("")+"<p class='cc-note'>「駐車場がない」とは断定していません。</p>";
  return html;
 }
 function ccAnswerShop(){
