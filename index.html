@@ -551,7 +551,7 @@ html{overscroll-behavior-y:none}
 <li>潮位・降水確率・警報注意報：気象庁を加工。潮位は2027年12月31日まで収録（2028年分は発表後に取得。未取得の日は点数の幅に含めます）。推算値で、船舶の運航や安全判断には使えません。潮回りは1日ずれる場合があります。警報・注意報は当日の発表分のみ確認できます。</li>
 <li>潮の流れ：海上保安庁「<a href="https://www1.kaiho.mlit.go.jp/KAN5/tyouryuu/tyouryuu.html" target="_blank" rel="noopener">潮汐・潮流情報</a>」を加工（2028年1月1日まで、アジュール舞子・平磯海づり公園のみ）。ほかの場所は点数に入れていません。</li>
 <li>天気・風・雨・波：MET Norway／ECMWF Open Data（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）、気象庁、Copernicus Marineを加工。「推定」は前後6時間以内の発表値から補った値、「未確認」「データなし」は取得できていない意味です。不足分は点数の幅に含めます。</li>
-<li>水温：Generated using E.U. Copernicus Marine Service Information（DOI: 10.48670/moi-00016／00017）を加工。実データがない日は時期推定と明記します。</li>
+<li>水温：Generated using E.U. Copernicus Marine Service Information（DOI: 10.48670/moi-00016／00017／00021）を加工。実データがない日は、代表点ごとに過去10年（2016〜2025年）の同日±3日平均から作った平年値に、直近の実データの平年との差を先の日ほど小さくして足した推定値を「推定○℃（目安○〜○℃）」と幅付きで明記します。目安の幅は過去10年のばらつきです。平年値が用意できない地点は時期推定と明記します。</li>
 <li>位置情報は使わず、選択した釣り場のみ端末に保存します。アクセス集計にGoogle Analyticsを使います。</li>
 </ul>
 <p class="note">参考：<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=OS" target="_blank" rel="noopener">気象庁 潮位表・大阪</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=KB" target="_blank" rel="noopener">神戸</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=AK" target="_blank" rel="noopener">明石</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=J2" target="_blank" rel="noopener">岸和田</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=WY" target="_blank" rel="noopener">和歌山</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=AM" target="_blank" rel="noopener">尼崎</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=J5" target="_blank" rel="noopener">西宮</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=KK" target="_blank" rel="noopener">関空島</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=TN" target="_blank" rel="noopener">淡輪</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=Z9" target="_blank" rel="noopener">海南</a>／<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=H1" target="_blank" rel="noopener">下津</a>／<a href="https://www.pref.osaka.lg.jp/o120130/suisan/ru-ru/kuiki.html" target="_blank" rel="noopener">大阪府 採捕禁止区域</a>／<a href="https://amagasaki-uoturikouen.com/guide.html" target="_blank" rel="noopener">尼崎市立魚つり公園</a>／<a href="https://www.city.kobe.lg.jp/a38702/049407250020.html" target="_blank" rel="noopener">神戸市 ポートアイランド北公園</a>／<a href="https://www.yumebutai.co.jp/wp/wp-content/themes/yumebutai/images/map/pdf/202601_tubasakou_riyou.pdf" target="_blank" rel="noopener">淡路交流の翼港ご利用について</a>／<a href="https://www.city.ashiya.lg.jp/gairoju/minamniryokuchi.html" target="_blank" rel="noopener">芦屋市 南芦屋浜・南護岸の利用時間</a>／<a href="https://www.city.kobe.lg.jp/a46366/kanko/leisure/suma_beach/index.html" target="_blank" rel="noopener">神戸市 須磨海岸</a>／<a href="https://www.city.kobe.lg.jp/a46366/kanko/leisure/suma_beach/sumakouhou/index.html" target="_blank" rel="noopener">神戸市 須磨海岸の利用ルール・マナー</a>／<a href="https://www.city.kobe.lg.jp/a42810/kouwanshisetu/tachiirikinnshi.html" target="_blank" rel="noopener">神戸市 港湾施設の使用と立入り</a>／<a href="https://www.pref.osaka.lg.jp/o120130/suisan/ru-ru/anzen.html" target="_blank" rel="noopener">大阪府 遊漁のルール</a>／<a href="http://kishiwadatosen.com/" target="_blank" rel="noopener">岸和田渡船 公式（出船状況・予約）</a>／<a href="https://www.city.akashi.lg.jp/doboku/kaigan_ka/shisetsu/koen-sports/kaigan/ookurakaigantyuushazyou.html" target="_blank" rel="noopener">明石市 大蔵海岸駐車場</a></p>
@@ -1211,7 +1211,7 @@ function forecastStatusText(){
  var waveText=waveState.status==="loading"?"波を読み込んでいます…":
   "波は"+waveCoverageText()+"。"+(waveState.status!=="live"?"取れていない日・時間は点数の幅に含めています。":"");
  var waterText=waterState.status==="loading"?"水温を読み込んでいます…":
-  "水温の実データは"+waterCoverageText()+"。以降は時期推定です。";
+  "水温の実データは"+waterCoverageText()+"。以降は過去10年の平年値からの推定です。";
  var tideCov=tideCoverage();
  var tideText="潮位は"+(tideCov.some?coverageText(tideCov):"取得できていません")+"（気象庁）。潮の流れは2028年1月1日まで（2か所のみ）。降水確率は"+popCoverageText()+"。警報・注意報は当日の発表分のみ確認できます。";
  return head+ecmwfStatusText()+waveText+waterText+tideText+warningStatusText();
@@ -2077,10 +2077,10 @@ function waterFor(sp,dateStr){
  var v=byDate?byDate[dateStr]:undefined;
  return (v===undefined||v===null)?null:v;
 }
-/* 水温が取れていない日は、時期の目安(時期推定)で補う。
-   月半ばの大阪湾の目安を日ごとに滑らかにつなぎ、湾口側の地点は
-   冬ほど高めにずらす。水温がある日はそちらを優先する。
-   時期推定の点数は実測の帯より緩やかに変え、切り替えの段差を抑える。 */
+/* 水温が取れていない日は、過去10年の平年値(WATER_CLIM)から推定する。
+   平年値が用意できない地点だけ、月半ばの大阪湾の目安(時期推定)で補う。
+   水温がある日はそちらを優先する。
+   推定の点数は実測の帯より緩やかに変え、切り替えの段差を抑える。 */
 var SEASON_WATER=[10.5,10,11.5,14.5,18.5,23,27.5,29,27,23,18,12.5];
 var SEASON_WATER_OFFSET={"大阪":0,"岸和田":1,"神戸":3,"明石":3,"和歌山":3.5};
 function seasonWaterTemp(sp,dateStr){
@@ -2107,18 +2107,182 @@ function seasonWaterPts(temp){
  }
  return pts[pts.length-1][1];
 }
-/* 直近の水温があれば、そのずれを少しずつ薄めながら時期推定に寄せる。
-   水温のある日からない日へ切り替わるときの段差を抑えるため。 */
-function waterEstimateFor(sp,dateStr){
- var est=seasonWaterTemp(sp,dateStr);
- for(var gap=1;gap<=10;gap++){
+/* 水温の平年値(代表点ごと・366日分。1月1日から、うるう年は2月29日を含む並び)。
+   Copernicus Marine 再解析 GLOBAL_MULTIYEAR_PHY_001_030(GLORYS12、表層)の
+   2016〜2025年の各日±3日平均を10年分平均したもの。sdは年ごとの±3日平均の
+   ばらつき(標準偏差)で、表示の目安の幅に使う。
+   再解析と現在の予報(GLOBAL_ANALYSISFORECAST_PHY_001_024)は地点・時期で
+   水準がずれるため、両方ある2022年6月〜2026年11月の差(同日±15日で平均)を
+   差し引いて、予報と同じ水準にそろえてある。2027年1月2日集計。 */
+var WATER_CLIM={
+"大阪":{mean:[10.6,10.6,10.5,10.5,10.4,10.3,10.2,10.1,9.9,9.8,9.7,9.6,9.5,9.4,9.3,9.2,9.2,9.1,9.1,9.1,9.1,9.0,9.0,9.0,8.9,8.9,8.8,8.8,8.8,8.8,8.8,
+  8.8,8.7,8.7,8.6,8.6,8.6,8.5,8.5,8.5,8.5,8.5,8.6,8.6,8.7,8.7,8.7,8.7,8.7,8.7,8.7,8.7,8.8,8.8,8.8,8.8,8.9,8.9,9.0,9.0,9.0,9.2,
+  9.3,9.3,9.4,9.5,9.6,9.7,9.8,9.9,10.0,10.1,10.2,10.3,10.4,10.5,10.7,10.8,10.9,11.0,11.1,11.3,11.4,11.5,11.7,11.9,12.0,12.2,12.4,12.6,12.7,12.8,12.9,
+  13.0,13.2,13.3,13.4,13.6,13.7,13.8,13.9,14.0,14.1,14.2,14.3,14.4,14.6,14.8,14.9,15.1,15.4,15.5,15.7,15.9,16.0,16.1,16.1,16.2,16.3,16.5,16.6,16.7,16.9,17.1,
+  17.3,17.4,17.6,17.7,17.8,17.9,18.0,18.2,18.3,18.5,18.7,18.9,19.1,19.3,19.4,19.6,19.8,19.9,20.1,20.3,20.4,20.6,20.7,20.8,20.9,21.0,21.1,21.2,21.3,21.4,21.5,
+  21.6,21.7,21.8,21.9,22.1,22.2,22.3,22.5,22.6,22.7,22.8,23.0,23.1,23.3,23.4,23.6,23.7,23.8,24.0,24.2,24.3,24.5,24.7,24.9,25.1,25.3,25.5,25.7,25.9,26.1,26.2,
+  26.4,26.6,26.7,26.9,27.0,27.1,27.2,27.2,27.3,27.4,27.5,27.6,27.8,27.9,28.1,28.3,28.5,28.6,28.8,28.9,29.1,29.2,29.3,29.5,29.6,29.7,29.8,29.9,30.0,30.0,30.1,
+  30.1,30.0,30.0,29.9,29.8,29.7,29.7,29.6,29.5,29.4,29.3,29.3,29.2,29.2,29.2,29.3,29.3,29.3,29.4,29.5,29.5,29.5,29.5,29.5,29.4,29.3,29.2,29.1,29.0,28.9,28.8,
+  28.7,28.6,28.5,28.5,28.4,28.3,28.2,28.1,28.0,27.9,27.8,27.7,27.6,27.5,27.3,27.1,26.9,26.8,26.6,26.4,26.3,26.2,26.0,25.9,25.8,25.6,25.5,25.3,25.1,24.9,24.7,
+  24.5,24.3,24.2,24.0,23.9,23.7,23.6,23.5,23.3,23.2,23.0,22.8,22.6,22.3,22.1,21.8,21.6,21.4,21.2,21.0,20.9,20.7,20.5,20.4,20.2,20.1,19.9,19.8,19.8,19.7,19.6,
+  19.4,19.3,19.1,19.0,18.8,18.6,18.4,18.2,18.0,17.8,17.7,17.5,17.3,17.1,16.9,16.8,16.6,16.4,16.3,16.1,15.9,15.8,15.5,15.3,15.1,14.9,14.7,14.5,14.3,14.1,13.9,
+  13.8,13.7,13.6,13.6,13.5,13.4,13.2,13.0,12.8,12.6,12.4,12.2,12.0,11.8,11.7,11.6,11.4,11.3,11.2,11.0,10.9,10.8,10.7,10.6,10.5],
+ sd:[1.0,1.0,1.1,1.1,1.0,1.1,1.1,1.1,1.2,1.2,1.2,1.2,1.2,1.1,1.0,1.0,0.9,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.8,0.9,0.9,0.9,0.9,0.9,0.9,
+  0.9,0.9,0.8,0.8,0.9,0.9,1.0,1.0,1.1,1.1,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.1,1.1,1.1,1.0,1.0,1.0,1.0,1.0,0.9,0.9,
+  0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.7,0.6,0.6,0.6,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.9,0.9,
+  1.0,0.9,0.9,0.7,0.6,0.5,0.5,0.5,0.6,0.7,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.8,0.8,0.7,0.7,0.7,
+  0.7,0.6,0.6,0.6,0.5,0.5,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.7,0.7,0.7,0.7,0.7,0.7,0.7,
+  0.7,0.7,0.7,0.6,0.6,0.6,0.6,0.7,0.7,0.8,0.9,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.9,0.9,0.9,0.9,0.9,1.0,1.0,1.1,1.1,1.1,1.2,1.2,
+  1.2,1.3,1.3,1.3,1.3,1.3,1.3,1.2,1.2,1.1,1.0,1.0,0.9,0.9,0.9,0.9,0.9,0.9,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.9,0.9,0.9,0.8,0.8,0.8,
+  0.8,0.7,0.7,0.6,0.6,0.6,0.6,0.6,0.6,0.7,0.8,0.9,1.0,1.1,1.1,1.1,1.2,1.1,1.1,1.0,1.0,0.9,0.9,0.9,1.0,1.0,1.1,1.1,1.1,1.2,1.2,
+  1.2,1.2,1.1,1.1,1.2,1.2,1.2,1.2,1.2,1.3,1.3,1.3,1.4,1.4,1.4,1.3,1.3,1.2,1.2,1.1,1.0,1.0,1.0,0.9,0.9,0.9,0.9,0.9,0.9,0.8,0.8,
+  0.8,0.8,0.8,0.9,0.9,1.0,1.0,1.1,1.1,1.2,1.2,1.2,1.1,1.0,0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.9,0.9,0.9,0.9,1.0,0.9,0.9,0.8,
+  0.7,0.6,0.5,0.5,0.4,0.4,0.5,0.5,0.6,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.9,0.9,0.9,0.9,
+  0.8,0.7,0.7,0.7,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.7,0.8,0.9,0.9,1.0,1.0,1.1,1.1,1.0,1.0,0.9,0.9,0.9,0.9]},
+"神戸":{mean:[13.6,13.4,13.3,13.2,13.1,12.9,12.8,12.7,12.5,12.3,12.1,11.9,11.7,11.6,11.5,11.4,11.3,11.3,11.2,11.2,11.2,11.1,11.1,11.1,11.0,11.0,11.0,10.9,10.9,10.8,10.8,
+  10.7,10.7,10.6,10.5,10.4,10.4,10.3,10.2,10.2,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.0,10.0,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,10.0,10.0,
+  10.1,10.1,10.2,10.2,10.3,10.4,10.4,10.4,10.5,10.5,10.6,10.6,10.7,10.7,10.8,10.8,10.9,10.9,11.0,11.0,11.0,11.1,11.2,11.3,11.4,11.5,11.5,11.6,11.7,11.8,11.8,
+  11.8,11.9,12.0,12.0,12.1,12.1,12.2,12.3,12.4,12.4,12.5,12.7,12.8,13.0,13.2,13.4,13.6,13.8,14.0,14.2,14.3,14.4,14.5,14.6,14.6,14.7,14.8,14.9,15.1,15.2,15.4,
+  15.6,15.7,15.8,16.0,16.1,16.2,16.3,16.5,16.6,16.8,17.0,17.2,17.4,17.5,17.6,17.8,18.0,18.2,18.3,18.5,18.7,18.8,19.0,19.1,19.2,19.3,19.4,19.5,19.5,19.6,19.7,
+  19.8,19.9,20.0,20.2,20.3,20.4,20.6,20.7,20.9,21.0,21.1,21.3,21.4,21.6,21.7,21.8,22.0,22.1,22.2,22.4,22.5,22.7,22.9,23.0,23.2,23.4,23.6,23.8,23.9,24.1,24.3,
+  24.5,24.7,24.8,25.0,25.1,25.2,25.3,25.4,25.4,25.5,25.6,25.7,25.8,26.0,26.2,26.3,26.5,26.7,26.8,27.0,27.1,27.2,27.4,27.5,27.7,27.8,27.9,28.0,28.1,28.2,28.3,
+  28.2,28.2,28.2,28.1,28.1,28.0,28.0,27.9,27.9,27.9,27.8,27.8,27.8,27.8,27.8,27.9,27.9,28.0,28.0,28.1,28.1,28.1,28.1,28.1,28.1,28.0,27.9,27.8,27.8,27.7,27.6,
+  27.5,27.5,27.4,27.4,27.4,27.3,27.2,27.2,27.1,27.0,26.9,26.9,26.8,26.7,26.6,26.4,26.3,26.2,26.1,25.9,25.8,25.7,25.6,25.6,25.5,25.4,25.2,25.1,25.0,24.9,24.7,
+  24.6,24.5,24.4,24.3,24.2,24.1,24.0,23.9,23.8,23.6,23.5,23.4,23.2,23.1,23.0,22.8,22.7,22.5,22.4,22.3,22.1,22.0,21.9,21.8,21.7,21.6,21.5,21.4,21.3,21.2,21.2,
+  21.1,21.0,20.9,20.8,20.7,20.6,20.5,20.3,20.2,20.1,19.9,19.8,19.6,19.5,19.4,19.3,19.2,19.1,18.9,18.8,18.7,18.5,18.4,18.2,18.1,17.9,17.8,17.6,17.5,17.4,17.2,
+  17.1,17.0,16.8,16.7,16.6,16.4,16.3,16.1,16.0,15.8,15.6,15.4,15.2,15.1,14.9,14.7,14.6,14.4,14.3,14.1,14.0,13.9,13.8,13.7,13.5],
+ sd:[1.0,1.0,0.9,0.9,0.9,0.9,0.9,1.0,1.0,1.1,1.1,1.1,1.1,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.9,0.9,0.9,
+  1.0,1.0,1.0,1.0,1.1,1.1,1.2,1.2,1.3,1.4,1.4,1.4,1.5,1.5,1.5,1.5,1.5,1.4,1.4,1.4,1.4,1.4,1.3,1.3,1.2,1.2,1.2,1.1,1.1,1.1,1.0,
+  1.0,1.0,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.8,0.8,0.7,0.7,0.6,0.6,0.6,0.6,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.7,0.7,0.8,0.8,
+  0.9,0.8,0.8,0.7,0.7,0.7,0.8,0.9,1.0,1.1,1.1,1.2,1.2,1.2,1.2,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.0,1.0,0.9,0.8,
+  0.8,0.8,0.8,0.7,0.7,0.6,0.6,0.5,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.7,0.7,0.7,0.7,0.7,0.7,
+  0.7,0.7,0.6,0.6,0.5,0.5,0.5,0.6,0.6,0.7,0.8,0.8,0.8,0.9,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.9,1.0,1.0,1.0,1.0,1.1,1.1,
+  1.1,1.2,1.3,1.3,1.3,1.3,1.3,1.2,1.1,1.0,0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.9,0.8,0.8,0.8,0.7,0.7,0.6,0.6,0.6,0.6,0.6,
+  0.6,0.6,0.6,0.5,0.5,0.4,0.5,0.5,0.5,0.6,0.7,0.8,0.9,0.9,1.0,1.1,1.1,1.1,1.0,1.0,0.9,0.8,0.8,0.8,0.8,0.9,0.9,0.9,0.9,0.9,0.9,
+  1.0,1.0,1.0,1.0,1.0,1.1,1.1,1.1,1.1,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.1,1.1,1.0,1.0,0.9,0.9,0.8,0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.7,
+  0.6,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.9,0.9,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,
+  0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.7,0.7,0.7,0.6,0.6,0.6,0.6,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.8,0.9,0.9,0.9,0.9,0.8,
+  0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.6,0.6,0.6,0.6,0.6,0.6,0.7,0.8,0.8,0.9,0.9,0.9,1.0,1.0,1.0,1.0,1.0,1.0]},
+"明石":{mean:[13.6,13.4,13.3,13.2,13.1,12.9,12.8,12.6,12.5,12.3,12.1,12.0,11.9,11.8,11.8,11.7,11.7,11.7,11.7,11.6,11.6,11.5,11.5,11.4,11.3,11.3,11.2,11.1,11.1,11.0,10.9,
+  10.9,10.8,10.7,10.6,10.6,10.5,10.4,10.4,10.4,10.4,10.4,10.4,10.4,10.4,10.3,10.3,10.3,10.2,10.2,10.1,10.1,10.1,10.1,10.0,10.0,10.0,10.0,10.1,10.1,10.1,10.2,
+  10.2,10.3,10.3,10.4,10.4,10.5,10.6,10.6,10.6,10.6,10.7,10.7,10.7,10.7,10.7,10.8,10.8,10.9,10.9,10.9,10.9,11.0,11.0,11.1,11.2,11.3,11.4,11.5,11.6,11.7,11.7,
+  11.8,11.9,11.9,11.9,12.0,12.0,12.1,12.2,12.3,12.3,12.5,12.6,12.7,12.9,13.1,13.2,13.4,13.6,13.8,14.0,14.2,14.3,14.4,14.5,14.6,14.7,14.8,14.9,15.0,15.1,15.3,
+  15.4,15.5,15.6,15.8,15.9,16.1,16.2,16.4,16.6,16.7,16.9,17.1,17.3,17.4,17.6,17.8,17.9,18.1,18.3,18.4,18.6,18.8,18.9,19.1,19.2,19.3,19.4,19.5,19.6,19.7,19.7,
+  19.9,20.0,20.1,20.3,20.4,20.5,20.7,20.8,20.9,21.0,21.2,21.4,21.5,21.7,21.8,21.9,22.1,22.2,22.3,22.5,22.6,22.7,22.9,23.1,23.3,23.4,23.6,23.8,24.0,24.1,24.3,
+  24.5,24.7,24.8,25.0,25.1,25.2,25.3,25.4,25.5,25.6,25.6,25.7,25.8,26.0,26.2,26.4,26.6,26.8,26.9,27.1,27.2,27.3,27.5,27.6,27.8,27.9,28.0,28.1,28.3,28.4,28.4,
+  28.4,28.4,28.4,28.3,28.3,28.2,28.2,28.2,28.2,28.1,28.1,28.1,28.1,28.1,28.1,28.1,28.1,28.2,28.2,28.2,28.3,28.3,28.3,28.3,28.2,28.2,28.1,28.0,28.0,27.9,27.8,
+  27.8,27.7,27.6,27.6,27.6,27.5,27.4,27.3,27.2,27.1,27.1,27.0,26.9,26.8,26.7,26.6,26.5,26.4,26.2,26.1,26.0,25.9,25.8,25.8,25.7,25.5,25.4,25.3,25.2,25.0,24.9,
+  24.8,24.6,24.5,24.4,24.3,24.2,24.1,24.0,23.8,23.7,23.6,23.5,23.4,23.2,23.1,23.0,22.8,22.7,22.5,22.4,22.2,22.1,21.9,21.8,21.6,21.5,21.4,21.3,21.2,21.2,21.1,
+  21.1,21.1,21.0,21.0,20.9,20.7,20.6,20.5,20.3,20.2,20.1,20.0,19.8,19.7,19.6,19.5,19.4,19.3,19.2,19.0,18.9,18.7,18.6,18.4,18.3,18.2,18.0,17.9,17.7,17.6,17.4,
+  17.2,17.1,16.9,16.8,16.7,16.6,16.5,16.3,16.1,15.8,15.6,15.3,15.1,14.9,14.7,14.6,14.5,14.4,14.3,14.2,14.1,14.0,13.9,13.7,13.6],
+ sd:[1.1,1.0,0.9,0.9,0.9,0.9,1.0,1.1,1.1,1.1,1.1,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.9,0.9,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,
+  1.0,1.1,1.1,1.2,1.3,1.3,1.4,1.4,1.5,1.5,1.6,1.6,1.6,1.6,1.6,1.5,1.5,1.5,1.4,1.4,1.4,1.3,1.3,1.3,1.3,1.2,1.2,1.1,1.1,1.1,1.0,
+  0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.7,0.8,0.8,0.8,0.9,0.9,
+  0.9,0.9,0.8,0.8,0.8,0.9,0.9,1.0,1.1,1.2,1.2,1.3,1.3,1.4,1.4,1.3,1.3,1.3,1.3,1.3,1.3,1.3,1.4,1.3,1.3,1.2,1.2,1.1,1.0,1.0,0.9,
+  0.9,0.9,0.9,0.8,0.7,0.7,0.6,0.5,0.4,0.4,0.3,0.3,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.6,0.6,0.7,0.6,0.7,
+  0.6,0.6,0.6,0.6,0.5,0.5,0.5,0.5,0.6,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.7,0.8,0.9,0.9,1.0,1.0,1.0,1.1,
+  1.2,1.2,1.3,1.4,1.4,1.4,1.3,1.3,1.2,1.1,1.0,1.0,0.9,0.8,0.8,0.8,0.8,0.8,0.9,0.9,0.9,0.9,0.8,0.8,0.7,0.7,0.6,0.6,0.5,0.6,0.6,
+  0.6,0.6,0.6,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.7,0.8,0.9,0.9,1.0,1.0,1.1,1.1,1.0,0.9,0.9,0.8,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.9,0.9,
+  0.9,0.9,0.9,0.9,1.0,1.0,1.0,1.0,1.1,1.1,1.1,1.2,1.2,1.2,1.1,1.1,1.0,1.0,0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.7,
+  0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.9,0.9,0.9,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,
+  1.0,1.0,1.0,1.0,0.9,0.9,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.9,0.9,0.9,1.0,1.0,1.1,1.1,1.1,1.1,1.1,1.1,1.2,1.2,1.2,1.2,1.1,
+  1.1,1.0,1.0,1.0,0.9,0.9,0.8,0.8,0.8,0.7,0.8,0.9,1.0,1.0,1.1,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.1]},
+"岸和田":{mean:[11.6,11.6,11.5,11.4,11.3,11.2,11.2,11.1,11.0,10.8,10.7,10.6,10.4,10.3,10.2,10.1,10.1,10.0,10.0,9.9,9.9,9.8,9.7,9.6,9.6,9.5,9.4,9.4,9.3,9.3,9.3,
+  9.3,9.3,9.3,9.2,9.2,9.2,9.1,9.1,9.0,9.0,9.0,9.1,9.1,9.1,9.1,9.2,9.2,9.2,9.2,9.2,9.1,9.2,9.2,9.2,9.2,9.2,9.3,9.3,9.3,9.4,9.5,
+  9.6,9.7,9.7,9.8,9.9,10.0,10.0,10.1,10.2,10.3,10.3,10.4,10.5,10.6,10.7,10.9,11.0,11.1,11.2,11.3,11.4,11.5,11.6,11.7,11.8,11.9,12.0,12.1,12.2,12.3,12.4,
+  12.5,12.6,12.7,12.8,12.9,13.1,13.2,13.3,13.4,13.4,13.5,13.6,13.7,13.9,14.0,14.2,14.4,14.6,14.8,15.0,15.1,15.3,15.4,15.5,15.6,15.7,15.9,16.0,16.1,16.3,16.5,
+  16.7,16.8,17.0,17.1,17.3,17.4,17.5,17.7,17.8,18.0,18.1,18.3,18.4,18.6,18.7,18.9,19.1,19.3,19.5,19.6,19.8,20.0,20.1,20.3,20.4,20.5,20.5,20.6,20.7,20.8,20.9,
+  21.0,21.1,21.2,21.3,21.4,21.5,21.7,21.8,22.0,22.1,22.2,22.4,22.6,22.7,22.8,22.9,23.1,23.2,23.4,23.5,23.6,23.8,24.0,24.2,24.4,24.5,24.7,24.9,25.1,25.3,25.5,
+  25.7,25.8,26.0,26.1,26.3,26.4,26.5,26.5,26.6,26.7,26.9,27.0,27.1,27.3,27.4,27.6,27.8,27.9,28.1,28.2,28.3,28.4,28.6,28.7,28.8,28.9,29.0,29.1,29.2,29.3,29.3,
+  29.2,29.2,29.1,29.1,29.0,29.0,28.9,28.9,28.8,28.8,28.8,28.7,28.7,28.7,28.7,28.8,28.8,28.8,28.9,28.9,28.9,28.9,28.9,28.9,28.9,28.9,28.8,28.7,28.6,28.5,28.4,
+  28.3,28.2,28.1,28.1,28.0,28.0,27.9,27.8,27.8,27.7,27.6,27.5,27.4,27.3,27.2,27.0,26.9,26.7,26.6,26.4,26.3,26.2,26.1,26.0,25.9,25.7,25.6,25.5,25.3,25.1,24.9,
+  24.8,24.6,24.4,24.2,24.1,23.9,23.8,23.6,23.5,23.3,23.2,23.0,22.8,22.6,22.3,22.1,21.9,21.6,21.4,21.3,21.1,20.9,20.7,20.6,20.5,20.3,20.2,20.1,20.0,19.9,19.8,
+  19.7,19.6,19.5,19.4,19.2,19.1,18.9,18.7,18.6,18.4,18.2,18.1,17.9,17.7,17.6,17.4,17.2,17.0,16.9,16.8,16.6,16.4,16.3,16.1,15.9,15.8,15.6,15.4,15.2,14.9,14.8,
+  14.6,14.4,14.4,14.3,14.2,14.1,14.0,13.9,13.7,13.5,13.3,13.2,13.0,12.9,12.8,12.7,12.6,12.5,12.3,12.2,12.1,12.0,11.8,11.7,11.6],
+ sd:[1.0,1.1,1.1,1.1,1.1,1.2,1.2,1.1,1.1,1.2,1.1,1.1,1.0,1.0,1.0,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.9,1.0,1.0,1.0,1.0,0.9,
+  0.9,0.9,0.8,0.8,0.8,0.8,0.9,0.9,1.0,1.0,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.2,1.2,1.2,1.2,1.2,1.2,1.1,1.1,1.0,1.0,1.0,0.9,0.9,
+  0.9,0.9,0.8,0.9,0.9,0.9,0.9,0.9,0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.7,0.7,0.8,0.8,
+  0.9,0.9,0.9,0.9,0.9,0.9,1.0,1.1,1.2,1.2,1.3,1.3,1.2,1.2,1.2,1.1,1.0,1.0,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.7,0.7,
+  0.7,0.7,0.7,0.8,0.7,0.7,0.6,0.6,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.7,0.7,0.7,0.8,0.8,0.8,0.7,
+  0.7,0.7,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.7,0.7,0.8,0.8,0.9,0.9,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.9,1.0,1.1,1.1,1.1,1.2,1.2,
+  1.2,1.3,1.4,1.4,1.4,1.4,1.3,1.3,1.2,1.1,1.0,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.8,
+  0.8,0.7,0.7,0.6,0.5,0.4,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.1,1.1,1.1,1.1,1.1,1.0,0.9,0.8,0.8,0.8,0.8,0.9,0.9,0.9,1.0,1.0,1.0,
+  1.0,1.1,1.1,1.1,1.1,1.1,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.1,1.1,1.1,1.0,1.0,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.8,
+  0.8,0.8,0.9,0.9,1.0,1.0,1.1,1.2,1.2,1.3,1.3,1.3,1.2,1.1,1.1,1.0,1.0,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.9,1.0,0.9,0.9,
+  0.8,0.7,0.6,0.5,0.4,0.3,0.3,0.3,0.4,0.4,0.5,0.5,0.6,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.9,0.9,0.9,
+  0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.8,0.9,0.9,1.0,1.1,1.2,1.3,1.3,1.3,1.2,1.1,1.1,1.0,1.0,1.0]},
+"和歌山":{mean:[13.6,13.5,13.4,13.2,13.1,13.0,12.9,12.8,12.6,12.5,12.4,12.3,12.1,12.0,11.9,11.7,11.6,11.4,11.3,11.2,11.1,11.0,10.9,10.8,10.7,10.7,10.6,10.5,10.4,10.4,10.3,
+  10.3,10.2,10.2,10.1,10.0,10.0,10.0,9.9,9.8,9.8,9.8,9.8,9.8,9.7,9.7,9.7,9.6,9.6,9.6,9.5,9.5,9.5,9.5,9.4,9.4,9.3,9.4,9.4,9.4,9.5,9.6,
+  9.7,9.8,9.9,9.9,10.0,10.0,10.0,10.0,10.1,10.2,10.2,10.3,10.4,10.4,10.5,10.6,10.6,10.7,10.8,10.8,10.9,11.1,11.2,11.3,11.4,11.5,11.6,11.7,11.8,11.9,12.0,
+  12.1,12.3,12.4,12.6,12.7,12.8,13.0,13.2,13.4,13.5,13.6,13.8,13.9,14.0,14.1,14.2,14.4,14.5,14.7,14.9,15.1,15.2,15.4,15.5,15.7,15.8,15.9,16.0,16.1,16.2,16.4,
+  16.5,16.6,16.6,16.7,16.8,16.9,16.9,17.1,17.2,17.4,17.5,17.7,17.9,18.0,18.1,18.2,18.3,18.5,18.6,18.7,18.9,19.1,19.2,19.4,19.5,19.6,19.7,19.8,19.9,20.0,20.1,
+  20.2,20.2,20.3,20.4,20.6,20.6,20.8,20.9,21.0,21.1,21.2,21.4,21.5,21.7,21.8,22.0,22.1,22.3,22.4,22.6,22.7,22.9,23.0,23.2,23.3,23.5,23.6,23.8,24.0,24.1,24.3,
+  24.4,24.6,24.7,24.9,25.0,25.1,25.2,25.2,25.3,25.4,25.5,25.6,25.8,26.0,26.1,26.3,26.5,26.6,26.8,26.9,27.0,27.1,27.2,27.4,27.5,27.6,27.7,27.8,27.9,28.0,27.9,
+  27.9,27.9,27.8,27.8,27.7,27.6,27.6,27.6,27.6,27.6,27.6,27.6,27.6,27.6,27.7,27.7,27.7,27.8,27.9,27.9,27.9,27.9,27.9,27.9,27.8,27.8,27.7,27.6,27.5,27.4,27.3,
+  27.2,27.2,27.2,27.1,27.1,27.1,27.0,26.9,26.9,26.8,26.8,26.7,26.6,26.5,26.4,26.3,26.2,26.1,26.0,25.9,25.8,25.8,25.7,25.6,25.6,25.5,25.5,25.4,25.3,25.2,25.1,
+  25.0,24.8,24.7,24.5,24.4,24.2,24.1,23.9,23.8,23.7,23.6,23.5,23.3,23.2,23.0,22.9,22.7,22.6,22.5,22.4,22.3,22.2,22.0,21.9,21.7,21.6,21.4,21.3,21.2,21.2,21.1,
+  21.0,20.9,20.9,20.8,20.7,20.6,20.4,20.3,20.1,20.0,19.9,19.7,19.6,19.5,19.4,19.3,19.2,19.0,18.8,18.7,18.5,18.4,18.3,18.2,18.0,17.9,17.7,17.6,17.4,17.2,17.0,
+  16.8,16.6,16.4,16.3,16.1,15.9,15.8,15.7,15.6,15.5,15.4,15.3,15.2,15.1,15.0,14.9,14.8,14.6,14.5,14.3,14.2,14.0,13.9,13.7,13.6],
+ sd:[0.9,0.9,0.9,0.9,0.9,1.0,1.0,1.0,0.9,0.9,0.9,0.9,0.9,0.8,0.7,0.7,0.7,0.6,0.6,0.6,0.6,0.7,0.7,0.7,0.8,0.8,0.8,0.9,0.9,0.8,0.8,
+  0.8,0.8,0.8,0.8,0.8,0.9,0.9,0.9,0.9,1.0,1.1,1.1,1.2,1.2,1.3,1.3,1.3,1.3,1.3,1.3,1.2,1.2,1.1,1.0,0.9,0.9,0.8,0.8,0.8,0.8,0.7,
+  0.7,0.7,0.8,0.8,0.9,1.0,1.1,1.2,1.3,1.3,1.4,1.5,1.6,1.6,1.5,1.6,1.6,1.6,1.6,1.6,1.7,1.7,1.7,1.7,1.7,1.7,1.7,1.6,1.6,1.6,1.6,
+  1.6,1.7,1.7,1.7,1.7,1.7,1.8,1.8,1.9,2.0,2.0,2.0,1.9,1.8,1.7,1.6,1.5,1.5,1.4,1.4,1.4,1.4,1.5,1.5,1.5,1.5,1.5,1.5,1.4,1.3,1.3,
+  1.3,1.3,1.3,1.3,1.2,1.1,1.0,0.9,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,
+  0.7,0.7,0.6,0.6,0.6,0.6,0.6,0.7,0.8,0.9,1.0,1.0,0.9,0.9,0.8,0.8,0.8,0.8,0.7,0.6,0.6,0.6,0.7,0.7,0.8,0.9,1.0,1.0,1.1,1.1,1.2,
+  1.2,1.3,1.3,1.4,1.4,1.4,1.4,1.4,1.3,1.2,1.1,1.0,0.9,0.9,0.8,0.8,0.8,0.9,0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.7,0.7,0.6,0.6,0.6,0.6,
+  0.6,0.6,0.6,0.5,0.5,0.6,0.6,0.6,0.6,0.6,0.7,0.8,0.9,1.0,1.0,1.1,1.1,1.1,1.1,1.0,0.9,0.8,0.8,0.7,0.7,0.8,0.8,0.8,0.9,1.0,1.0,
+  1.1,1.1,1.1,1.0,1.0,1.0,1.0,1.0,1.0,1.1,1.1,1.1,1.2,1.2,1.1,1.1,1.0,1.0,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.9,0.9,0.9,0.9,
+  0.9,0.8,0.8,0.8,0.8,0.9,0.9,0.9,1.0,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.2,1.2,1.2,1.2,1.2,1.1,1.1,1.1,1.0,1.0,1.0,1.0,0.9,
+  0.8,0.8,0.8,0.7,0.6,0.6,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.7,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.9,
+  0.9,0.9,0.9,0.9,0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.9,0.9,0.8,0.8,0.8,0.8,0.8]}
+};
+function waterClimIndex(dateStr){
+ var parts=dateStr.split("-"),y=+parts[0],m=+parts[1],d=+parts[2];
+ var doy=Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/86400000)+1;
+ var leap=(y%4===0&&(y%100!==0||y%400===0));
+ return doy-1+((!leap&&m>2)?1:0);
+}
+function waterClimFor(sp,dateStr){
+ var c=WATER_CLIM[sp.gauge];
+ if(!c)return null;
+ var i=waterClimIndex(dateStr);
+ return{mean:c.mean[i],sd:c.sd[i]};
+}
+function waterBaseFor(sp,dateStr){
+ var clim=waterClimFor(sp,dateStr);
+ return clim?clim.mean:seasonWaterTemp(sp,dateStr);
+}
+/* 実データがない日の水温推定。平年値に、直近の実データ(実測・予報の
+   最終日)の平年との差を、離れるほど小さくして足す。差の残し方は
+   1日後でほぼそのまま、約2週間で半分、31日後で0になる余弦の減衰で、
+   実データのある日からない日への段差をなくしつつ、16〜30日目でも
+   今年の暖かさ・冷たさが少し残る。判定の点数は推定値で計算し、
+   目安の幅(過去10年のばらつき)は表示だけに使う。 */
+function waterEstimateInfo(sp,dateStr){
+ var clim=waterClimFor(sp,dateStr);
+ var base=clim?clim.mean:seasonWaterTemp(sp,dateStr);
+ var est=base,anchorGap=null;
+ for(var gap=1;gap<=45;gap++){
   var prevDate=addDays(dateStr,-gap),prev=waterFor(sp,prevDate);
   if(prev!==null){
-   est+=(prev-seasonWaterTemp(sp,prevDate))*0.5*(1+Math.cos(Math.PI*gap/11));
+   anchorGap=gap;
+   if(gap<31)est=base+(prev-waterBaseFor(sp,prevDate))*0.5*(1+Math.cos(Math.PI*gap/31));
    break;
   }
  }
- return Math.round(est*10)/10;
+ var temp=Math.round(est*10)/10;
+ var sd=clim?Math.max(clim.sd,0.6):1.5;
+ return{temp:temp,low:Math.round((temp-sd)*10)/10,high:Math.round((temp+sd)*10)/10,
+  clim:!!clim,sd:sd,anchorGap:anchorGap};
+}
+function waterEstimateFor(sp,dateStr){return waterEstimateInfo(sp,dateStr).temp}
+function waterEstText(sp,dateStr){
+ var e=waterEstimateInfo(sp,dateStr);
+ return e.clim?"推定"+e.temp.toFixed(1)+"℃（目安"+e.low.toFixed(1)+"〜"+e.high.toFixed(1)+"℃）"
+  :"時期推定 約"+e.temp.toFixed(1)+"℃";
+}
+function waterEstNote(sp,dateStr){
+ return waterClimFor(sp,dateStr)?"水温は推定です（過去10年の平年値と直近のずれから）":"水温は時期推定です";
 }
 function wmtsUrl(layer,lat,lon,timeIso,elevation){
  var z=8,n=Math.pow(2,z);
@@ -3229,7 +3393,7 @@ function isEligible(sp,j){return !j.isClosed&&sp.type!=="nofish"&&j.mark!=="×"}
 /* 3段階表示は日数だけでなく、その日の天気予報の有無で決める:
    今日〜7日目=点数 / 8日目以降で天気予報がある日=「仮」の点数(天気・水温込み) /
    天気予報がない日=「目安」の点数(潮回り・水温、取れている降水確率・波も含む)。
-   水温は実データがある日はそちらを優先し、ない日だけ時期推定で補う。
+   水温は実データがある日はそちらを優先し、ない日だけ過去10年の平年値から推定する。
    更新で後半の日付に予報が入れば、自動で「目安」から「仮」へ切り替わる。 */
 function dayTier(dateStr,sp){
  var d=daysBetween(todayStr(),dateStr);
@@ -3733,7 +3897,7 @@ function riverMissingDays(sp,dateStr){
 }
 /* 活性への水温の補正: 1日を通したベース補正として控えめに入れる
    (素点0.25で★約0.5)。帯は判定点数の水温と同じで、水温が取れて
-   いない日は判定と同じ時期推定を緩やかに換算する。 */
+   いない日は判定と同じ推定値を緩やかに換算する。 */
 function activityWaterAdj(sp,dateStr){
  var wt=waterFor(sp,dateStr);
  if(wt===null)return seasonWaterPts(waterEstimateFor(sp,dateStr))*0.05;
@@ -3849,7 +4013,7 @@ function activity(sp,dateStr,hour){
    }
   }
   /* 天気予報が取れていない日でも、取れている波・降水確率・河口の濁りは★に反映する。
-     何も取れていない日は、潮・マヅメ・水温の時期推定で見る(潮の活性★)。 */
+     何も取れていない日は、潮・マヅメ・水温の推定で見る(潮の活性★)。 */
    var waveAct=null;
   var hwEntry=HOURLY_WAVE[sp.gauge+":"+dateStr];
   if(hwEntry&&Object.keys(hwEntry.values).length){
@@ -3923,7 +4087,7 @@ function waveMissingText(dateStr){
 function certMissingText(cert,dateStr){
  var parts=[];
  if(cert.missing&&cert.missing.length)parts.push("不足："+cert.missing.join("・"));
- if(cert.waterEstimated)parts.push("水温は時期推定");
+ if(cert.waterEstimated)parts.push(cert.waterClim?"水温は推定（過去10年の平年値から）":"水温は時期推定");
  if(cert.waveIncomplete)parts.push("波は片方の時刻のみ取得");
  if(cert.catchMissing)parts.push("釣果未確認のため最大"+cert.catchMaxExtra+"点分未反映");
  if(cert.stale&&cert.stale.length)parts.push("前回分で判定："+cert.stale.join("・"));
@@ -3939,6 +4103,7 @@ function waterMissingText(dateStr){
 function certainty(sp,dateStr){
  var w=weatherFor(sp,dateStr);
  var waterEstimated=waterFor(sp,dateStr)===null;
+ var waterClim=waterEstimated&&!!waterClimFor(sp,dateStr);
  var wi=waveInfo(sp,dateStr);
  var waveIncomplete=!!(wi&&wi.incomplete);
  var catchInfoC=catchInfoFor(sp,dateStr);
@@ -3958,7 +4123,7 @@ function certainty(sp,dateStr){
   if(wi&&wi.source.indexOf("前回")>=0)tideStale.push("波");
   if(waterFor(sp,dateStr)!==null&&waterStaleFor(sp,dateStr))tideStale.push("水温");
   if(popInfoTide&&popInfoTide.stale)tideStale.push("降水確率");
-  return{level:"tide",label:"天気予報なし",missing:tideMissing,stale:tideStale,waveIncomplete:waveIncomplete,waterEstimated:waterEstimated,catchMissing:catchMissing,catchMaxExtra:catchMaxExtra,detail:""};
+  return{level:"tide",label:"天気予報なし",missing:tideMissing,stale:tideStale,waveIncomplete:waveIncomplete,waterEstimated:waterEstimated,waterClim:waterClim,catchMissing:catchMissing,catchMaxExtra:catchMaxExtra,detail:""};
  }
  var missing=[];
  if(!tideDay(sp,dateStr))missing.push("潮位");
@@ -3998,11 +4163,11 @@ function certainty(sp,dateStr){
   parts.push("不足："+shown.join("・"));
  }
  if(catchMissing)parts.push("釣果未確認のため最大"+catchMaxExtra+"点分未反映");
- if(waterEstimated)parts.push("水温は時期推定");
+ if(waterEstimated)parts.push(waterClim?"水温は推定（過去10年の平年値から）":"水温は時期推定");
  if(waveIncomplete)parts.push("波は"+wi.slotLabel+"取得");
  if(stale.length)parts.push("前回分で判定："+stale.join("・"));
   return{level:"part",label:(missing.length||waveIncomplete||waterEstimated)?"予報は一部":"前回の予報",missing:missing,stale:stale,
-   waveIncomplete:waveIncomplete,waterEstimated:waterEstimated,catchMissing:catchMissing,catchMaxExtra:catchMaxExtra,
+   waveIncomplete:waveIncomplete,waterEstimated:waterEstimated,waterClim:waterClim,catchMissing:catchMissing,catchMaxExtra:catchMaxExtra,
    detail:parts.join("。")+"。暫定の点数です"};
 }
 function certDot(sp,dateStr){
@@ -4289,11 +4454,13 @@ function waterDeltaInfo(sp,dateStr){
  var base={pts:0,value:"",effect:"",source:"Copernicus",updated:"―"};
  var wt=waterFor(sp,dateStr),prev=waterFor(sp,addDays(dateStr,-1));
  if(wt===null||prev===null){
-  var wtShown=wt===null?"時期推定 約"+waterEstimateFor(sp,dateStr).toFixed(1)+"℃":"約"+wt.toFixed(1)+"℃";
-  var prevShown=prev===null?"時期推定 約"+waterEstimateFor(sp,addDays(dateStr,-1)).toFixed(1)+"℃":"約"+prev.toFixed(1)+"℃";
+  var wtShown=wt===null?waterEstText(sp,dateStr):"約"+wt.toFixed(1)+"℃";
+  var prevShown=prev===null?waterEstText(sp,addDays(dateStr,-1)):"約"+prev.toFixed(1)+"℃";
   base.value="前日 "+prevShown+" → この日 "+wtShown;
-  base.effect="時期推定を含むため、差は中立にしています";
-  base.source=(wt!==null||prev!==null)?"Copernicus＋時期推定":"時期推定";base.updated="時期の目安";
+  base.effect="推定を含むため、差は中立にしています";
+  var climUsed=!!waterClimFor(sp,dateStr);
+  base.source=(wt!==null||prev!==null)?(climUsed?"Copernicus＋推定（過去10年平年）":"Copernicus＋時期推定"):(climUsed?"推定（過去10年平年）":"時期推定");
+  base.updated=climUsed?"過去10年の平年値":"時期の目安";
   return base;
  }
  var delta=Math.round((wt-prev)*10)/10,pts,effect;
@@ -4402,8 +4569,8 @@ function judge(sp,dateStr){
  var wtEst=wt===null?waterEstimateFor(sp,dateStr):null;
  if(wtEst!==null){
    waterPts+=seasonWaterPts(wtEst);
-   if(waterPts<0)B(3,(wtEst>=28?"水温が高すぎて、魚の動きは緩やかかもしれません":"水温が低く、魚の動きは緩やかかもしれません")+"（時期推定 約"+wtEst.toFixed(1)+"℃）");
-   else if(waterPts>0)G(4,"水温は魚が動きやすい程度です（時期推定 約"+wtEst.toFixed(1)+"℃）");
+   if(waterPts<0)B(3,(wtEst>=28?"水温が高すぎて、魚の動きは緩やかかもしれません":"水温が低く、魚の動きは緩やかかもしれません")+"（"+waterEstText(sp,dateStr)+"）");
+   else if(waterPts>0)G(4,"水温は魚が動きやすい程度です（"+waterEstText(sp,dateStr)+"）");
  }
  else if(wt!==null){
    if(wt>=28){waterPts-=4;B(3,"水温が高すぎて、魚の動きは緩やかかもしれません（水温 約"+wt.toFixed(1)+"℃）")}
@@ -4461,7 +4628,7 @@ function judge(sp,dateStr){
  var planScore=Math.max(0,Math.min(100,tideScore+waterPts+waterDelta.pts));
  var hasForecastData=!!(w||(popJudge!==null&&popJudge!==undefined)||waveJudge||river);
  /* 天気予報がない日でも、取れている降水確率・波・河口の濁りは目安の点数に入れる。
-    何も取れていない日は潮と水温(なければ時期推定)だけの planScore と一致する。 */
+    何も取れていない日は潮と水温(なければ推定)だけの planScore と一致する。 */
  var rangeLow=score,rangeHigh=score;
  function clampScore(v){return Math.max(0,Math.min(100,v))}
   if(cert.level!=="tide"&&(cert.missing.length||cert.waveIncomplete||cert.stale.length||cert.waterEstimated||cert.catchMissing)){
@@ -4524,7 +4691,7 @@ function judge(sp,dateStr){
  if(cert.level==="tide"){
   /* 取れている降水確率・波・水温は点数に入っているため、幅は不足分だけ広げる。
      風-22〜+6(風裏のある場所は最良+9、一部区画のみ風裏の場所は最良+8)、不足する雨-12〜0、波-16〜+4、
-     水温は時期推定で補うため-3〜+2。 */
+     水温は平年値からの推定で補うため-3〜+2。 */
   var rn2=RIVER_NEAR[sp.id];
   var riverExtra=rn2?Math.max(0,(rn2.tier>=2?10:7)-riverPts):0;
   var windBest=SHELTER_FROM[sp.id]!==undefined?9:PARTIAL_SHELTER[sp.id]?8:6;
@@ -4578,14 +4745,14 @@ function judge(sp,dateStr){
  }
  var note=tier===1?cert.detail:certMissingText(cert,dateStr);
  if(tier===1&&cert.level==="part"&&score>=75)
-  note+=(note?"。":"")+(cert.missing.length?"予報が一部不足しているため、◎にはしていません":cert.waterEstimated?"水温が時期推定のため、◎にはしていません":"予報が最新ではないため、◎にはしていません");
-  if(tier===2)note=(w&&w.stale?"天気は前回の予報で":"天気は傾向で")+(wtEst!==null?"、水温は時期推定です。":"す。")+(note?" "+note:"");
+  note+=(note?"。":"")+(cert.missing.length?"予報が一部不足しているため、◎にはしていません":cert.waterEstimated?(cert.waterClim?"水温が推定のため、◎にはしていません":"水温が時期推定のため、◎にはしていません"):"予報が最新ではないため、◎にはしていません");
+  if(tier===2)note=(w&&w.stale?"天気は前回の予報で":"天気は傾向で")+(wtEst!==null?(waterClimFor(sp,dateStr)?"、水温は過去10年の平年値からの推定です。":"、水温は時期推定です。"):"す。")+(note?" "+note:"");
  if(tier===3){
    var gotParts=[];
    if(popJudge!==null&&popJudge!==undefined)gotParts.push("降水確率");
    if(waveJudge)gotParts.push("波");
    note=weatherMissingText(dateStr)+(gotParts.length?"取れている"+gotParts.join("・")+"も含め、":"")+
-    (wtEst!==null?"潮回りと水温（時期推定）で見ています。":"潮回りと水温で見ています。")+
+    (wtEst!==null?(waterClimFor(sp,dateStr)?"潮回りと水温（推定）で見ています。":"潮回りと水温（時期推定）で見ています。"):"潮回りと水温で見ています。")+
     (mark==="○"?"天気予報が出るまでは○までです。":"")+
     (family?"設備の目安も含めています。":"")+
     "天気が悪ければ点数と記号は下がります。"+(note?" "+note:"");
@@ -4595,12 +4762,12 @@ function judge(sp,dateStr){
   if(w&&w.source==="ECMWF"&&tier!==3)
   note+=(note&&note.slice(-1)!=="。"?"。":"")+"出発前に雷の予報も確認してください";
  function top3(list){return list.sort(function(a,b){return a[0]-b[0]}).slice(0,3).map(function(x){return x[1]})}
- return{mark:mark,label:label,score:score,cls:cls,tier:tier,good:top3(good),bad:top3(bad),note:note,cert:cert,range:range,rangeLow:rangeLow,rangeHigh:rangeHigh,tideScore:tideScore,tideSizePts:tideSize.pts,mazumePts:mazumePts,tideTypeName:tideSize.type,flowPts:flowPts,flow:flow,weatherPts:weatherPts,waterPts:waterPts,waterEstimated:wtEst!==null,hasForecastData:hasForecastData,waterTemp:wt!==null?wt:wtEst,planScore:planScore,mazumeTidePts:mzTide.pts,pressurePts:pressure.pts,moonPts:moon.pts,waterDeltaPts:waterDelta.pts,factors:{pressure:pressure,moon:moon,mazumeTide:mzTide,waterDelta:waterDelta},catchBonus:catchBonus,easePts:ease.pts,ease:ease,mode:state.mode,preCap:preCap,rawTotal:rawTotal,capNotes:capNotes,isClosed:false};
+ return{mark:mark,label:label,score:score,cls:cls,tier:tier,good:top3(good),bad:top3(bad),note:note,cert:cert,range:range,rangeLow:rangeLow,rangeHigh:rangeHigh,tideScore:tideScore,tideSizePts:tideSize.pts,mazumePts:mazumePts,tideTypeName:tideSize.type,flowPts:flowPts,flow:flow,weatherPts:weatherPts,waterPts:waterPts,waterEstimated:wtEst!==null,waterClim:wtEst!==null&&!!waterClimFor(sp,dateStr),hasForecastData:hasForecastData,waterTemp:wt!==null?wt:wtEst,planScore:planScore,mazumeTidePts:mzTide.pts,pressurePts:pressure.pts,moonPts:moon.pts,waterDeltaPts:waterDelta.pts,factors:{pressure:pressure,moon:moon,mazumeTide:mzTide,waterDelta:waterDelta},catchBonus:catchBonus,easePts:ease.pts,ease:ease,mode:state.mode,preCap:preCap,rawTotal:rawTotal,capNotes:capNotes,isClosed:false};
 }
 function scoreLabel(j,hideClosed){
  if(j.label==="釣り禁止")return "―";
  if(j.isClosed)return ""; /* 休園は記号「休」とラベルで示す(重複させない) */
- if(j.tier===3)return "目安 "+j.score+"点"+(j.rangeHigh>j.rangeLow?"（"+j.rangeLow+"〜"+j.rangeHigh+"）":"")+(j.waterEstimated?"（水温は時期推定）":"");
+ if(j.tier===3)return "目安 "+j.score+"点"+(j.rangeHigh>j.rangeLow?"（"+j.rangeLow+"〜"+j.rangeHigh+"）":"")+(j.waterEstimated?(j.waterClim?"（水温は推定）":"（水温は時期推定）"):"");
  if(j.tier===2)return "仮 "+j.score+"点"+(j.rangeHigh>j.rangeLow?"（"+j.rangeLow+"〜"+j.rangeHigh+"）":"");
  if(j.cert.level==="tide")return "目安 "+j.rangeLow+"〜"+j.rangeHigh+"点（天気予報なし）";
  if(j.cert.level==="part")return j.rangeLow===j.rangeHigh?
@@ -4738,7 +4905,7 @@ function basisValues(sp,dateStr){
  if(wt!==null)values.push({key:"water",label:"水温",
   text:wt.toFixed(1)+"℃"+(waterStaleFor(sp,dateStr)?"（前回取得）":""),warn:false});
  else values.push({key:"water",label:"水温",
-  text:"約"+waterEstimateFor(sp,dateStr).toFixed(1)+"℃（時期推定）",warn:false});
+  text:waterEstText(sp,dateStr),warn:false});
  return values;
 }
 function basisTagsHtml(sp,dateStr,j){
@@ -4767,8 +4934,9 @@ function metricsHtml(sp,dateStr){
   var wt=waterFor(sp,dateStr);
   if(wt!==null)row("水温","<b>"+wt.toFixed(1)+"℃</b> <span class='src'>Copernicus"+(waterStaleFor(sp,dateStr)?"・前回取得":"")+"</span>");
    else{
-    var wc=waterCoverage();
-    row("水温","<b>約"+waterEstimateFor(sp,dateStr).toFixed(1)+"℃</b> <span class='src'>時期推定"+(wc.some?"（実データは"+waterCoverageText()+"）":"（実データなし）")+"</span>");
+    var wc=waterCoverage(),we=waterEstimateInfo(sp,dateStr);
+    if(we.clim)row("水温","<b>推定"+we.temp.toFixed(1)+"℃（目安"+we.low.toFixed(1)+"〜"+we.high.toFixed(1)+"℃）</b> <span class='src'>過去10年の平年値＋直近のずれ"+(wc.some?"（実データは"+waterCoverageText()+"）":"（実データなし）")+"</span>");
+    else row("水温","<b>約"+we.temp.toFixed(1)+"℃</b> <span class='src'>時期推定"+(wc.some?"（実データは"+waterCoverageText()+"）":"（実データなし）")+"</span>");
    }
  }
  function riverFlowRows(){
@@ -4918,9 +5086,9 @@ function conclFactors(sp,dateStr){
  var wtEst=wt===null?waterEstimateFor(sp,dateStr):null;
  if(wt!==null&&wt<12)bad.push([6,"水温が低いこと（約"+wt.toFixed(1)+"℃）"]);
  else if(wt!==null&&wt>=15&&wt<28)good.push([isFamily()?6:4,"水温が約"+wt.toFixed(1)+"℃で良さそうなこと"]);
- else if(wtEst!==null&&wtEst<12)bad.push([6,"水温が低いこと（時期推定 約"+wtEst.toFixed(1)+"℃）"]);
- else if(wtEst!==null&&wtEst>=28)bad.push([6,"水温が高すぎること（時期推定 約"+wtEst.toFixed(1)+"℃）"]);
- else if(wtEst!==null&&wtEst>=15&&wtEst<28)good.push([isFamily()?6:4,"時期推定の水温が約"+wtEst.toFixed(1)+"℃で良さそうなこと"]);
+ else if(wtEst!==null&&wtEst<12)bad.push([6,"水温が低いこと（"+waterEstText(sp,dateStr)+"）"]);
+ else if(wtEst!==null&&wtEst>=28)bad.push([6,"水温が高すぎること（"+waterEstText(sp,dateStr)+"）"]);
+ else if(wtEst!==null&&wtEst>=15&&wtEst<28)good.push([isFamily()?6:4,(waterClimFor(sp,dateStr)?"推定の水温が":"時期推定の水温が約")+wtEst.toFixed(1)+"℃で良さそうなこと"]);
  function pick(list){return list.sort(function(a,b){return a[0]-b[0]}).slice(0,2).map(function(x){return x[1]})}
  return{bad:pick(bad),good:pick(good),peak:peak,peakHr:peakHr};
 }
@@ -4932,7 +5100,7 @@ function conclusionSentences(sp,dateStr,j){
  if(closed)return [day+"は休園のため行けません（"+closed+"）。別の日か、別の釣り場を選んでください。"];
  var sentences=[];
  if(j.tier===3){
-   sentences.push(day+"は、"+(j.waterEstimated?"潮回りと水温（時期推定）では":"潮回りと水温では")+(j.mark==="○"?"良さそうです":j.mark==="×"?"弱そうです":"条件次第です")+"。");
+   sentences.push(day+"は、"+(j.waterEstimated?(j.waterClim?"潮回りと水温（推定）では":"潮回りと水温（時期推定）では"):"潮回りと水温では")+(j.mark==="○"?"良さそうです":j.mark==="×"?"弱そうです":"条件次第です")+"。");
    sentences.push(weatherMissingText(dateStr)+(j.mark==="○"?"予報が出るまでは○までで、天気が悪ければ点数と記号は下がります。":"予報が出たら付け直し、天気が悪ければ点数と記号は下がります。"));
   return sentences;
  }
@@ -5225,7 +5393,7 @@ function basisLineHtml(sp,dateStr,j){
  }else weatherText="天気 "+weatherMissingText(dateStr).replace(/。$/,"");
  var wt=waterFor(sp,dateStr);
  var waterText=wt!==null?"水温 Copernicus Marine"+(waterStaleFor(sp,dateStr)?"・前回取得":"")
-  :"水温 時期推定"+(waterCoverage().some?"（実データは"+waterCoverageText()+"）":"（実データなし）");
+  :(waterClimFor(sp,dateStr)?"水温 推定（過去10年の平年値から）":"水温 時期推定")+(waterCoverage().some?"（実データは"+waterCoverageText()+"）":"（実データなし）");
  var info=catchRecordFor(sp,dateStr);
  var catchText=info?"釣果 "+info.kind+"「"+info.source+"」"+jpDate(info.latest)+"（"+fmtYmd(CATCH_CHECKED)+"確認）"
   :"釣果 直近情報なし（公式・釣具店で確認できず／"+fmtYmd(CATCH_CHECKED)+"確認）";
@@ -5271,17 +5439,17 @@ function renderDetail(){
   var catchPart=j.catchBonus?"＋最近の釣果 <b>+"+j.catchBonus+"点</b>":"";
    var extraSummary=(j.easePts?"・設備の目安"+signed(j.easePts):"")+(j.catchBonus?"・最近の釣果+"+j.catchBonus+"点":"");
    if(j.tier===3&&!j.hasForecastData){
-    breakdownHtml+="<p class='numline'>内訳："+baseText+"＋水温"+(j.waterEstimated?"（時期推定）":"")+" <b>"+signed(j.waterPts+j.waterDeltaPts)+"</b>"+easePart+catchPart+"＝目安"+j.rawTotal+"点"+clampText+capText+"（天気は含みません）</p>";
+    breakdownHtml+="<p class='numline'>内訳："+baseText+"＋水温"+(j.waterEstimated?(j.waterClim?"（推定）":"（時期推定）"):"")+" <b>"+signed(j.waterPts+j.waterDeltaPts)+"</b>"+easePart+catchPart+"＝目安"+j.rawTotal+"点"+clampText+capText+"（天気は含みません）</p>";
     breakdownSummary="基礎"+j.tideScore+"点・水温"+signed(j.waterPts+j.waterDeltaPts)+extraSummary+" → 合計"+j.score+"点（天気は含みません）";
    }
    else if(j.cert.level==="tide"||j.tier===3){
    var knownAdj=j.weatherPts+j.waterPts+j.pressurePts+j.moonPts+j.waterDeltaPts;
-   breakdownHtml+="<p class='numline'>内訳："+baseText+"＋取得できている雨・波・水温"+(j.waterEstimated?"（時期推定）":"")+"など <b>"+signed(knownAdj)+"</b>"+easePart+catchPart+"＝"+j.rawTotal+"点"+clampText+capText+"。風・気温は含みません。</p>";
+   breakdownHtml+="<p class='numline'>内訳："+baseText+"＋取得できている雨・波・水温"+(j.waterEstimated?(j.waterClim?"（推定）":"（時期推定）"):"")+"など <b>"+signed(knownAdj)+"</b>"+easePart+catchPart+"＝"+j.rawTotal+"点"+clampText+capText+"。風・気温は含みません。</p>";
    breakdownSummary="基礎"+j.tideScore+"点・雨・波・水温など"+signed(knownAdj)+extraSummary+" → 合計"+j.score+"点（風・気温は含みません）";
   }
   else{
    var adj=j.weatherPts+j.waterPts+j.pressurePts+j.moonPts+j.waterDeltaPts;
-   breakdownHtml+="<p class='numline'>内訳："+baseText+"＋天気・水温"+(j.waterEstimated?"（時期推定）":"")+"など <b>"+signed(adj)+"</b>"+
+   breakdownHtml+="<p class='numline'>内訳："+baseText+"＋天気・水温"+(j.waterEstimated?(j.waterClim?"（推定）":"（時期推定）"):"")+"など <b>"+signed(adj)+"</b>"+
     easePart+catchPart+"＝"+j.rawTotal+"点"+clampText+capText+
     "</p>";
    breakdownSummary="基礎"+j.tideScore+"点・天気・水温など"+signed(adj)+extraSummary+" → 合計"+j.score+"点";
@@ -5318,7 +5486,7 @@ function starMissingNote(sp,dateStr){
  var missing=activityMissingList(sp,dateStr);
  var parts=[];
  if(missing.length)parts.push("取得できていない項目（"+missing.join("・")+"）は活性に含めていません");
- if(waterFor(sp,dateStr)===null)parts.push("水温は時期推定です");
+ if(waterFor(sp,dateStr)===null)parts.push(waterEstNote(sp,dateStr));
  if(missing.length>=3)parts.push("不足が多いため★は7までで止めています");
  else if(missing.indexOf("潮位")>=0||missing.indexOf("風・天気")>=0)parts.push("潮位・風が不足するため★は8までで止めています");
  return parts.length?parts.join("。")+"。":"";
@@ -5640,9 +5808,13 @@ function renderTide(){
   html+=hourlyHtml(s,ds,hourlyInfo);
  }else{
   /* 16日目以降は天気データがないため、同じカード形式で時刻・活性・潮位
-     (とマヅメ)だけを出し、天気チップは出さない */
+     (とマヅメ)を出し、天気チップは出さない。右側が空にならないよう、
+     過去10年の平年値からの水温推定チップを全ての時間帯に出す
+     (実データがある日はそちらを優先する) */
+  var wtFar=waterFor(s,ds);
+  var waterChipFar="<span class='hchip'>水温 "+(wtFar!==null?"約"+wtFar.toFixed(1)+"℃":waterEstText(s,ds))+"</span>";
   html+="<h3>"+starLbl+"と潮位（1時間ごと）</h3>"+
-   "<p class='note'>天気は15日目までです。</p>"+
+   "<p class='note'>天気は15日目までです。"+(wtFar!==null?"水温は実データです。":waterClimFor(s,ds)?"水温は過去10年の平年値からの推定です。":"水温は時期推定です。")+"</p>"+
    "<div class='hourly-list'>";
   for(var h3=0;h3<24;h3++){
    var st3=starOf(s,ds,h3);
@@ -5653,8 +5825,8 @@ function renderTide(){
     (move3===null?"":move3>0?"・上げ "+move3+"cm":move3<0?"・下げ "+Math.abs(move3)+"cm":"・動き小さい");
    function overlap3(center){return Math.max(0,Math.min((h3+1)*60,center+60)-Math.max(h3*60,center-60))}
    var morn3=overlap3(sun.sunrise),eve3=overlap3(sun.sunset);
-   var chips3=(Math.max(morn3,eve3)>=30&&st3>=0)?
-    "<span class='hchip mazume-badge'>"+(morn3>=eve3?"朝マヅメ":"夕マヅメ")+"</span>":"";
+   var chips3=((Math.max(morn3,eve3)>=30&&st3>=0)?
+    "<span class='hchip mazume-badge'>"+(morn3>=eve3?"朝マヅメ":"夕マヅメ")+"</span>":"")+waterChipFar;
    html+="<div class='hrow'>"+
     "<div class='htime'><b>"+h3+"時</b><small>"+starLbl+" "+starText3+"</small><small>"+tideText3+"</small></div>"+
     "<div class='hdetails'>"+chips3+"</div></div>";
@@ -5724,7 +5896,7 @@ function moveHint(s,ds,far){
 }
 function renderBest(){
  /* 2枠の役割を分ける。天気予報がある日は天気・風・潮込みの点数で
-    行く日を決める枠、ない日は潮と水温(なければ時期推定)の目安で休みを取る日を決める枠。
+    行く日を決める枠、ない日は潮と水温(なければ推定)の目安で休みを取る日を決める枠。
     更新で予報が入った日は自動で前者へ移る。
     どちらも上位3〜5日だけを厳選して出し、全日一覧は判定欄の30日表示に任せる。
     ◎・○を優先し、3日に満たないときだけ△を足す。×と休園日は入れない。 */
@@ -5778,7 +5950,7 @@ function renderBest(){
     "おすすめできる日がありません（見送り・休園のみです）。",
     "◎・○が少ないため、△も入れています。")+
    block("天気予報がない日（潮と水温の目安）",
-    "休みを取る日の目安です。◎・○を優先し、点数の幅の下限が高い順です（順位はこの枠内）。天気予報が出るまでは○までです。"+(isFamily()?"設備の目安も含みます。":"")+(farDays.some(function(x){return x.j.waterEstimated})?"水温は時期推定です。":""),
+    "休みを取る日の目安です。◎・○を優先し、点数の幅の下限が高い順です（順位はこの枠内）。天気予報が出るまでは○までです。"+(isFamily()?"設備の目安も含みます。":"")+(farDays.some(function(x){return x.j.waterEstimated})?(farDays.some(function(x){return x.j.waterClim})?"水温は過去10年の平年値からの推定です。":"水温は時期推定です。"):""),
     farDays,function(x){return x.j.rangeLow*1000+x.j.score},
    function(x){return "目安"+x.j.score+"点（"+x.j.rangeLow+"〜"+x.j.rangeHigh+"）・"+tideType(x.ds)},true,
    "潮と水温の良い日がありません（休園のみです）。",
@@ -6118,7 +6290,7 @@ function renderControls(){
  document.getElementById("rangeMeta").textContent=
   "時間帯別の天気は15日目まで（8日目からは暫定・傾向）／天気予報は"+forecastCoverageText()+
   "／降水確率は"+popCoverageText()+"（気象庁）／警報は当日のみ"+
-  "／波は"+waveCoverageText()+"／水温の実データは"+waterCoverageText()+
+  "／波は"+waveCoverageText()+"／水温の実データは"+waterCoverageText()+"（以降は過去10年の平年値からの推定）"+
   "／潮位は"+coverageText(tideCoverage())+"／流れは2028年1月1日まで（2か所）";
 }
 function updateStickyHeight(){
