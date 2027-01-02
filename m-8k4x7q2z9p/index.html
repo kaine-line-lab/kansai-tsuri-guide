@@ -18,6 +18,8 @@ gtag('config', 'G-SREPSR45E0');
 <link rel="preconnect" href="https://api.met.no">
 <link rel="preconnect" href="https://wmts.marine.copernicus.eu">
 <link rel="preconnect" href="https://www.jma.go.jp">
+<link rel="preconnect" href="https://storage.googleapis.com">
+<link rel="preconnect" href="https://www.data.jma.go.jp">
 <title>関西釣り日和ガイド（有料版）</title>
 <style>
 :root{--bg:#e2edf1;--card:#fff;--ink:#0d2a38;--sub:#385263;--line:#a9c2cf;--sea:#083f59;--sea2:#075f68;--gold:#7d5700;--good:#0d6b41;--warn:#734a00;--bad:#a51f18;--chip:#d7e7ee;--track:#c9dbe3;--shadow:0 1px 6px rgba(11,79,108,.12);--nav-h:62px}
@@ -201,7 +203,8 @@ main{max-width:980px;margin:auto;padding:10px 10px 40px}
 .basis-tag.warn{border-color:var(--warn)}
 .basis-tag.warn .attn{color:var(--warn)}
 .fishbox{margin:10px 0 0;padding:10px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);display:grid;gap:4px}
-.fishbox p{margin:0;line-height:1.65}
+.fishbox>*{min-width:0}
+.fishbox p{margin:0;line-height:1.65;overflow-wrap:anywhere}
 .fishbox b{color:var(--sea)}
 /* 直近釣果のある魚だけ前に出し、名前と短い札で強調する。釣果のない魚も後ろに残す */
 .fish-hit{font-weight:900;color:var(--good)}
@@ -1875,7 +1878,9 @@ var ECMWF_WAVE_COORDS={
  "岸和田":{lat:34.5,lon:135.25},"和歌山":{lat:34.25,lon:135.0}};
 function ecmwfFetch(url,range,bodyType){
  var ctrl=("AbortController" in window)?new AbortController():null;
- var opts={cache:"reload"};
+ /* ECMWFのファイルは初期値ごとに固定で、配信側も1時間のキャッシュを許可している。
+    未発表の404はキャッシュ不可のため、通常のキャッシュで再訪を速くする。 */
+ var opts={cache:"default"};
  if(ctrl)opts.signal=ctrl.signal;
  if(range)opts.headers={Range:range};
  var timer=null;
@@ -2012,7 +2017,7 @@ function refreshEcmwf(){
   var base=candidates[idx],dates=datesFor(base,remaining);
   if(!dates.length){tryBase(idx+1,remaining);return}
   var waveCoords=GAUGE_ORDER.map(function(g){return ECMWF_WAVE_COORDS[g]});
-  var indexCache={};
+  var indexCache={},fieldCache={};
   function getIndex(step,stream){
    var key=(stream||"oper")+":"+step;
    if(!indexCache[key]){
@@ -2023,7 +2028,10 @@ function refreshEcmwf(){
    return indexCache[key];
   }
   function getField(step,param,stream,fieldCoords){
-   return getIndex(step,stream).then(function(rows){
+   /* 同じ項目を日をまたいで二度取らない(雨量の前日分など) */
+   var fkey=(stream||"oper")+":"+step+":"+param;
+   if(fieldCache[fkey])return fieldCache[fkey];
+   fieldCache[fkey]=getIndex(step,stream).then(function(rows){
     var rec=null;
     for(var i=0;i<rows.length;i++)
      if(rows[i].param===param&&rows[i].levtype==="sfc"){rec=rows[i];break}
@@ -2045,6 +2053,7 @@ function refreshEcmwf(){
      }
     });
    });
+   return fieldCache[fkey];
   }
   /* 未発表の初期値は、まず索引1件で確認してから次へ進む。
      日ごとに全項目を取りに行くと、失敗時に大量の取得が走るため。 */
@@ -2060,88 +2069,117 @@ function refreshEcmwf(){
    tryBase(idx+1,remaining);
   });
   function runDates(){
-  var prevTp=null,prevDate=null,chain=Promise.resolve(),doneHere=[],failedHere=[];
-  dates.forEach(function(ds){
-   chain=chain.then(function(){
-    if(gen!==ecmwfGen)return;
-    if(Date.now()>ecmwfDeadline){failedHere.push(ds);return}
-    var stepA=(Date.parse(ds+"T00:00:00Z")-base.getTime())/3600000;
-    var stepB=stepA+12;
-    var tpPrevP=(prevTp&&prevDate===addDays(ds,-1))?Promise.resolve(prevTp):getField(stepB-24,"tp");
-    var waveP=Promise.all([getField(stepA,"swh","wave",waveCoords),getField(stepB,"swh","wave",waveCoords)])
-     .then(function(v){return v},function(){return null});
-    return Promise.all([tpPrevP,getField(stepA,"mn2t6"),getField(stepA,"10u"),getField(stepA,"10v"),
-      getField(stepA,"tcc"),getField(stepB,"mx2t6"),getField(stepB,"10u"),getField(stepB,"10v"),getField(stepB,"tp"),waveP,
-      getField(stepA,"msl"),getField(stepB,"msl"),getField(stepB,"tcc")])
-    .then(function(v){
-     if(gen!==ecmwfGen)return;
-     var tpPrev=v[0],mn=v[1],uA=v[2],vA=v[3],tcc=v[4],mx=v[5],uB=v[6],vB=v[7],tp=v[8],swh=v[9],mslA=v[10],mslB=v[11],tccB=v[12];
-     prevTp=tp;prevDate=ds;
-     GAUGE_ORDER.forEach(function(g,i){
-      var cur=WEATHER_BY_GAUGE[g][ds];
-      /* 波は天気の出典によらず補う。METの日は天気を上書きせず波だけ置く */
-      var waveVal0=null,waveSlot0=null;
-      if(swh){
-       var cand0=[swh[0][i],swh[1][i]];
-       var ok0=cand0.filter(function(x){return x!==null&&x!==undefined&&isFinite(x)});
-       if(ok0.length)waveVal0=Math.round(Math.max.apply(null,ok0)*10)/10;
-       if(ok0.length===1)waveSlot0=(cand0[0]!==null&&cand0[0]!==undefined&&isFinite(cand0[0]))?"9時":"21時";
-      }
-      if(waveVal0!==null){
-       if(!ECMWF_WAVE_BY_GAUGE[g])ECMWF_WAVE_BY_GAUGE[g]={};
-       ECMWF_WAVE_BY_GAUGE[g][ds]=waveVal0;
-       if(waveSlot0)ECMWF_WAVE_PARTIAL[g+":"+ds]=waveSlot0;else delete ECMWF_WAVE_PARTIAL[g+":"+ds];
-       ECMWF_WAVE_FETCHED[g+":"+ds]=Date.now();
-      }
-      if(cur&&cur.source!=="ECMWF")return;
-      var precip=Math.max(0,Math.round((tp[i]-tpPrev[i])*1000*10)/10);
-      var spA=Math.hypot(uA[i],vA[i]),spB=Math.hypot(uB[i],vB[i]);
-      var wind=Math.max(spA,spB);
-      var dirDeg=Math.round(((Math.atan2(spA>=spB?-uA[i]:-uB[i],spA>=spB?-vA[i]:-vB[i])*180/Math.PI)+360)%360);
-      var short=precip>=3?"雨":precip>=1?"小雨":tcc[i]>=0.8?"曇り":tcc[i]>=0.4?"晴時々曇":"晴れ";
-      var hourly=[];hourly[9]=Math.round(spA*10)/10;hourly[21]=Math.round(spB*10)/10;
-      var waveVal=waveVal0;
-      /* 新しい波が取れなかったときは、保持している波を消さない */
-      if(waveVal===null&&cur&&cur.wave!==null&&cur.wave!==undefined)waveVal=cur.wave;
-      var pop=jmaPopFor({gauge:g},ds);
-      var ew2=makeWeather(short,
-       Math.round((mx[i]-273.15)*10)/10,Math.round((mn[i]-273.15)*10)/10,
-       pop,precip,Math.round(wind*10)/10,dirDeg,waveVal,hourly,false,"ECMWF");
-      ew2.pressure9=isFinite(mslA[i])?Math.round(mslA[i]/100*10)/10:null;
-       ew2.pressure21=isFinite(mslB[i])?Math.round(mslB[i]/100*10)/10:null;
-       ew2.pressFrom=9;ew2.pressTo=21;
-       ew2.cloudNight=isFinite(tccB[i])?Math.round(tccB[i]*100):null;ew2.cloudLabel="21時のみ";
-       ew2.waveIncomplete=!!waveSlot0;ew2.waveSlotLabel=waveSlot0?waveSlot0+"のみ":"";
-       ew2.waveStale=waveVal0===null&&waveVal!==null;
-       ew2.fetchedAtMs=Date.now();
-      ew2.rainStale=forecastState.jmaStaleOffices.indexOf(JMA_AREA[g].office)>=0;ew2.rainKind=jmaPopKindFor({gauge:g},ds);
-      WEATHER_BY_GAUGE[g][ds]=ew2;
-     });
-     filledDates[ds]=1;doneHere.push(ds);anyDone=true;
-     var label=ecmwfJstLabel(base)+"初期値";
-     if(ecmwfState.baseLabels.indexOf(label)<0)ecmwfState.baseLabels.push(label);
-     ecmwfState.baseLabel=ecmwfState.baseLabels[0];
-     ecmwfState.status="loading";
-     updateState(remaining.filter(function(x){return !filledDates[x]}));
-     safeRenderAll();
-    },function(){
-     /* 1日分が取れなくても、ほかの日は続けて取る。取れなかった日は古い初期値で再試行する。 */
-     failedHere.push(ds);prevTp=null;prevDate=null;
-    });
+  var doneHere=[],failedHere=[];
+  function applyEcmwfWave(g,i,ds,swh){
+   var waveVal0=null,waveSlot0=null;
+   if(swh){
+    var cand0=[swh[0][i],swh[1][i]];
+    var ok0=cand0.filter(function(x){return x!==null&&x!==undefined&&isFinite(x)});
+    if(ok0.length)waveVal0=Math.round(Math.max.apply(null,ok0)*10)/10;
+    if(ok0.length===1)waveSlot0=(cand0[0]!==null&&cand0[0]!==undefined&&isFinite(cand0[0]))?"9時":"21時";
+   }
+   if(waveVal0!==null){
+    if(!ECMWF_WAVE_BY_GAUGE[g])ECMWF_WAVE_BY_GAUGE[g]={};
+    ECMWF_WAVE_BY_GAUGE[g][ds]=waveVal0;
+    if(waveSlot0)ECMWF_WAVE_PARTIAL[g+":"+ds]=waveSlot0;else delete ECMWF_WAVE_PARTIAL[g+":"+ds];
+    ECMWF_WAVE_FETCHED[g+":"+ds]=Date.now();
+   }
+   return{value:waveVal0,slot:waveSlot0};
+  }
+  function markFilled(ds){
+   filledDates[ds]=1;doneHere.push(ds);anyDone=true;
+   var label=ecmwfJstLabel(base)+"初期値";
+   if(ecmwfState.baseLabels.indexOf(label)<0)ecmwfState.baseLabels.push(label);
+   ecmwfState.baseLabel=ecmwfState.baseLabels[0];
+   ecmwfState.status="loading";
+   updateState(remaining.filter(function(x){return !filledDates[x]}));
+   /* 日ごとに画面全体を作り直すと点数が小刻みに変わって見えるため、
+      短い間隔でまとめて反映する(完了時は finish で必ず反映する) */
+   scheduleDataRender();
+  }
+  function runDate(ds){
+   if(gen!==ecmwfGen)return Promise.resolve();
+   if(Date.now()>ecmwfDeadline){failedHere.push(ds);return Promise.resolve()}
+   var stepA=(Date.parse(ds+"T00:00:00Z")-base.getTime())/3600000;
+   var stepB=stepA+12;
+   var waveP=Promise.all([getField(stepA,"swh","wave",waveCoords),getField(stepB,"swh","wave",waveCoords)])
+    .then(function(v){return v},function(){return null});
+   /* 天気はMETで取れていて波だけ欠けている日は、波だけを取る。
+      天気の項目まで取っても表示には使わないため、取得を大幅に減らせる。 */
+   var needWeather=GAUGE_ORDER.some(function(g){
+    var w=WEATHER_BY_GAUGE[g][ds];
+    return !w||w.source==="ECMWF";
    });
-  });
-  chain.then(function(){
+   if(!needWeather){
+    return waveP.then(function(swh){
+     if(gen!==ecmwfGen)return;
+     if(!swh){failedHere.push(ds);return}
+     GAUGE_ORDER.forEach(function(g,i){applyEcmwfWave(g,i,ds,swh)});
+     markFilled(ds);
+    });
+   }
+   return Promise.all([getField(stepB-24,"tp"),getField(stepA,"mn2t6"),getField(stepA,"10u"),getField(stepA,"10v"),
+     getField(stepA,"tcc"),getField(stepB,"mx2t6"),getField(stepB,"10u"),getField(stepB,"10v"),getField(stepB,"tp"),waveP,
+     getField(stepA,"msl"),getField(stepB,"msl"),getField(stepB,"tcc")])
+   .then(function(v){
+    if(gen!==ecmwfGen)return;
+    var tpPrev=v[0],mn=v[1],uA=v[2],vA=v[3],tcc=v[4],mx=v[5],uB=v[6],vB=v[7],tp=v[8],swh=v[9],mslA=v[10],mslB=v[11],tccB=v[12];
+    GAUGE_ORDER.forEach(function(g,i){
+     var cur=WEATHER_BY_GAUGE[g][ds];
+     /* 波は天気の出典によらず補う。METの日は天気を上書きせず波だけ置く */
+     var wv=applyEcmwfWave(g,i,ds,swh),waveVal0=wv.value,waveSlot0=wv.slot;
+     if(cur&&cur.source!=="ECMWF")return;
+     var precip=Math.max(0,Math.round((tp[i]-tpPrev[i])*1000*10)/10);
+     var spA=Math.hypot(uA[i],vA[i]),spB=Math.hypot(uB[i],vB[i]);
+     var wind=Math.max(spA,spB);
+     var dirDeg=Math.round(((Math.atan2(spA>=spB?-uA[i]:-uB[i],spA>=spB?-vA[i]:-vB[i])*180/Math.PI)+360)%360);
+     var short=precip>=3?"雨":precip>=1?"小雨":tcc[i]>=0.8?"曇り":tcc[i]>=0.4?"晴時々曇":"晴れ";
+     var hourly=[];hourly[9]=Math.round(spA*10)/10;hourly[21]=Math.round(spB*10)/10;
+     var waveVal=waveVal0;
+     /* 新しい波が取れなかったときは、保持している波を消さない */
+     if(waveVal===null&&cur&&cur.wave!==null&&cur.wave!==undefined)waveVal=cur.wave;
+     var pop=jmaPopFor({gauge:g},ds);
+     var ew2=makeWeather(short,
+      Math.round((mx[i]-273.15)*10)/10,Math.round((mn[i]-273.15)*10)/10,
+      pop,precip,Math.round(wind*10)/10,dirDeg,waveVal,hourly,false,"ECMWF");
+     ew2.pressure9=isFinite(mslA[i])?Math.round(mslA[i]/100*10)/10:null;
+      ew2.pressure21=isFinite(mslB[i])?Math.round(mslB[i]/100*10)/10:null;
+      ew2.pressFrom=9;ew2.pressTo=21;
+      ew2.cloudNight=isFinite(tccB[i])?Math.round(tccB[i]*100):null;ew2.cloudLabel="21時のみ";
+      ew2.waveIncomplete=!!waveSlot0;ew2.waveSlotLabel=waveSlot0?waveSlot0+"のみ":"";
+      ew2.waveStale=waveVal0===null&&waveVal!==null;
+      ew2.fetchedAtMs=Date.now();
+     ew2.rainStale=forecastState.jmaStaleOffices.indexOf(JMA_AREA[g].office)>=0;ew2.rainKind=jmaPopKindFor({gauge:g},ds);
+     WEATHER_BY_GAUGE[g][ds]=ew2;
+    });
+    markFilled(ds);
+   },function(){
+    /* 1日分が取れなくても、ほかの日は続けて取る。取れなかった日は古い初期値で再試行する。 */
+    failedHere.push(ds);
+   });
+  }
+  /* 日ごとに直列に取ると15日分で長くかかるため、同時3日まで並行して取る。
+     近い日から始めるので、近い日の点数が先に確定する。 */
+  var nextDate=0,activeDates=0;
+  function afterDates(){
    if(gen!==ecmwfGen){if(ecmwfInFlight===gen)ecmwfInFlight=0;return}
    var left=remaining.filter(function(ds){return !filledDates[ds]});
    /* 最新の初期値で届かない今日分や、失敗した日は、古い初期値でも試す。 */
    if(left.length&&idx+1<candidates.length){tryBase(idx+1,left);return}
    finish(left);
-  },function(){
-   if(gen!==ecmwfGen){if(ecmwfInFlight===gen)ecmwfInFlight=0;return}
-   var left=remaining.filter(function(ds){return !filledDates[ds]});
-   if(left.length&&idx+1<candidates.length){tryBase(idx+1,left);return}
-   finish(left);
-  });
+  }
+  function pumpDates(){
+   while(activeDates<3&&nextDate<dates.length){
+    activeDates++;
+    runDate(dates[nextDate++]).then(dateDone,dateDone);
+   }
+   function dateDone(){
+    activeDates--;
+    if(nextDate<dates.length)pumpDates();
+    else if(activeDates===0)afterDates();
+   }
+  }
+  pumpDates();
   }
  }
  tryBase(0,need);
@@ -2499,13 +2537,15 @@ function sstUrl(lat,lon,dateStr){
 var WAVE_POINTS={
  "大阪":{lat:34.65,lon:135.35},"神戸":{lat:34.60,lon:135.18},"明石":{lat:34.60,lon:135.00},
  "岸和田":{lat:34.45,lon:135.25},"和歌山":{lat:34.25,lon:135.08}};
-/* Copernicus WMTSは水温50件+波100件ある。一斉に投げるとブラウザの
+/* Copernicus WMTSは水温55件+波100件ある。一斉に投げるとブラウザの
    同時接続待ちの間に取得の時間切れ(15秒)へ当たり、後ろの分が落ちるため、
-   同時6件までに絞って順に取る。失敗した分は間を空けて取り直す。 */
+   同時10件までに絞って順に取る。点数への影響が大きい波を水温より先にし、
+   近い日から取ることで、今日・明日の点数が早く確定する。
+   失敗した分は間を空けて取り直す。 */
 var wmtsQueue=[],wmtsActive=0,wmtsTagState={};
 function wmtsResetTag(tag){wmtsTagState[tag]={ok:0,failStreak:0,tripped:false}}
 function wmtsPump(){
- while(wmtsActive<6&&wmtsQueue.length){
+ while(wmtsActive<10&&wmtsQueue.length){
   var job=wmtsQueue.shift();wmtsActive++;
   fetchJson(job.url).then(function(v){
    var st=wmtsTagState[job.tag];if(st){st.ok++;st.failStreak=0}
@@ -2542,11 +2582,16 @@ function wmtsFetchJson(url,attemptsLeft,tag,isCurrent){
  }
  return new Promise(function(resolve,reject){
   var job={url:url,tag:tag,resolve:resolve,reject:reject};
-  /* 時間帯別の波は表示中の日の分なので、日ごとの波・水温の待ち行列より
-     先に取る(後ろに並ぶと、波だけ長く「読み込み中」になってしまうため) */
-  if(tag.indexOf("hourlywave:")===0){
-   var at=0;
-   while(at<wmtsQueue.length&&wmtsQueue[at].tag.indexOf("hourlywave:")===0)at++;
+  /* 時間帯別の波は表示中の日の分なので最優先、日ごとの波は水温より先に取る
+     (後ろに並ぶと、波だけ長く「読み込み中」になってしまうため)。
+     同じ優先度の中では、積んだ順(近い日から)を保つ。 */
+  function wmtsRank(t){
+   return t.indexOf("hourlywave:")===0?0:t.indexOf("wave:")===0?1:2;
+  }
+  var rank=wmtsRank(tag),at=wmtsQueue.length;
+  if(rank<2){
+   at=0;
+   while(at<wmtsQueue.length&&wmtsRank(wmtsQueue[at].tag)<=rank)at++;
    wmtsQueue.splice(at,0,job);
   }else wmtsQueue.push(job);
   wmtsPump();
@@ -2585,8 +2630,9 @@ function refreshWave(){
   delete WAVE_EMBEDDED[gauge+":"+ds];delete WAVE_STALE[gauge+":"+ds];
   WAVE_FETCHED[gauge+":"+ds]=Date.now();okDays[gauge+":"+ds]=1;scheduleDataRender();
  }
- GAUGE_ORDER.forEach(function(g){
-  for(var k=0;k<=9;k++){
+ /* 近い日から全地点分を先に取る(今日の点数を早く確定させるため) */
+ for(var kk=0;kk<=9;kk++){
+  GAUGE_ORDER.forEach(function(g){
    (function(gauge,ds){
     /* 9時・21時JST = 00時・12時UTC。その日の大きい方を波の高さとする */
     [0,12].forEach(function(utcHour){
@@ -2609,9 +2655,9 @@ function refreshWave(){
      },function(){if(gen!==waveRefreshGen)return;WAVE_SLOT_DONE[gauge+":"+ds]=(WAVE_SLOT_DONE[gauge+":"+ds]||0)+1;failCount++;
       if(WAVE_SLOT_DONE[gauge+":"+ds]>=2)commitWave(gauge,ds)}));
     });
-   })(g,addDays(today,k));
-  }
- });
+   })(g,addDays(today,kk));
+  });
+ }
  Promise.all(jobs).then(function(){
   if(waveInFlight===gen)waveInFlight=0;
   if(gen!==waveRefreshGen)return;
@@ -2662,8 +2708,9 @@ function refreshWater(){
  var gen=++waterRefreshGen;waterInFlight=gen;lastAttemptMs.water=Date.now();renderMeta();
  var tag="water:"+gen;
  wmtsDiscardQueued("water:");wmtsResetTag(tag);
- GAUGE_ORDER.forEach(function(g){
-  for(var k=-1;k<10;k++){
+ /* 今日・前日・近い日の順に全地点分を取る */
+ [0,-1,1,2,3,4,5,6,7,8,9].forEach(function(k){
+  GAUGE_ORDER.forEach(function(g){
    if(k>=0)total++;
    (function(gauge,ds){
     var p=SST_POINTS[gauge];
@@ -2678,7 +2725,7 @@ function refreshWater(){
      }
     },function(){/* 取得できない日は前回取得分があれば残す */}));
    })(g,addDays(today,k));
-  }
+  });
  });
  Promise.all(allJobs).then(function(){
   if(waterInFlight===gen)waterInFlight=0;
@@ -2773,11 +2820,28 @@ function ensureHourlyWave(sp,ds,force){
   if(gen!==hourlyGen||HOURLY_WAVE[key]!==entry)return;
   entry.status=ok>=10?"live":ok>0?"partial":"failed";
   if(okInDay>0)entry.fetchedAt=nowLabel();
-  safeRenderAll();
+  scheduleDataRender();
  });
 }
+/* 今日・明日はMET Norwayが主だが、METの発表は現在時刻以降だけのため、
+   朝に開くと今日の0時台〜早い時間帯が欠ける。その欠けた時間帯だけを
+   ECMWF(その時間帯より前の初期値)の予報で補う。推測では埋めず、
+   取れない時間は「―」のままにする。3日目以降は従来どおりECMWFが主。 */
+function hourlyEcmwfNeeded(sp,ds){
+ var diff=hourlyDiff(ds);
+ if(diff<0||diff>HOURLY_MAX_DIFF)return false;
+ if(diff>=2)return true;
+ if(forecastState.status==="loading")return false;
+ var w=weatherFor(sp,ds);
+ if(!w||!w.hourly)return true;
+ for(var h=0;h<24;h++)if(!w.hourly[h])return true;
+ return false;
+}
+function maybeEnsureHourlyEcmwf(sp,ds){
+ if(hourlyEcmwfNeeded(sp,ds))ensureHourlyEcmwf(ds);
+}
 function ensureHourlyEcmwf(ds,force){
- var diff=hourlyDiff(ds);if(diff<2||diff>HOURLY_MAX_DIFF)return;
+ var diff=hourlyDiff(ds);if(diff<0||diff>HOURLY_MAX_DIFF)return;
  var entry=HOURLY_ECMWF[ds],nowMs=Date.now();
  if(entry&&entry.status==="loading")return;
  if(entry&&!force){
@@ -2797,6 +2861,30 @@ function ensureHourlyEcmwf(ds,force){
   var p=ds.split("-");
   var startUtc=Date.UTC(+p[0],+p[1]-1,+p[2],hour-9);
   return (startUtc-base.getTime())/3600000;
+ }
+ if(diff===0){
+  /* 今日の早い時間帯を補うため、前日21時(-3時)から発表のある
+     初期値を先に試す。新しい初期値だけでは早い時間帯に届かない。 */
+  candidates.sort(function(a,b){
+   return (slotStep(a,-3)>=0?0:1)-(slotStep(b,-3)>=0?0:1);
+  });
+ }
+ /* 今日でMETの夕方以降が取れている場合は、欠けている早い時間帯を
+    挟める範囲だけを取り、取得を軽くする(例: 8時からMETがある日は
+    0時・3時・6時の発表で0〜7時を補える) */
+ var hourlyMinHour=-3,hourlyMaxHour=27;
+ if(diff===0&&GAUGE_ORDER.every(function(g){
+  var w=WEATHER_BY_GAUGE[g]&&WEATHER_BY_GAUGE[g][ds];
+  return !!(w&&w.hourly&&w.hourly[21]);
+ })){
+  var firstMetHour=0;
+  GAUGE_ORDER.forEach(function(g){
+   var w=WEATHER_BY_GAUGE[g][ds],first=24;
+   for(var hh=0;hh<24;hh++)if(w.hourly[hh]){first=hh;break}
+   if(first>firstMetHour)firstMetHour=first;
+  });
+  hourlyMinHour=0;
+  hourlyMaxHour=Math.max(0,Math.floor((firstMetHour-1)/3)*3);
  }
  function runLimited(tasks,limit){
   return new Promise(function(resolve){
@@ -2820,13 +2908,13 @@ function ensureHourlyEcmwf(ds,force){
   if(gen!==hourlyGen||HOURLY_ECMWF[ds]!==entry)return;
   if(idx>=candidates.length){
    entry.status=Object.keys(entry.byGauge).length?"partial":"failed";
-   safeRenderAll();return;
+   scheduleDataRender();return;
   }
   var base=candidates[idx],slots=[];
   /* 前日21時(-3時)と翌日3時(27時)まで取り、0時台・22時台・23時台の
      欠けを前後の発表値で挟めるようにする。発表間隔は144時間先まで
      3時間、それより先360時間先までは6時間(実データで確認済み) */
-  for(var h=-3;h<=27;h+=3){
+  for(var h=hourlyMinHour;h<=hourlyMaxHour;h+=3){
    var step=slotStep(base,h);
    if(step>=0&&step<=360&&(step<=144?step%3===0:step%6===0))slots.push({hour:h,step:step});
   }
@@ -2877,12 +2965,17 @@ function ensureHourlyEcmwf(ds,force){
    var tasks=[],keys=[];
    Object.keys(steps).forEach(function(stepStr){
     var step=+stepStr;
-    ["10u","10v","2t"].forEach(function(param){
+    /* 今日・明日の補完では天気の種類も要るため雲量も取る
+       (3日目以降はMETの天気を使うので取らない) */
+    (diff<=1?["10u","10v","2t","tcc"]:["10u","10v","2t"]).forEach(function(param){
      keys.push(step+":"+param);
      tasks.push(function(){return getField(step,param)});
     });
-    keys.push(step+":swh");
-    tasks.push(function(){return getField(step,"swh","wave",waveCoords)});
+    /* 今日・明日の波はCopernicusの時間帯別が主のため、ECMWF波は取らない */
+    if(diff>=2){
+     keys.push(step+":swh");
+     tasks.push(function(){return getField(step,"swh","wave",waveCoords)});
+    }
    });
    Object.keys(tpSteps).forEach(function(stepStr){
     var step=+stepStr;
@@ -2901,7 +2994,7 @@ function ensureHourlyEcmwf(ds,force){
       var u=fields[s.step+":10u"],v=fields[s.step+":10v"],
           t=fields[s.step+":2t"],tp0=fields[s.step+":tp"],
           tp1=s.step+delta<=360?fields[(s.step+delta)+":tp"]:null,
-          swh=fields[s.step+":swh"];
+          swh=fields[s.step+":swh"],tcc=fields[s.step+":tcc"];
       if(!u||!v||u[gi]===null||u[gi]===undefined||v[gi]===null||v[gi]===undefined)return;
       var wind=Math.hypot(u[gi],v[gi]);
       var precip=(tp0&&tp1&&tp0[gi]!==null&&tp0[gi]!==undefined&&tp1[gi]!==null&&tp1[gi]!==undefined)?
@@ -2909,10 +3002,18 @@ function ensureHourlyEcmwf(ds,force){
       var wave=(swh&&swh[gi]!==null&&swh[gi]!==undefined&&isFinite(swh[gi]))?
        Math.round(swh[gi]*10)/10:null;
       if(wave!==null)waveFilled++;
+      /* 天気の種類は日別のECMWFと同じ決め方(雨量と雲量)で付ける */
+      var ecSymbol="",ecSymbolDerived=false;
+      if(tcc&&tcc[gi]!==null&&tcc[gi]!==undefined&&isFinite(tcc[gi])){
+       ecSymbol=(precip!==null&&precip>=3)?"雨":(precip!==null&&precip>=1)?"小雨":
+        tcc[gi]>=0.8?"曇り":tcc[gi]>=0.4?"晴時々曇":"晴れ";
+       ecSymbolDerived=true;
+      }
       byGauge[g][s.hour]={temp:(t&&t[gi]!==null&&t[gi]!==undefined)?Math.round((t[gi]-273.15)*10)/10:null,
        wind:Math.round(wind*10)/10,
        dirDeg:Math.round(((Math.atan2(-u[gi],-v[gi])*180/Math.PI)+360)%360),
-       precip:precip,precipHours:precip===null?null:delta,wave:wave,symbol:"",thunder:false};
+       precip:precip,precipHours:precip===null?null:delta,wave:wave,
+       symbol:ecSymbol,symbolDerived:ecSymbolDerived,thunder:false};
       filled++;
      });
     });
@@ -2926,8 +3027,9 @@ function ensureHourlyEcmwf(ds,force){
     var firstHour=Math.min.apply(null,slots.map(function(s){return s.hour}));
     var lastHour=Math.max.apply(null,slots.map(function(s){return s.hour}));
     entry.status=(filled>=slots.length*GAUGE_ORDER.length&&
-     waveFilled>=slots.length*GAUGE_ORDER.length&&firstHour<=0&&lastHour>=21)?"live":"partial";
-    safeRenderAll();
+     (diff<2||waveFilled>=slots.length*GAUGE_ORDER.length)&&firstHour<=0&&
+     lastHour>=Math.min(21,hourlyMaxHour))?"live":"partial";
+    scheduleDataRender();
    });
   },function(){tryBase(idx+1)});
  }
@@ -3000,7 +3102,9 @@ function precipRangeLabel(s){
    前後のどちらかしか無い時間は外挿せず「―」のままにする。
    3日目以降にECMWFが取れている日は、風・気温の主出典をECMWFにそろえ、
    間の時間をMET Norwayの値と混ぜない(補間で埋まらない時間だけ、
-   同じ時刻のMET Norway発表値で埋める)。 */
+   同じ時刻のMET Norway発表値で埋める)。
+   今日・明日はMET Norwayを主とし、METの発表が無い時間帯
+   (朝に開いたときの今日の早い時間帯など)だけECMWFで補う。 */
 function hourlyData(sp,ds){
  var diff=hourlyDiff(ds),span=1;
  var w=weatherFor(sp,ds);
@@ -3051,6 +3155,10 @@ function hourlyData(sp,ds){
    }else if(metPt&&isFinite(metPt.wind)&&!(diff>=2&&ecHas)){
     point={t:pt,wind:metPt.wind,dirDeg:metPt.dirDeg,temp:metPt.temp,
      symbol:metPt.symbol||"",thunder:!!metPt.thunder,src:"MET"};
+   }else if(diff<2&&ecPt&&isFinite(ecPt.wind)){
+    /* 今日・明日でMETの発表が無い時刻は、ECMWFの発表値を補完の材料にする */
+    point={t:pt,wind:ecPt.wind,dirDeg:ecPt.dirDeg,temp:ecPt.temp,
+     symbol:ecPt.symbol||"",thunder:false,src:"ECMWF"};
    }
    if(point)points.push(point);
   }
@@ -3101,6 +3209,14 @@ function hourlyData(sp,ds){
    slotThunder=!!metSlot.thunder;
    var metRain=rainFromMet(metSlot,h,true);
    if(metRain){precip=metRain.precip;precipHours=metRain.precipHours;precipFrom=metRain.precipFrom;precipTo=metRain.precipTo}
+  }else if(diff<2&&ecSlot){
+   /* METの発表が無い時間帯だけECMWFの発表値を使う(天気は雲量・雨量から) */
+   src="ECMWF";usedEc=true;wind=ecSlot.wind;dirDeg=ecSlot.dirDeg;temp=ecSlot.temp;
+   symbol=ecSlot.symbol||"";estimatedSymbol=!!ecSlot.symbolDerived;
+   if(ecSlot.precip!==null&&ecSlot.precip!==undefined){
+    precip=ecSlot.precip;precipHours=ecSlot.precipHours||3;
+    precipFrom=h;precipTo=h+precipHours;
+   }
   }
   if(precip===null&&ec){
    /* 発表のない時間は、その時間を含むECMWFの3時間分／6時間分の
@@ -3283,7 +3399,14 @@ function hourlyHtml(sp,ds,info){
  if(diff<=1){
   var metTime=(w&&w.stale)?(w.embedded?FALLBACK_AT+"（前回の予報）":"前回取得分"):
    forecastState.fetchedAt||(fallbackUsable()?FALLBACK_AT+"（前回の予報）":"取得できていません");
-  html+="<p class='hourly-src'>取得：予報 "+esc(metTime)+"／波（時間帯別） "+waveSrcText+"</p>";
+  var ecBit="";
+  if(info.usedEc&&ecEntry&&ecEntry.baseLabel)
+   ecBit="／発表の無い時間帯はECMWF（"+esc(ecEntry.baseLabel)+"）";
+  else if(hourlyEcmwfNeeded(sp,ds)&&ecEntry&&ecEntry.status==="loading")
+   ecBit="／発表の無い時間帯はECMWFを読み込み中です";
+  else if(hourlyEcmwfNeeded(sp,ds)&&ecEntry&&(ecEntry.status==="failed"||ecEntry.status==="partial")&&!info.usedEc)
+   ecBit="／発表の無い時間帯はECMWFも取得できていません";
+  html+="<p class='hourly-src'>取得：予報 "+esc(metTime)+ecBit+"／波（時間帯別） "+waveSrcText+"</p>";
  }else{
   var srcBits=[];
   if(info.usedEc&&ecEntry&&ecEntry.baseLabel)srcBits.push("ECMWF（"+esc(ecEntry.baseLabel)+"、取得 "+esc(ecEntry.fetchedAt)+"）");
@@ -3293,7 +3416,7 @@ function hourlyHtml(sp,ds,info){
   html+="<p class='hourly-src'>予報："+srcBits.join("／")+"／波（時間帯別）："+waveSrcText+"</p>";
   if(far)html+="<p class='note' style='margin:0 0 4px'>8日目以降は暫定・傾向で判定は○まで、出発前に再確認してください。</p>";
  }
- var loading=(diff>=2&&ecEntry&&ecEntry.status==="loading")||forecastState.status==="loading";
+ var loading=(ecEntry&&ecEntry.status==="loading")||forecastState.status==="loading";
  if(info.dailyNote)html+="<p class='note'>"+esc(info.dailyNote)+"</p>";
  if(info.severe){
   /* 安全の注意は結論の1か所にまとめ、ここでは候補を出さないことだけ言う */
@@ -3356,7 +3479,10 @@ function hourlyHtml(sp,ds,info){
  var notes=[];
  notes.push("水温は1日の代表値"+(wtDay!==null?"":waterClimFor(sp,ds)?"で推定（過去10年の平年値）":"で時期推定"));
  if(info.hasPrecip3||info.hasPrecip6)notes.push("雨の3時間分・6時間分はその時間帯の合計");
- if(info.estimatedCount>0||info.estimatedWave>0)notes.push("「推定」は前後の発表値から補った値");
+ if(info.estimatedCount>0||info.estimatedWave>0)
+  notes.push(diff<=1&&info.usedEc?
+   "「推定」は前後の発表値から補った値で、ECMWFの天気は雲量・雨量から付けたもの":
+   "「推定」は前後の発表値から補った値");
  if((info.missingWave>0&&!(waveEntry&&waveEntry.status==="loading"))||info.missingWind>0||info.missingRain>0)
   notes.push("「データなし」「―」は未取得");
  if(sp.id==="denpo"||sp.id==="sumabeach"||sp.id==="kishiwada-ichimonji"||sp.id==="portisland")
@@ -6058,7 +6184,7 @@ function renderTide(){
  var hourlyInfo=null;
  if(hourlyDiff(ds)>=0&&hourlyDiff(ds)<=HOURLY_MAX_DIFF){
   ensureHourlyWave(s,ds);
-  if(hourlyDiff(ds)>=2)ensureHourlyEcmwf(ds);
+  maybeEnsureHourlyEcmwf(s,ds);
   hourlyInfo=hourlyData(s,ds);
  }
  function slotForHour(hour){
@@ -6797,7 +6923,7 @@ function renderAll(){
  document.querySelectorAll("[data-hourly-retry]").forEach(function(b){
   b.onclick=function(){
    ensureHourlyWave(spot(),state.date,true);
-   ensureHourlyEcmwf(state.date,true);
+   if(hourlyEcmwfNeeded(spot(),state.date))ensureHourlyEcmwf(state.date,true);
    renderAll();
   };
  });
@@ -7903,8 +8029,8 @@ renderAll();
 refreshTide();
 refreshForecast();
 refreshWarnings();
-refreshWater();
 refreshWave();
+refreshWater();
 /* 開いたまま日付が変わったら、今日を繰り上げて予報を取り直す。
    保持データは消さず「前回取得」にしてから取り直すので、更新に失敗しても
    前日に取得できていた翌日以降の値が消えたり旧予報へ戻ったりしない。
@@ -7947,7 +8073,7 @@ function handleDayChange(nowDay){
  loadFallback();loadWaveFallback();loadWaterFallback();
  safeRenderAll();
  refreshTide();
- refreshForecast();refreshWarnings();refreshWater();refreshWave();
+ refreshForecast();refreshWarnings();refreshWave();refreshWater();
 }
 function checkForUpdates(mode){
  var nowDay=todayStr(),nowMs=Date.now();
@@ -7964,7 +8090,7 @@ function checkForUpdates(mode){
  /* 時間帯別の波・ECMWFは、表示中の日について古くなったら取り直す */
  if(hourlyDiff(state.date)>=0&&hourlyDiff(state.date)<=HOURLY_MAX_DIFF){
   ensureHourlyWave(spot(),state.date);
-  if(hourlyDiff(state.date)>=2)ensureHourlyEcmwf(state.date);
+  maybeEnsureHourlyEcmwf(spot(),state.date);
  }
  var force=mode==="online";
  var visibleRetry=mode==="visible";
